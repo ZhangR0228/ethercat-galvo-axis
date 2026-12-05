@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四站轨迹与板级验证 · IFOV 工程概述</title>
+<style>
+:root{color-scheme:light;--ink:#172f39;--teal:#136958;--line:#cedbd5;--paper:#fafbf7}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "Microsoft YaHei","PingFang SC",sans-serif}main{max-width:1040px;margin:auto;padding:36px 5vw 55px}header{border-top:5px solid var(--teal);padding:26px 0 18px}h1,h2,h3,p{margin:0 0 .6em}h1{font-size:clamp(30px,5vw,46px);line-height:1.25}h2{font-size:24px;margin:0 0 14px}h3{font-size:17px}small{color:#506a60}a{color:var(--teal);text-underline-offset:3px}nav{display:flex;gap:18px;flex-wrap:wrap;border-block:1px solid var(--line);padding:10px 0}section{padding-top:30px}figure{margin:0;background:#eaf1eb;border:1px solid var(--line);padding:20px}ol.flow{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:0;padding:0}.flow li{position:relative;border-top:3px solid var(--teal);padding-top:9px}.flow li+li:before{content:"→";position:absolute;left:-22px;color:var(--teal)}figcaption{border-top:1px solid var(--line);padding-top:10px;margin-top:14px;font-size:14px}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}th{background:#e8efe9}td:first-child{font-weight:600}code{font-family:Consolas,monospace;overflow-wrap:anywhere;color:#18534c}.test{border-left:4px solid var(--teal);padding:14px 18px;background:white}.links{display:flex;gap:12px 22px;flex-wrap:wrap}table small{display:block}@media(max-width:650px){ol.flow{grid-template-columns:1fr;gap:10px}.flow li+li:before{content:none}main{padding-inline:16px}th,td{padding:7px 5px}table{font-size:14px}}@media print{body{background:white}main{max-width:none;padding:0}nav{display:none}figure,tr,.test{break-inside:avoid}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body><main>
+<header><small>TwinCAT 3　/　毕业课题工程合集　/　2026 年 12 月 5 日</small>
+<h1>四站轨迹与板级验证</h1>
+<p>打开 <a href="IFOV_4slave.sln">IFOV_4slave.sln</a>，即可在同一个 PLC 工程里查看轨迹执行和四站通信。合并版沿用原来的 NC 轴与 EtherCAT 映射，在每个周期结束时检查两块自制从站板是否应答。</p>
+<strong>当前进度：XAE 离线编译通过，合并版四站实测待完成。</strong></header>
+<nav aria-label="章节"><a href="#cycle">一个周期</a><a href="#stations">四站分工</a><a href="#bench">板级验证</a><a href="#evidence">验证记录</a></nav>
+<section id="cycle"><h2>一个 1 ms 周期里发生什么</h2>
+<figure><ol class="flow"><li><h3>上位机提交作业</h3>规划软件将 SVG 轨迹分解为周期点并生成 .ifov 作业。控制台通过 ADS 请求装载、预检和启动。</li><li><h3>PLC 选择本周期目标</h3>MAIN 管理控制权，MAIN_IFOV_CONSOLE 接收控制台命令，MAIN_IFOV 播放已预检的轨迹。每个点包含机械 X 目标、振镜局部 X/Y 和加工段请求。</li><li><h3>NC 与 PDO 更新设备</h3>机械轴目标交给 TwinCAT NC，板卡指令经 EtherCAT 周期输出。PLC 读取轴反馈、板卡状态与应答序号。</li></ol>
+<figcaption>反馈方向　从站 → EtherCAT 输入 → PLC → ADS → 控制台。板级诊断比较发送序号和最近 ACK，可以与轨迹播放共用同一组回读。</figcaption></figure></section>
+<section id="stations"><h2>四个从站各负责什么</h2>
+<table><thead><tr><th scope="col">从站</th><th scope="col">任务</th><th scope="col">验收时看什么</th></tr></thead><tbody>
+<tr><td>X 飞行轴<small>EC507</small></td><td>带动振镜头移动，跟踪周期点中的机械 X 位置、速度和加速度。</td><td>NC 实际位置、目标与实际位置之差、驱动状态字。</td></tr>
+<tr><td>Y 定位轴<small>EC522</small></td><td>独立定位，可用于加工行定位。现有点表只有一组机械轴周期目标。</td><td>Y 的使能、状态字与位置反馈。机械双轴连续插补仍需扩展点表与播放器。</td></tr>
+<tr><td>振镜板</td><td>接收局部 X/Y 目标码，由固件形成 XY2-100 输出。</td><td>发送序号、ACK、从站状态。实际落点需在工作平面测量。</td></tr>
+<tr><td>激光板</td><td>接收功率、段号、控制标志和序号，返回状态、ACK 与帧计数。</td><td>区分功率字段、出光请求、固件回报和实测光输出。</td></tr>
+</tbody></table></section>
+<section id="bench"><h2>怎样读懂板级验证结果</h2>
+<p><code>MAIN.xBenchFourCommunicating</code> 汇总主站状态、两台驱动器的 OP 与工作计数，以及振镜板和激光板的应答。某块板连续 100 个周期没有新的有效 ACK，其 <code>xResponding</code> 会变为 FALSE。这个总览位描述通信，轴的运动精度另行验收。</p>
+<div class="test"><h3>10% 功率字段测试</h3><p>在已取得控制权的隔离板级会话中，PLC 检查四站通信、隔离会话、轴停止状态及测试占用情况。请求被接受后，<code>MAIN.xBenchDuty10Active</code> 为 TRUE，<code>GVL_IFOV.qLaserDuty</code> 为 <strong>100‰（10%）</strong>，出光请求与段号保持为 0。</p><p>此项用于核对 PLC 发送的功率字段。它无需把原加工路径的硬件允许、时序验证、失联关断验证置为真。要证明功率字段抵达板端，还需从站侧记录或总线采集；ACK 本身只反馈序号。该项没有验证实际 10% 光功率。</p></div>
+<p>空闲且输出归零时，可以另看 <code>MAIN.xBenchZeroOutputLinkOk</code>。它与 10% 测试各有对应状态，验收时应分别记录。</p></section>
+<section id="evidence"><h2>已有证据与下一次实测</h2>
+<p>2026 年 12 月 2 日，原工程的隔离测试记录到约 5 秒的从站状态响应，结束时协议输出归零。12 月 5 日，合并版使用 TwinCAT XAE 原生离线编译通过，未激活硬件。下一次接板应分别留存四站 OP 与工作计数、各板 ACK、10% 字段传输，以及机械轴轨迹跟随记录。</p>
+<div class="links"><a href="IFOV_4slave/IFOV_PLC/POUs/MAIN.TcPOU">入口及板级测试源码</a><a href="IFOV_4slave/IFOV_PLC/POUs/MAIN_IFOV.TcPOU">轨迹播放源码</a><a href="IFOV_4slave/IFOV_PLC/POUs/FB_IFOV_BenchAck.TcPOU">ACK 判断源码</a><a href="测试记录/隔离激光板_20pct_5s_20261202_170604_817246.json">12 月 2 日测试记录</a><a href="../../../agent/build/merged-four-station/native_validation/build_result.json">合并版编译记录</a></div>
+</section></main></body></html>

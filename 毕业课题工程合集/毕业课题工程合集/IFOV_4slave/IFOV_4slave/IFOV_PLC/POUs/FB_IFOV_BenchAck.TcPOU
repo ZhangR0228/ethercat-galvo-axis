@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FB_IFOV_BenchAck" Id="{8327DE03-8FA0-459E-8719-CC033931AF78}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_IFOV_BenchAck
+VAR_INPUT
+    xOnline : BOOL;
+    uiSent, uiAck : UINT;
+END_VAR
+VAR_OUTPUT
+    xResponding : BOOL;
+    uiStaleCycles : UINT;
+END_VAR
+VAR
+    xWasOnline : BOOL;
+    uiPreviousAck, uiLag : UINT;
+END_VAR
+]]></Declaration>
+    <Implementation><ST><![CDATA[// Observe the single existing sequence writer. UINT subtraction handles wrap.
+uiLag := uiSent - uiAck;
+IF NOT xOnline OR NOT xWasOnline THEN
+    uiStaleCycles := UINT#100;
+ELSIF uiAck <> uiPreviousAck AND uiLag <= UINT#8 THEN
+    uiStaleCycles := UINT#0;
+ELSIF uiStaleCycles < UINT#100 THEN
+    uiStaleCycles := uiStaleCycles + UINT#1;
+END_IF;
+xResponding := xOnline AND uiStaleCycles < UINT#100;
+uiPreviousAck := uiAck;
+xWasOnline := xOnline;
+]]></ST></Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="FB_IFOV_GalvoCodeTest" Id="{80991A39-45C8-44FE-80DD-B114555D5E78}" SpecialFunc="None"><Declaration><![CDATA[FUNCTION_BLOCK FB_IFOV_GalvoCodeTest
+VAR_INPUT
+    xStart, xInterrupt, xOwner, xLinkOk, xOtherDevicesIdle, xAlreadyEnabled : BOOL;
+    udiCommandId : UDINT;
+    uiSent, uiAck, uiFrames, uiStatus : UINT;
+    ulNow100ns : ULINT;
+END_VAR
+VAR_OUTPUT
+    // 0 idle, 1 qualifying the initial centre, 2 moving, 3 complete, 4 aborted.
+    uiPhase, uiCommandedStep, uiCompletedSteps, uiError : UINT;
+    udiRequestId : UDINT;
+    xEnabled : BOOL;
+    iTargetX : INT;
+END_VAR
+VAR
+    xNewTarget, xAckSeen, xFrameSeen : BOOL;
+    uiFirstSequence, uiFramesAtAck : UINT;
+    ulTargetStart : ULINT;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[xNewTarget := FALSE;
+IF xEnabled THEN
+    IF NOT xOwner OR xInterrupt OR NOT xOtherDevicesIdle THEN
+        uiError := UINT#204;
+    ELSIF NOT xLinkOk THEN
+        uiError := UINT#200;
+    ELSIF ulNow100ns < ulTargetStart THEN
+        uiError := UINT#205;
+    ELSE
+        // The ACK must belong to this target or a later repetition of it.
+        // Sample the frame counter at that ACK, then require a subsequent burst.
+        IF (uiStatus AND UINT#3) = UINT#1 THEN
+            IF NOT xAckSeen THEN
+                IF ((UINT_TO_UDINT(uiAck) + UDINT#65536 - UINT_TO_UDINT(uiFirstSequence))
+                    MOD UDINT#65536) < UDINT#32768 THEN
+                    xAckSeen := TRUE;
+                    uiFramesAtAck := uiFrames;
+                END_IF;
+            ELSIF uiFrames <> uiFramesAtAck THEN
+                xFrameSeen := TRUE;
+            END_IF;
+        END_IF;
+        IF (ulNow100ns - ulTargetStart) >= ULINT#2500000 THEN
+            uiError := UINT#205;
+        ELSIF ((ulNow100ns - ulTargetStart) >= ULINT#1000000) AND xFrameSeen
+              AND ((uiStatus AND UINT#3) = UINT#1) THEN
+            IF uiPhase = UINT#2 THEN
+                uiCompletedSteps := uiCompletedSteps + UINT#1;
+            END_IF;
+            IF uiCompletedSteps = UINT#100 THEN
+                // Step 100 is the final centre. Its ACK and burst were observed.
+                uiPhase := UINT#3;
+                xEnabled := FALSE;
+            ELSE
+                uiCommandedStep := uiCompletedSteps + UINT#1;
+                IF uiCommandedStep <= UINT#25 THEN
+                    iTargetX := UINT_TO_INT(uiCommandedStep) * INT#2;
+                ELSIF uiCommandedStep <= UINT#75 THEN
+                    iTargetX := INT#50 - UINT_TO_INT(uiCommandedStep - UINT#25) * INT#2;
+                ELSE
+                    iTargetX := INT#-50 + UINT_TO_INT(uiCommandedStep - UINT#75) * INT#2;
+                END_IF;
+                uiPhase := UINT#2;
+                xNewTarget := TRUE;
+            END_IF;
+        END_IF;
+    END_IF;
+ELSIF xStart THEN
+    udiRequestId := udiCommandId;
+    uiCommandedStep := UINT#0;
+    uiCompletedSteps := UINT#0;
+    uiError := UINT#0;
+    iTargetX := INT#0;
+    IF NOT xLinkOk THEN
+        uiError := UINT#200;
+    ELSIF NOT xOwner OR NOT xOtherDevicesIdle OR xAlreadyEnabled OR ((uiStatus AND UINT#1) <> UINT#0) THEN
+        uiError := UINT#204;
+    ELSE
+        uiPhase := UINT#1;
+        xEnabled := TRUE;
+        xNewTarget := TRUE;
+    END_IF;
+END_IF;
+IF xNewTarget THEN
+    // MAIN_IFOV increments the outgoing sequence later in this same PLC scan.
+    uiFirstSequence := UDINT_TO_UINT((UINT_TO_UDINT(uiSent) + UDINT#1) MOD UDINT#65536);
+    ulTargetStart := ulNow100ns;
+    xAckSeen := FALSE;
+    xFrameSeen := FALSE;
+END_IF;
+IF uiError <> UINT#0 THEN
+    uiPhase := UINT#4;
+    xEnabled := FALSE;
+    iTargetX := INT#0;
+END_IF;
+]]></ST></Implementation></POU></TcPlcObject>

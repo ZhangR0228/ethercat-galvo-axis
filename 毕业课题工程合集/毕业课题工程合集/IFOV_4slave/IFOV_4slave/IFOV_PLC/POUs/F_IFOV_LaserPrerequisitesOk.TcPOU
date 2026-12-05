@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="F_IFOV_LaserPrerequisitesOk" Id="{DB97E10B-6F41-4B52-B7CA-BBF6E77BEE59}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION F_IFOV_LaserPrerequisitesOk : BOOL
+]]></Declaration>
+    <Implementation><ST><![CDATA[F_IFOV_LaserPrerequisitesOk := GVL_IFOV.xLaserHardwarePermit
+    AND GVL_IFOV.xLaserTimingVerified
+    AND GVL_IFOV.xLaserHeartbeatProtectionVerified;
+]]></ST></Implementation>
+  </POU>
+</TcPlcObject>

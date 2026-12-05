@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><GVL Name="GVL_IFOV" Id="{FBA63205-88B8-5B31-9FAF-F72F7D9C6DEF}"><Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+    // Link one AXIS_REF to the NC long axis. All NC engineering units are mm.
+    Axis : AXIS_REF; // EC507, flying X axis
+    AxisY : AXIS_REF; // EC522, positioning Y axis
+    stAxisYConfig : ST_IFOV_Config; // Independent numeric limits for the Y axis.
+    xOperatorAxisLimitsSet : BOOL;
+    lrOperatorXMin, lrOperatorXMax, lrOperatorYMin, lrOperatorYMax : LREAL;
+    xWorkOriginReady : BOOL := FALSE;
+    lrWorkOrigin : LREAL := 0.0;
+    lrWorkOriginY : LREAL := 0.0;
+    stConfig : ST_IFOV_Config;
+    stActiveConfig : ST_IFOV_Config;
+    aPoints : ARRAY[0..16383] OF ST_IFOV_Point;
+
+    // Non-retained operator requests. Nothing starts automatically.
+    sJobFile : STRING(255) := 'E:\IFOV\agent\jobs\sample.ifov'; // target-local ASCII path
+    xLoad, xValidate, xStart, xStop, xReset : BOOL := FALSE;
+    xAxisEnable, xAxisReset, xMotionPermit : BOOL := FALSE;
+    xLaserMode, xLaserPermit : BOOL := FALSE;
+    uiPowerSet : UINT := 0;
+    // Legacy ADS symbols for mapping and protocol confirmation.
+    xDiagnosticsLinked, xProtocol8Verified : BOOL := FALSE;
+    xTaskPhasingVerified : BOOL := FALSE; // Hardware timing verification for laser trajectories.
+    // Legacy ADS symbol retained for older monitoring clients.
+    xLaserInterlockLinked : BOOL := FALSE;
+    xLaserTimingVerified : BOOL := FALSE;
+    xLaserHeartbeatProtectionVerified : BOOL := FALSE;
+
+    // Map exact types to actual EtherCAT diagnostics and an independent permit.
+    wMasterDevState AT %I* : WORD;
+    xGalvoWcInvalid AT %I* : BOOL;
+    xLaserWcInvalid AT %I* : BOOL;
+    xAxisWcInvalid AT %I* : BOOL;
+    xAxisYWcInvalid AT %I* : BOOL;
+    uiGalvoEcState AT %I* : UINT;
+    uiLaserEcState AT %I* : UINT;
+    uiAxisEcState AT %I* : UINT;
+    uiAxisYEcState AT %I* : UINT;
+    uiDriveXStatusWord AT %I* : UINT;
+    uiDriveYStatusWord AT %I* : UINT;
+    xLaserHardwarePermit AT %I* : BOOL;
+
+    // Original galvo 8-byte Rx / 6-byte Tx. NOT the 12-byte compensation ESI.
+    qGalvoX AT %Q* : INT;
+    qGalvoY AT %Q* : INT;
+    qGalvoSequence AT %Q* : UINT;
+    qGalvoFlags AT %Q* : UINT;
+    iGalvoStatus AT %I* : UINT;
+    iGalvoAck AT %I* : UINT;
+    iGalvoFrames AT %I* : UINT;
+
+    // Laser 8-byte Rx / 6-byte Tx.
+    qLaserDuty AT %Q* : UINT;
+    qLaserSegment AT %Q* : UINT;
+    qLaserSequence AT %Q* : UINT;
+    qLaserFlags AT %Q* : UINT;
+    iLaserStatus AT %I* : UINT;
+    iLaserAck AT %I* : UINT;
+    iLaserFrames AT %I* : UINT;
+
+    // Read-only operational diagnostics; link to HMI / Scope as needed.
+    uiState, uiFault, uiLaserState, uiLaserFault : UINT;
+    xJobReady, xPreflightOk, xBusy, xDone, xAborted : BOOL;
+    udiPointCount, udiCurrentPoint, udiLoadError : UDINT;
+    xPlannedLaser, xCommandedLaser : BOOL;
+    lrGalvoTrajectoryX, lrGalvoTrajectoryY : LREAL;
+    xLoadBusy, xPreflightBusy, xPreflightError : BOOL;
+    uiPreflightError, uiPlayerError : UINT;
+    udiBadPoint, udiNcError : UDINT;
+    xBusQualified, xGalvoQualified, xEffectiveLaserPermit : BOOL;
+    xLaserOffConfirmed, xNcPowered, xExternalEnabled : BOOL;
+    xNcStopBusy : BOOL;
+    xLoadAllowed : BOOL;
+    udiLaserPointCount, udiFirstLaserIndex, udiLastLaserIndex : UDINT;
+    // Preview reads the frozen buffer only; it never commands motion or light.
+    udiPreviewIndex : UDINT := 3000;
+    stPreview : ST_IFOV_Point;
+    xPreviewValid : BOOL;
+END_VAR
+]]></Declaration></GVL></TcPlcObject>

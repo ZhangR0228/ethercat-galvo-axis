@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="FB_IFOV_NcAxisConfig" Id="{E5AD410F-000E-4F30-890D-0AC9D3AAF36C}" SpecialFunc="None"><Declaration><![CDATA[FUNCTION_BLOCK FB_IFOV_NcAxisConfig
+VAR_INPUT
+    xIoValid, xOperatorLimitsSet, xWorkLimitsSet : BOOL;
+    lrOperatorMin, lrOperatorMax : LREAL;
+    lrWorkMin, lrWorkMax : LREAL;
+END_VAR
+VAR_IN_OUT
+    Axis : AXIS_REF;
+    stConfig : ST_IFOV_Config;
+END_VAR
+VAR
+    fbPoll : TON;
+    fbRead : MC_ReadParameterSet;
+    stRead, stParameters : ST_AxisParameterSet;
+    xReadValid, xDynamicsValid : BOOL;
+END_VAR
+VAR CONSTANT
+    lrProcessVmax : LREAL := 110.0;
+    lrProcessAmax : LREAL := 1800.0;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[fbPoll(IN := xIoValid AND (Axis.NcToPlc.AxisId <> UDINT#0) AND NOT fbRead.Busy AND NOT fbPoll.Q, PT := T#1S);
+fbRead(Axis := Axis, Parameter := stRead, Execute := fbPoll.Q);
+IF NOT xIoValid OR fbRead.Error THEN
+    xReadValid := FALSE;
+ELSIF fbRead.Done THEN
+    stParameters := stRead;
+    xReadValid := (stParameters.AxisId <> DWORD#0) AND (stParameters.AxisId = UDINT_TO_DWORD(Axis.NcToPlc.AxisId));
+END_IF;
+
+xDynamicsValid := xReadValid AND F_IFOV_HmiNumberOk(stParameters.fVeloMaximum)
+    AND F_IFOV_HmiNumberOk(stParameters.fAcceleration) AND F_IFOV_HmiNumberOk(stParameters.fDeceleration);
+IF xDynamicsValid THEN
+    stConfig.lrAxisVmax := MIN(lrProcessVmax, stParameters.fVeloMaximum);
+    stConfig.lrAxisAmax := MIN(lrProcessAmax, MIN(stParameters.fAcceleration, stParameters.fDeceleration));
+    stConfig.lrStopDeceleration := stParameters.fDeceleration;
+    stConfig.lrPositioningA := stConfig.lrAxisAmax;
+    IF F_IFOV_HmiNumberOk(stParameters.fVeloSlowManual) THEN
+        stConfig.lrPositioningV := MIN(stConfig.lrAxisVmax, stParameters.fVeloSlowManual);
+    ELSE
+        stConfig.lrPositioningV := LREAL#0.0;
+    END_IF;
+ELSE
+    stConfig.lrAxisVmax := LREAL#0.0;
+    stConfig.lrAxisAmax := LREAL#0.0;
+    stConfig.lrStopDeceleration := LREAL#0.0;
+    stConfig.lrPositioningV := LREAL#0.0;
+    stConfig.lrPositioningA := LREAL#0.0;
+END_IF;
+
+IF xReadValid AND xWorkLimitsSet
+    AND F_IFOV_HmiNumberOk(lrWorkMin) AND F_IFOV_HmiNumberOk(lrWorkMax)
+    AND (lrWorkMin < lrWorkMax)
+    AND ((stParameters.bEncEnableSoftEndMinControl = WORD#0) OR F_IFOV_HmiNumberOk(stParameters.fEncSoftEndMin))
+    AND ((stParameters.bEncEnableSoftEndMaxControl = WORD#0) OR F_IFOV_HmiNumberOk(stParameters.fEncSoftEndMax)) THEN
+    stConfig.lrAxisMin := lrWorkMin;
+    stConfig.lrAxisMax := lrWorkMax;
+    IF xOperatorLimitsSet THEN
+        stConfig.lrAxisMin := MAX(stConfig.lrAxisMin, lrOperatorMin);
+        stConfig.lrAxisMax := MIN(stConfig.lrAxisMax, lrOperatorMax);
+    END_IF;
+    IF stParameters.bEncEnableSoftEndMinControl <> WORD#0 THEN
+        stConfig.lrAxisMin := MAX(stConfig.lrAxisMin, stParameters.fEncSoftEndMin);
+    END_IF;
+    IF stParameters.bEncEnableSoftEndMaxControl <> WORD#0 THEN
+        stConfig.lrAxisMax := MIN(stConfig.lrAxisMax, stParameters.fEncSoftEndMax);
+    END_IF;
+ELSE
+    // Equal bounds keep manual and coordinated motion inhibited.
+    stConfig.lrAxisMin := LREAL#0.0;
+    stConfig.lrAxisMax := LREAL#0.0;
+END_IF;
+]]></ST></Implementation></POU></TcPlcObject>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><DUT Name="ST_IFOV_YAxisStatus" Id="{0EAF3AD8-52FB-4BC7-9E6F-E003A617B92B}"><Declaration><![CDATA[{attribute 'pack_mode' := '1'}
+TYPE ST_IFOV_YAxisStatus :
+STRUCT
+    uiEcState : UINT;
+    uiFlags : UINT; // Bit 0 ready, bit 1 powered, bit 2 moving.
+    udiNcError : UDINT;
+    lrPosition : LREAL;
+    lrVelocity : LREAL;
+END_STRUCT
+END_TYPE
+]]></Declaration></DUT></TcPlcObject>
