@@ -1,0 +1,10 @@
+{
+  "ifov_console/job_format.py": {
+    "source": "tools/job_format.py",
+    "sha256": "5e596412b14a77f02779ba961a4e908edc24ae290231d85e49d3ca6cac8169cc"
+  },
+  "tests/st_runner.py": {
+    "source": "tests/st_runner.py",
+    "sha256": "48fa012943b86ccbb6fe165afc1c36998ecb5015614e9443ec204f5c35f2c7b6"
+  }
+}

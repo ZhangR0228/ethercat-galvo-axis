@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IFOV 多从站联合调试测试大纲</title>
+  <style>
+    :root { color-scheme: light; --ink: #182e3b; --muted: #425966; --line: #cbd9df; --accent: #075f70; --wash: #edf5f6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eaf0f2; color: var(--ink); font: 16px/1.65 "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; }
+    main { max-width: 1210px; margin: auto; padding: 36px clamp(15px, 4vw, 50px) 42px; background: white; }
+    header { border-bottom: 3px solid var(--accent); padding-bottom: 22px; }
+    h1, h2, h3 { line-height: 1.35; }
+    h1 { margin: 8px 0 12px; font-size: clamp(27px, 4.4vw, 40px); }
+    h2 { margin: 0 0 8px; font-size: 23px; }
+    h3 { margin: 18px 0 8px; font-size: 17px; }
+    p { margin: 8px 0; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    .meta, caption { color: var(--muted); font-size: 14px; }
+    .lead { max-width: 52em; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 15px; margin-top: 15px; font-size: 14px; }
+    section { margin: 27px 0 0; }
+    .note { background: var(--wash); border-left: 4px solid var(--accent); padding: 9px 13px; margin: 13px 0; }
+    .table-wrap { overflow-x: auto; margin: 11px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    caption { caption-side: bottom; text-align: left; margin-top: 6px; }
+    th, td { vertical-align: top; text-align: left; border: 1px solid var(--line); padding: 8px 10px; }
+    thead th { background: var(--wash); }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    .cases .test { width: 18%; }
+    .cases .method { width: 34%; }
+    .cases .pass { width: 31%; }
+    .cases .evidence { width: 17%; }
+    .id { display: block; color: var(--accent); font: 600 13px/1.55 Consolas, monospace; }
+    .record td { min-width: 104px; }
+    code { font-family: Consolas, monospace; font-size: 0.95em; overflow-wrap: anywhere; }
+    ul { padding-left: 1.4em; }
+    li { margin: 5px 0; }
+    @media (max-width: 640px) {
+      main { padding-top: 23px; }
+      .cases, .record { min-width: 745px; }
+    }
+    @page { size: A4 landscape; margin: 12mm; }
+    @media print {
+      body { background: white; font-size: 10pt; }
+      main { max-width: none; padding: 0; }
+      h1 { font-size: 25pt; }
+      h2 { font-size: 15pt; }
+      h1, h2, h3 { break-after: avoid; }
+      th, td { padding: 4px 6px; }
+      table { font-size: 9pt; }
+      nav { display: none; }
+      .table-wrap { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="meta">试验台验收大纲 · 2026-11-20 · 计划用例，待现场执行</p>
+    <h1>IFOV 多从站联合调试测试大纲</h1>
+    <p class="lead">被测链路为 <strong>IFOV 控制台 → TwinCAT PLC / NC → EtherCAT → Axis_X、振镜从站、激光从站</strong>。测试从供电和通信开始，逐步验证单站、工件坐标、轨迹空跑、故障关断，最后验收出光与加工结果。</p>
+    <nav aria-label="测试目录">
+      <a href="#setup">配置与顺序</a><a href="#a">A 硬件与通信</a><a href="#b">B 单站动作</a>
+      <a href="#c">C 方向与坐标</a><a href="#d">D 轨迹联动</a><a href="#e">E 异常保护</a>
+      <a href="#f">F 光学验收</a><a href="#record">验收记录</a>
+    </nav>
+  </header>
+
+  <section id="setup">
+    <h2>测试配置与顺序</h2>
+    <ul>
+      <li><strong>锁定版本。</strong>当前控制台基线为 1.2.0、PLC 接口 v3，配套工程 <code>IFOV_Console.sln</code>。记录实际运行的 TwinCAT 工程及版本、PLC 和 NC 周期、激光及振镜板固件、ESI/SII 版本、从站顺序、实际驱动器型号和标定编号。第二台驱动器若已挂总线，记录其通信状态及绑定关系。当前控制台的独立运动验收对象为 Axis_X。</li>
+      <li><strong>对齐 PDO。</strong>当前联合控制台使用原协议振镜 8 字节 RxPDO / 6 字节 TxPDO。激光为 8 / 6 字节，旧命令保护以 2026-11-17 JP4 修复版为基线。12 字节振镜补偿版需另建配套验收记录。</li>
+      <li><strong>分阶段做。</strong>A 至 E 在加工激光物理禁止出光的状态下完成，保留所测 EtherCAT 从站的供电和通信。B05、B06 和 E 的激光故障项用电气测试台、测点和 PDO 验证。F 在相应的通信、轨迹、独立互锁与故障关断项目通过且现场允许光学验收后执行。</li>
+      <li><strong>先填量化阈值。</strong>运行前按项目和设备要求填定长轴跟随误差、原点复现误差、光斑位置/轮廓误差、停止距离、关断延时、任务抖动及连续运行时长。未约定阈值的项目先记录实测结果，量化结论标为“待判定”。</li>
+    </ul>
+    <p class="note">现有证据包括控制台离线回归、原生 PLC 编译、激光固件回归与烧录读回。各用例的实际结果和证据在现场单独记录。演示数据、PDO 状态、示波器波形和实测光斑分别用于不同的验收项。</p>
+  </section>
+
+  <section id="a">
+    <h2>A · 硬件、EtherCAT 与 ADS</h2>
+    <div class="table-wrap">
+      <table class="cases">
+        <thead><tr><th class="test" scope="col">编号与项目</th><th class="method" scope="col">具体怎么测</th><th class="pass" scope="col">通过判据</th><th class="evidence" scope="col">留档</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="id">A01</span>供电与线束</th><td>按现场最终电气图核对电源、极性、PE、信号参考地、差分线对、转接板、JP4/DB25 对号。有标注的共用 24 V 分线端逐支路核对。测空载和设备正常带载时各端电压。</td><td>各支路按实际设备铭牌和最终接线图供电。端子、屏蔽、差分极性及 DB25 视图方向正确。带载无异常压降、复位或报警。</td><td>接线图版本、端子照片、空载/带载电压</td></tr>
+          <tr><th scope="row"><span class="id">A02</span>从站扫描与身份</th><td>在 TwinCAT XAE 扫描并核对网卡、拓扑、从站数量、物理顺序、Vendor/Product/Revision 及实际 PDO 位宽。</td><td>在线设备与工程配置一一对应，均能进入稳定 OP。振镜与激光 ESI/PDO 没有混用。</td><td>I/O 树、在线状态与 ESI 版本</td></tr>
+          <tr><th scope="row"><span class="id">A03</span>PDO 与实时诊断</th><td>核对 NC 绑定及两块自制从站的输出、输入、序号、ACK、帧计数。记录主站 <code>DevState</code>、帧和从站 <code>WcState</code>，观察状态是否持续更新。</td><td>正常时主站 <code>DevState=0</code>，对应 <code>WcState=0</code>。PDO 同步可读写，序号与回执按协议变化，诊断变量均已实际链接。</td><td>PDO 映射、周期监视、诊断截图</td></tr>
+          <tr><th scope="row"><span class="id">A04</span>ADS 与控制权</th><td>用“真实 ADS”连接配套 PLC，检查 v3 邮箱、扫描计数和心跳。试切换调试页及释放控制权。用第二个控制台会话验证争用。</td><td>真实连接持续更新。只有一个会话可控制，忙时切换被拒绝。释放以后，其他页面须人工取得控制权。</td><td>连接状态、模式、拒绝码与日志</td></tr>
+          <tr><th scope="row"><span class="id">A05</span>任务与总线节拍</th><td>记录 PLC、NC SAF、EtherCAT 过程数据周期及相位。在设备闲置和作业运行时采集任务间隔、超时计数和 WKC。使用 DC 时记录同步状态。</td><td>配置与预期 1 ms 作业周期相符。实测抖动和相位满足事前阈值，正常运行无任务超时、通信错误或漏处理。</td><td>TwinCAT 任务配置、Scope/总线时序</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">WcState 无效时可能保留旧输入，应与总线有效性一起判断。参见 <a href="https://infosys.beckhoff.com/content/1033/ethercatsystem/2477875083.html">Beckhoff 主站过程数据诊断</a>及 <a href="https://infosys.beckhoff.com/content/1033/b110_ethercat_optioninterface/1984417163.html">WcState 说明</a>。</p>
+  </section>
+
+  <section id="b">
+    <h2>B · 三类设备单站动作</h2>
+    <div class="table-wrap">
+      <table class="cases">
+        <thead><tr><th class="test" scope="col">编号与项目</th><th class="method" scope="col">具体怎么测</th><th class="pass" scope="col">通过判据</th><th class="evidence" scope="col">留档</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="id">B01</span>长轴反馈与定位</th><td>验证轴基准有效。记录初始位置，低速执行正/负步进和一次绝对定位，比较目标、NC 实际位置与外部量具读数。测回返重复性和单位换算。</td><td>反馈方向、毫米比例与实测一致。轴到达目标后稳定，定位和复现误差在约定范围内。</td><td>目标/实际位置曲线、量具读数</td></tr>
+          <tr><th scope="row"><span class="id">B02</span>长轴限位与停止</th><td>试未使能定位、非法速度、越软件限位目标。用受控低速验证停止、禁用和限位输入动作。</td><td>非法命令被拒绝。有效停止使轴按设定方式减速并停止，实测距离符合预设要求。清除故障后需重新授权动作。</td><td>拒绝码、限位/速度曲线、停止距离</td></tr>
+          <tr><th scope="row"><span class="id">B03</span>振镜指令与 XY2-100</th><td>分别写中心、X 正负、Y 正负目标。验证启用与禁用，记录 ACK、帧计数，并在差分板输出端测 CLK、SYNC、XDATA、YDATA。</td><td>指令码、帧顺序、差分极性和回执对应。仅所选轴分量变化。禁用和非法目标的处理符合当前固件及台架设定。</td><td>位置码对照、逻辑分析或示波器波形</td></tr>
+          <tr><th scope="row"><span class="id">B04</span>振镜几何位置</th><td>以指示光或位置测量采集中心、X/Y 若干已知偏移和视场边缘，重复回到中心。核对比例、方向、串轴、边缘误差。</td><td>实测位移与映射一致，误差满足约定。Y 的边界、异常跳变或饱和位置有记录。</td><td>测点坐标、标定编号、误差表</td></tr>
+          <tr><th scope="row"><span class="id">B05</span>激光控制电气时序</th><td>保持发射被物理禁止。在 MCU 端与 DB25 电平转换后端观察 LOCK、MO、PA、PRR。测试上电空闲、准备 MO、定时请求、到时关 PA、主动关光退出 MO。</td><td>两侧有效电平与现场接口定义一致。使能、门控和锁存时序符合现行固件与激光接口。主动关光后 PA、MO 撤销且 PRR 停止。</td><td>带时间基准的示波器波形与对应 PDO</td></tr>
+          <tr><th scope="row"><span class="id">B06</span>激光功率设置</th><td>在电气测试条件下选择零值和若干非零指令，检查 IP0–IP7 加 LOCK。分别测输入框编辑、显式应用、窗口中改值及应用 0。</td><td>功率码与当前协议换算相符。显式应用才更新。零值撤销 PA，修改功率不延长原计时窗。</td><td>输入值/功率码表、LOCK/PA 波形</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="c">
+    <h2>C · 方向示教、原点与整块工件幅面</h2>
+    <div class="table-wrap">
+      <table class="cases">
+        <thead><tr><th class="test" scope="col">编号与项目</th><th class="method" scope="col">具体怎么测</th><th class="pass" scope="col">通过判据</th><th class="evidence" scope="col">留档</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="id">C01</span>确认三路正方向</th><td>在工件标出 +X/+Y。逐路试走长轴、振镜 X、振镜 Y。长轴看实际位置变化，振镜看指令及通信。人工观察光斑相对工件的方向，提交三路正负值。</td><td>PLC 确认的三个符号与现场观察一致。完成 C02、C03 后在有效幅面内复核工作正向，光斑沿对应工件正方向移动。</td><td>试走前后值、观察方向、三路符号</td></tr>
+          <tr><th scope="row"><span class="id">C02</span>设原点与复现</th><td>对准工件基准点，停稳且振镜指令稳定后采集原点。记录长轴实际位置与振镜指令。离开后回到同一组位置并用标记或量具检查。</td><td>采集时设备保持原位，工件坐标为 (0,0)。重复对准偏差满足事前门限。振镜未启用、目标未稳或方向未确认时，采集被拒绝。</td><td>三项原点值、工件位置、复现偏差</td></tr>
+          <tr><th scope="row"><span class="id">C03</span>整块工件幅面与越界</th><td>输入原点锚点和宽高，另测以对角点生成或手输边界。测试有效边界内目标、超组合可达范围、当前位置在外，以及各设备目标单独合格但合成点越界。</td><td>有效矩形应用后蓝框与实际边界一致。非法矩形保留前一有效幅面。合成点越界被拒绝。工件 X 由长轴分量和振镜 X 相加，Y 由振镜 Y 提供。</td><td>PLC 有效边界、目标分量及拒绝记录</td></tr>
+          <tr><th scope="row"><span class="id">C04</span>配置与预检失效</th><td>保存再加载配置，分别改方向、重采原点和改幅面。检查重启后状态。每次变更后尝试使用旧预检结果启动。</td><td>加载仅填草稿、设备保持原位。应用方向后原点和幅面需重建。任一有效坐标设置变化后旧预检失效。重启后重新确认方向、采原点并应用幅面。</td><td>工作区版本、JSON 样本与拒绝码</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="d">
+    <h2>D · CSV 到周期播放器及联动空跑</h2>
+    <p>准备四组用例数据：短直线用于核对起点和方向，折角加圆弧用于核对速度与跟随，长条轨迹用于验证长轴扩幅面，两段分离图形用于检查空移和激光段切换。另备非法样本用于装载、预检和拒绝测试。</p>
+    <div class="table-wrap">
+      <table class="cases">
+        <thead><tr><th class="test" scope="col">编号与项目</th><th class="method" scope="col">具体怎么测</th><th class="pass" scope="col">通过判据</th><th class="evidence" scope="col">留档</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="id">D01</span>轨迹数据与重构</th><td>从 SVG 导入、速度规划、采样和分解到 CSV，核对首末点、点数、单位、周期索引、长轴位置/速度/加速度、振镜分量及激光请求段。按分量重构原轨迹。</td><td>CSV 与采样设定同一周期，点序连续。重构误差与各分量限值满足试验目标，开关段与原图几何对应。</td><td>SVG、CSV、参数和规划报告</td></tr>
+          <tr><th scope="row"><span class="id">D02</span>生成与装载作业</th><td>将 CSV 转换成 <code>.ifov</code>，在 TwinCAT 运行时本地路径装载。分别试缺字段或无效数据的 CSV、错误路径以及截断或头部不合法的作业文件。</td><td>合法文件的点数和段信息与原 CSV 一致。坏文件给出错误，后续启动以当前有效装载及预检状态为准。</td><td>作业文件、点数、装载诊断</td></tr>
+          <tr><th scope="row"><span class="id">D03</span>整轨预检</th><td>分别测试正常作业、原点/幅面缺失、工件点越界、长轴动态超限、振镜坐标或码越界。再使用一条合法的反向符号用例核对换算。</td><td>合法作业通过。每种异常都能定位被拒原因，预检未通过时启动被拒。反向时长轴位置、速度与加速度符号对应。</td><td>每份样本的预检结果、失败索引或错误码</td></tr>
+          <tr><th scope="row"><span class="id">D04</span>两设备同步空跑</th><td>保持物理禁光，清除两个激光选项。依次空跑直线和折角/圆弧，同步采集点索引、轴指令/反馈、振镜指令/ACK、激光请求与协调器状态。</td><td>进入运行后点索引按周期推进，无漏点、倒退或提前结束。轴与振镜时序符合约定相位。全过程无出光请求，结束顺利停稳。</td><td>PLC/NC Scope 曲线、诊断及进度</td></tr>
+          <tr><th scope="row"><span class="id">D05</span>长行程与跨视场</th><td>执行超过单振镜视场且在组合可达范围内的长条轨迹，检查长轴接管区、振镜余量、起终点和转折位置。</td><td>全轨迹落在组合工件幅面内，无未预期的振镜饱和、轴越限或接管突跳。关键点重构误差和实测位移符合约定。</td><td>轴/振镜分量曲线、关键点及余量表</td></tr>
+          <tr><th scope="row"><span class="id">D06</span>重复运行与稳定性</th><td>按约定次数和时长重复运行合法作业，记录完成、停止后重新装载、再次启动及任务负载。</td><td>运行轨迹可重复，控制权交接与作业状态正确。无新增 WKC、任务超时或异常停机。位置误差按事前门限评估。</td><td>每轮结果、累计错误与误差统计</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="e">
+    <h2>E · 故障、关断及恢复</h2>
+    <p class="note">用已布置的电气验证台和受控低速/无负载工况做故障注入。各用例同时记录故障触发、PLC/从站状态、轴速度和 PA/MO/PRR 边沿。故障恢复需核对保持停止、复位和新启动三步。</p>
+    <div class="table-wrap">
+      <table class="cases">
+        <thead><tr><th class="test" scope="col">编号与项目</th><th class="method" scope="col">具体怎么测</th><th class="pass" scope="col">通过判据</th><th class="evidence" scope="col">留档</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="id">E01</span>软件停止与独立关断</th><td>分别验证“停止全部（软件）”“停止并释放控制权”、独立急停/禁光链。捕获撤销运动和激光请求、物理输出关断、轴停稳和用户复位。</td><td>轴停止且激光允许撤销，实测响应满足约定。独立关断不依赖 HMI/PLC 持续发令，复位不会自动恢复运动或激光请求。</td><td>各路径时序、停止距离、复位结果</td></tr>
+          <tr><th scope="row"><span class="id">E02</span>ADS 心跳丢失</th><td>在 PLC 保持运行时中断 HMI 心跳，观察控制权、运动请求和电气输出，随后重连。</td><td>达到当前 PLC 的 500 ms 心跳超时条件后撤销控制权并请求停止/关光。重连须重新取得控制权，旧动作不重发。</td><td>最后心跳、超时、关断与新会话时间</td></tr>
+          <tr><th scope="row"><span class="id">E03</span>EtherCAT 通信或驱动故障</th><td>在受控工况分别制造目标站失去 OP/WKC 无效以及长轴驱动报警。振镜和激光分别验证回执不推进的检测。</td><td>诊断能区分故障来源，系统撤销对应许可并退出联动，输出和轴响应符合场景定义。恢复 OP 后仍需人工复位及启动。</td><td>DevState、WcState、ACK、故障码和停机曲线</td></tr>
+          <tr><th scope="row"><span class="id">E04</span>激光重复旧命令</th><td>物理禁光，先验证正常关光和连续新序号。复用固件测试用例，冻结最后一条 MARK 的序号并持续重复约 200 ms，同时观察帧计数、ACK、TIMEOUT、EMITTING 和电气输出。</td><td>帧计数可以继续增加。距最后合法新序号超过 10 ms 后，固件在下一次处理时锁存超时，EMITTING 清除，PA/MO 撤销、PRR 停止。后续旧帧不得恢复输出。</td><td>最后新序号、超时与实际输出边沿</td></tr>
+          <tr><th scope="row"><span class="id">E05</span>激光停帧、跳号与复位</th><td>分别验证停止 PDO 更新、序号跳变、迟到的新序号，随后发符合协议的关光复位并再发起新的正常请求。记录各场景先出现的故障。</td><td>停帧或跳号触发相应关断，迟到的新序号不掩盖已锁存故障。复位只清故障，恢复输出需新的有效请求。</td><td>序号及 ACK 轨迹、故障位、关断波形</td></tr>
+          <tr><th scope="row"><span class="id">E06</span>PLC 任务异常与恢复</th><td>在有独立关断保障的物理禁光测试条件下，区分任务间隔超限与 PLC 不再扫描。核对软件故障检测、从站监督及独立关断是否按各自条件生效。</td><td>PLC 仍执行时，超过当前 2 ms 间隔条件可撤销控制权并请求停机。PLC 停扫时，实测从站/独立链对相关输出的关断结果，恢复后保持停机待人工确认。</td><td>任务间隔、停扫时间、独立关断与输出记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="f">
+    <h2>F · 实际光学与联动加工验收</h2>
+    <p>此阶段使用已批准的工艺与测试条件。实测光学响应使用适用的测光仪器或试片。记录光学量测方法及不确定度，便于区分控制时序问题和工艺问题。</p>
+    <div class="table-wrap">
+      <table class="cases">
+        <thead><tr><th class="test" scope="col">编号与项目</th><th class="method" scope="col">具体怎么测</th><th class="pass" scope="col">通过判据</th><th class="evidence" scope="col">留档</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="id">F01</span>单点出光、关光与功率</th><td>按批准条件测正常启动、窗口结束及正常停止。对照 PLC 请求、PA 电气门控和光学响应，测开始/结束延时。选约定档位记录光功率或一致的试片结果。</td><td>实际出光起止和响应延时符合约定。结束后无非预期光学输出。功率响应按明确测量指标评价，EMITTING 只作为软件状态记录。</td><td>同步波形、实测功率或样片</td></tr>
+          <tr><th scope="row"><span class="id">F02</span>两段加工及段间空移</th><td>用包含两段加工及中间空移的已预检作业，检查首末点、每段的开关位置、空移无痕和段端缺口或拖尾。</td><td>加工痕迹只出现在预定段，段间无痕。开关位置和首末点偏差在约定阈值内。</td><td>标注段号的试片照片或扫描、PDO/PA 时序</td></tr>
+          <tr><th scope="row"><span class="id">F03</span>长条联动加工与精度</th><td>加工已空跑通过的长条折线/圆弧试样。测尺寸、转角、圆弧、跨视场接续处、起终点及重复件差异。</td><td>尺寸、轮廓误差、接续偏差和重复性满足预定指标。留存最大误差点和对应过程数据。</td><td>试片编号、测量报告、误差分布与轨迹日志</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">论文若需要评价实时补偿收益，在基线联动通过后按另附方案做对照，保持轨迹、试片与测量方法一致。参见 <a href="毕业课题试验设计方案_振镜实时补偿.md">振镜实时补偿试验设计方案</a>。</p>
+  </section>
+
+  <section id="record">
+    <h2>填写记录与给出结论</h2>
+    <p>每个用例记录“通过 / 未通过 / 未测 / 不适用”。采用“不适用”时填写理由，例如现场只绑定一根 NC 轴。记录设备、程序、文件或接线变更，重测受影响用例。</p>
+    <div class="table-wrap">
+      <table class="record">
+        <thead><tr><th scope="col">用例</th><th scope="col">时间 / 操作者</th><th scope="col">版本与工况</th><th scope="col">门限 / 实测</th><th scope="col">结论</th><th scope="col">证据文件 / 问题</th></tr></thead>
+        <tbody>
+          <tr><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+          <tr><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td><td>______</td></tr>
+        </tbody>
+        <caption>建议按日期及用例编号在“测试日志”下归档 CSV、TwinCAT Scope、总线截图、示波器波形及试片照片。</caption>
+      </table>
+    </div>
+    <h3>用于定位问题的最小记录</h3>
+    <p>公共时间基准、周期索引、NC 指令/反馈、振镜 X/Y 码与 ACK、激光段号/功率请求/序号/ACK/状态、WKC、控制状态、故障码和停机时间。测试光学或输出延时再加同步的电气/光学探测。控制台界面适合观察状态，周期量使用 PLC/NC 监视和仪器采集。</p>
+    <p><strong>验收结论分开登记。</strong>A–C 记录单站及坐标是否可用，D–E 记录联动空跑与故障关断是否通过，F 记录实际光学与加工是否通过。F 项未执行时，结论写至已完成的阶段。</p>
+    <p class="meta">配套文件
+      <a href="../../../主站/IFOV控制台/开始使用.txt">控制台与现场接入</a> ·
+      <a href="../../../主站/IFOV控制台/正方向示教与工件坐标建立流程.html">方向、原点与幅面</a> ·
+      <a href="../../../主站/IFOV控制台/验收报告.html">现有软件验收</a> ·
+      <a href="../../../从站/激光/固件/最新固件/JP4/旧命令超时修复说明.txt">JP4 旧命令超时复测依据</a> ·
+      <a href="../../../从站/振镜/固件/最新固件/README.md">振镜版本说明</a>
+    </p>
+  </section>
+</main>
+</body>
+</html>

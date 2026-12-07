@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="F_IFOV_AxisConfigOk" Id="{A944F16B-AD01-4AF4-8ABF-3C64423EB330}" SpecialFunc="None"><Declaration><![CDATA[FUNCTION F_IFOV_AxisConfigOk : BOOL
+VAR_INPUT
+    stCfg : ST_IFOV_Config;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[F_IFOV_AxisConfigOk := FALSE;
+IF F_IFOV_HmiNumberOk(stCfg.lrAxisMin) AND F_IFOV_HmiNumberOk(stCfg.lrAxisMax)
+    AND F_IFOV_HmiNumberOk(stCfg.lrAxisVmax) AND F_IFOV_HmiNumberOk(stCfg.lrAxisAmax)
+    AND F_IFOV_HmiNumberOk(stCfg.lrStopDeceleration) THEN
+    F_IFOV_AxisConfigOk := (stCfg.lrAxisMax > stCfg.lrAxisMin)
+        AND (stCfg.lrAxisVmax > LREAL#0.0) AND (stCfg.lrAxisAmax > LREAL#0.0)
+        AND (stCfg.lrStopDeceleration >= stCfg.lrAxisAmax);
+END_IF;
+]]></ST></Implementation></POU></TcPlcObject>

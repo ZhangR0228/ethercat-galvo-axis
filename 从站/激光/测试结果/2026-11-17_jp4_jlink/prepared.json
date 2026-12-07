@@ -1,0 +1,13 @@
+{
+  "hex_sha256": "3fff74fb516f8d2874ac3fd5deaeca6322de15742e8756970efad5f473803934",
+  "expected_bytes": 38512,
+  "device": "STM32F407ZE",
+  "interface": "SWD",
+  "speed_khz": 1000,
+  "expected_uid": [
+    "003A005A",
+    "54535007",
+    "20353947"
+  ],
+  "programmed": false
+}

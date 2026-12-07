@@ -1,0 +1,8 @@
+{
+  "timestamp_utc": "2026-11-18T01:37:32.303553+00:00",
+  "read_only": true,
+  "ads_writes": false,
+  "ports": [],
+  "local_port": 0,
+  "error": "AdsPortOpenEx returned 0: native Router client port could not be opened"
+}

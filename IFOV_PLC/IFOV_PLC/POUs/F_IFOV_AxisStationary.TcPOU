@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="F_IFOV_AxisStationary" Id="{F7642E42-7E55-4C22-AEF1-E9E0D79AA8FD}" SpecialFunc="None"><Declaration><![CDATA[FUNCTION F_IFOV_AxisStationary : BOOL
+VAR_IN_OUT
+    Axis : AXIS_REF;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[// PLCopen StandStill is false while the stop lock is held or the drive is disabled.
+F_IFOV_AxisStationary := FALSE;
+IF (Axis.Status.NotMoving OR Axis.Status.Error) AND F_IFOV_HmiNumberOk(Axis.NcToPlc.ActVelo) THEN
+    F_IFOV_AxisStationary := ABS(Axis.NcToPlc.ActVelo) <= LREAL#0.01;
+END_IF;
+]]></ST></Implementation></POU></TcPlcObject>

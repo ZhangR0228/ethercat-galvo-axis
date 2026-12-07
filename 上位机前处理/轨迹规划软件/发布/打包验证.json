@@ -1,0 +1,505 @@
+{
+  "schema_version": 1,
+  "validation_date": "2026-11-14",
+  "software_version": "1.0.1",
+  "executable": "IFOV轨迹规划工作台.exe",
+  "exe_sha256": "a38ca135fdb0b1fba27a92d0b23912d5fc6d5c4d56201e3beedb311547f994ac",
+  "status": "passed",
+  "check_count": 62,
+  "passed": 62,
+  "method": "Relocated EXE only, empty working directory, Python excluded from PATH and invalid PYTHONHOME/PYTHONPATH; no clean-VM claim.",
+  "installed_python_required": false,
+  "hardware_tested": false,
+  "checks": [
+    {
+      "name": "portable_default_cli process exit",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "portable_default_cli JSON summary",
+      "passed": true,
+      "detail": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\portable_default_cli_summary.json"
+    },
+    {
+      "name": "portable_default_cli status",
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "name": "portable_default_cli frozen runtime",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "portable_default_cli relocated executable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "portable_default_cli independent output root",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "portable_default_cli bundled core_path",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\ifov_resources\\position_velocity_joint_mpc_split_demo.py"
+    },
+    {
+      "name": "portable_default_cli bundled sample_path",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\ifov_resources\\07_纯线_折角圆弧测试.svg"
+    },
+    {
+      "name": "portable_default_cli bundled numpy_module",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\numpy\\__init__.py"
+    },
+    {
+      "name": "portable_default_cli bundled matplotlib_module",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\matplotlib\\__init__.py"
+    },
+    {
+      "name": "portable_default_cli bundled matplotlib_data",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\matplotlib\\mpl-data"
+    },
+    {
+      "name": "portable_default_cli bundled tkinter_module",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\_tkinter.pyd"
+    },
+    {
+      "name": "portable_default_cli bundled python_dll",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\python314.dll"
+    },
+    {
+      "name": "portable_default_cli isolated interpreter search path",
+      "passed": true,
+      "detail": "['C:\\\\Users\\\\ZHANGR~1\\\\AppData\\\\Local\\\\Temp\\\\_MEI000070f82\\\\base_library.zip', 'C:\\\\Users\\\\ZHANGR~1\\\\AppData\\\\Local\\\\Temp\\\\_MEI000070f82\\\\python3.14\\\\lib-dynload', 'C:\\\\Users\\\\ZHANGR~1\\\\AppData\\\\Local\\\\Temp\\\\_MEI000070f82']"
+    },
+    {
+      "name": "default output is next to EXE",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "default period and sample count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "default offline constraints",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "default EXE arrays match source sample exactly",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop_external_svg process exit",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "desktop_external_svg JSON summary",
+      "passed": true,
+      "detail": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\desktop_external_svg_summary.json"
+    },
+    {
+      "name": "desktop_external_svg status",
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "name": "desktop_external_svg frozen runtime",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop_external_svg relocated executable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop_external_svg independent output root",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop_external_svg bundled core_path",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\ifov_resources\\position_velocity_joint_mpc_split_demo.py"
+    },
+    {
+      "name": "desktop_external_svg bundled sample_path",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\ifov_resources\\07_纯线_折角圆弧测试.svg"
+    },
+    {
+      "name": "desktop_external_svg bundled numpy_module",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\numpy\\__init__.py"
+    },
+    {
+      "name": "desktop_external_svg bundled matplotlib_module",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\matplotlib\\__init__.py"
+    },
+    {
+      "name": "desktop_external_svg bundled matplotlib_data",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\matplotlib\\mpl-data"
+    },
+    {
+      "name": "desktop_external_svg bundled tkinter_module",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\_tkinter.pyd"
+    },
+    {
+      "name": "desktop_external_svg bundled python_dll",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\python314.dll"
+    },
+    {
+      "name": "desktop_external_svg isolated interpreter search path",
+      "passed": true,
+      "detail": "['C:\\\\Users\\\\ZHANGR~1\\\\AppData\\\\Local\\\\Temp\\\\_MEI00009a342\\\\base_library.zip', 'C:\\\\Users\\\\ZHANGR~1\\\\AppData\\\\Local\\\\Temp\\\\_MEI00009a342\\\\python3.14\\\\lib-dynload', 'C:\\\\Users\\\\ZHANGR~1\\\\AppData\\\\Local\\\\Temp\\\\_MEI00009a342']"
+    },
+    {
+      "name": "desktop hidden_tk_created",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop svg_imported",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop background_computation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop export_verified",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop page_jump_verified",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Tk uses bundled Tcl",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\_tcl_data"
+    },
+    {
+      "name": "custom job constraints",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "custom 2000 us period",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "external path width was used",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "external SVG hash matches import",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "default export hashes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "default runtime is offline",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop export hashes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop runtime is offline",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "invalid_svg_rejected process exit",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "invalid_svg_rejected JSON summary",
+      "passed": true,
+      "detail": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\invalid_svg_rejected_summary.json"
+    },
+    {
+      "name": "invalid_svg_rejected status",
+      "passed": true,
+      "detail": "error"
+    },
+    {
+      "name": "invalid_svg_rejected frozen runtime",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "invalid_svg_rejected relocated executable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "invalid_svg_rejected independent output root",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "invalid_svg_rejected bundled core_path",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\ifov_resources\\position_velocity_joint_mpc_split_demo.py"
+    },
+    {
+      "name": "invalid_svg_rejected bundled sample_path",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\ifov_resources\\07_纯线_折角圆弧测试.svg"
+    },
+    {
+      "name": "invalid_svg_rejected bundled numpy_module",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\numpy\\__init__.py"
+    },
+    {
+      "name": "invalid_svg_rejected bundled matplotlib_module",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\matplotlib\\__init__.py"
+    },
+    {
+      "name": "invalid_svg_rejected bundled matplotlib_data",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\matplotlib\\mpl-data"
+    },
+    {
+      "name": "invalid_svg_rejected bundled tkinter_module",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\_tkinter.pyd"
+    },
+    {
+      "name": "invalid_svg_rejected bundled python_dll",
+      "passed": true,
+      "detail": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\python314.dll"
+    },
+    {
+      "name": "invalid_svg_rejected isolated interpreter search path",
+      "passed": true,
+      "detail": "['C:\\\\Users\\\\ZHANGR~1\\\\AppData\\\\Local\\\\Temp\\\\_MEI00002bbc2\\\\base_library.zip', 'C:\\\\Users\\\\ZHANGR~1\\\\AppData\\\\Local\\\\Temp\\\\_MEI00002bbc2\\\\python3.14\\\\lib-dynload', 'C:\\\\Users\\\\ZHANGR~1\\\\AppData\\\\Local\\\\Temp\\\\_MEI00002bbc2']"
+    },
+    {
+      "name": "invalid job has a readable reason",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "invalid job did not publish output",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "portable_default_cli",
+      "returncode": 0,
+      "seconds": 4.36,
+      "summary": {
+        "status": "ok",
+        "software_version": "1.0.1",
+        "runtime": {
+          "frozen": true,
+          "executable": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录\\IFOV轨迹规划工作台.exe",
+          "bundle_root": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82",
+          "software_root": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录",
+          "default_output": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录\\输出结果\\最新结果",
+          "core_path": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\ifov_resources\\position_velocity_joint_mpc_split_demo.py",
+          "sample_path": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\ifov_resources\\07_纯线_折角圆弧测试.svg",
+          "numpy_module": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\numpy\\__init__.py",
+          "matplotlib_module": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\matplotlib\\__init__.py",
+          "matplotlib_data": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\matplotlib\\mpl-data",
+          "tkinter_module": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\_tkinter.pyd",
+          "python_dll": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\python314.dll",
+          "sys_path": [
+            "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\base_library.zip",
+            "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82\\python3.14\\lib-dynload",
+            "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI000070f82"
+          ]
+        },
+        "output": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录\\输出结果\\最新结果",
+        "metrics": {
+          "samples": 7155,
+          "duration_s": 7.154,
+          "max_target_speed_mm_s": 39.98034183526387,
+          "max_discrete_acceleration_mm_s2": 475.4843261047936,
+          "slowdown_factor": 1.0,
+          "path_length_mm": 152.06980181168876,
+          "exact_stop_runs": 11,
+          "subpaths": 1,
+          "bounds_min_mm": [
+            0.0,
+            -7.0
+          ],
+          "bounds_max_mm": [
+            112.0,
+            7.0
+          ],
+          "target_acceleration_passed": true,
+          "jerk_limited": false,
+          "hold_cycles_each_end": 250,
+          "extra_end_hold_cycles": 1500,
+          "terminal_settled": true,
+          "terminal_axis_v_mm_s": -0.0050734852178961854,
+          "terminal_galvo_x_mm": -0.00031320993682015796,
+          "galvo_in_square_fail_cycles": 0,
+          "galvo_speed_ok_fail_cycles": 0,
+          "axis_ok_fail_cycles": 0,
+          "max_position_reconstruction_error_mm": 0.0,
+          "max_velocity_reconstruction_error_mm_s": 3.552713678800501e-15,
+          "max_axis_speed_mm_s": 43.330357832301736,
+          "max_axis_acceleration_mm_s2": 269.86675450727,
+          "max_abs_galvo_x_mm": 2.293221703301505,
+          "max_abs_galvo_y_mm": 7.0,
+          "max_galvo_speed_mm_s": 42.6941345252375,
+          "requested_laser_cycles": 5143,
+          "enabled_laser_cycles": 5143,
+          "suppressed_laser_cycles": 0,
+          "offline_constraints_passed": true,
+          "hardware_validated": false,
+          "calculation_seconds": 2.5485
+        }
+      }
+    },
+    {
+      "name": "desktop_external_svg",
+      "returncode": 0,
+      "seconds": 2.658,
+      "summary": {
+        "status": "ok",
+        "software_version": "1.0.1",
+        "runtime": {
+          "frozen": true,
+          "executable": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录\\IFOV轨迹规划工作台.exe",
+          "bundle_root": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342",
+          "software_root": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录",
+          "default_output": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录\\输出结果\\最新结果",
+          "core_path": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\ifov_resources\\position_velocity_joint_mpc_split_demo.py",
+          "sample_path": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\ifov_resources\\07_纯线_折角圆弧测试.svg",
+          "numpy_module": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\numpy\\__init__.py",
+          "matplotlib_module": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\matplotlib\\__init__.py",
+          "matplotlib_data": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\matplotlib\\mpl-data",
+          "tkinter_module": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\_tkinter.pyd",
+          "python_dll": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\python314.dll",
+          "sys_path": [
+            "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\base_library.zip",
+            "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\python3.14\\lib-dynload",
+            "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342"
+          ]
+        },
+        "output": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录\\界面输出 中文路径",
+        "metrics": {
+          "samples": 2338,
+          "duration_s": 4.674,
+          "max_target_speed_mm_s": 19.98945414525366,
+          "max_discrete_acceleration_mm_s2": 353.18063662792554,
+          "slowdown_factor": 1.0,
+          "path_length_mm": 49.999999999999986,
+          "exact_stop_runs": 3,
+          "subpaths": 1,
+          "bounds_min_mm": [
+            0.0,
+            -5.0
+          ],
+          "bounds_max_mm": [
+            40.0,
+            5.0
+          ],
+          "target_acceleration_passed": true,
+          "jerk_limited": false,
+          "hold_cycles_each_end": 125,
+          "extra_end_hold_cycles": 750,
+          "terminal_settled": true,
+          "terminal_axis_v_mm_s": -0.002109936863394643,
+          "terminal_galvo_x_mm": -0.00030336407012043765,
+          "galvo_in_square_fail_cycles": 0,
+          "galvo_speed_ok_fail_cycles": 0,
+          "axis_ok_fail_cycles": 0,
+          "max_position_reconstruction_error_mm": 1.1102230246251565e-16,
+          "max_velocity_reconstruction_error_mm_s": 1.7763568394002505e-15,
+          "max_axis_speed_mm_s": 23.636441052957448,
+          "max_axis_acceleration_mm_s2": 120.15331243540204,
+          "max_abs_galvo_x_mm": 1.090586486900719,
+          "max_abs_galvo_y_mm": 5.0,
+          "max_galvo_speed_mm_s": 20.884619065558528,
+          "requested_laser_cycles": 1334,
+          "enabled_laser_cycles": 1334,
+          "suppressed_laser_cycles": 0,
+          "offline_constraints_passed": true,
+          "hardware_validated": false,
+          "calculation_seconds": 0.8667
+        },
+        "desktop_checks": {
+          "hidden_tk_created": true,
+          "svg_imported": true,
+          "background_computation": true,
+          "export_verified": true,
+          "page_jump_verified": true,
+          "tcl_library": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00009a342\\_tcl_data",
+          "tk_version": "8.6.15"
+        }
+      }
+    },
+    {
+      "name": "invalid_svg_rejected",
+      "returncode": 1,
+      "seconds": 1.398,
+      "summary": {
+        "status": "error",
+        "software_version": "1.0.1",
+        "runtime": {
+          "frozen": true,
+          "executable": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录\\IFOV轨迹规划工作台.exe",
+          "bundle_root": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2",
+          "software_root": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录",
+          "default_output": "E:\\IFOV\\agent\\tmp\\trajectory_exe_validation\\portable_70721ccf80\\独立运行 空格目录\\输出结果\\最新结果",
+          "core_path": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\ifov_resources\\position_velocity_joint_mpc_split_demo.py",
+          "sample_path": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\ifov_resources\\07_纯线_折角圆弧测试.svg",
+          "numpy_module": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\numpy\\__init__.py",
+          "matplotlib_module": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\matplotlib\\__init__.py",
+          "matplotlib_data": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\matplotlib\\mpl-data",
+          "tkinter_module": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\_tkinter.pyd",
+          "python_dll": "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\python314.dll",
+          "sys_path": [
+            "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\base_library.zip",
+            "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2\\python3.14\\lib-dynload",
+            "C:\\Users\\ZHANGR~1\\AppData\\Local\\Temp\\_MEI00002bbc2"
+          ]
+        },
+        "error": "不支持 <text>，请先将可见图形转换为普通矢量路径"
+      }
+    }
+  ]
+}

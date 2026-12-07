@@ -1,0 +1,470 @@
+[
+  {
+    "src": "文件目录大纲",
+    "sha256": "1db44e4ffdef5a6b325dad5cfbb5844f1daca24805ea611f9835c84320885fa6",
+    "action": "keep",
+    "dst": "文件目录大纲"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/eeprom_after_20260727_sync.bin",
+    "sha256": "cbaf95ae069cc9041b6eda77346b2866613b87ebc94c7b445b24e8ea218db59c",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/eeprom_after_20260727_sync.bin"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/eeprom_before_20260727_sync.bin",
+    "sha256": "cbaf95ae069cc9041b6eda77346b2866613b87ebc94c7b445b24e8ea218db59c",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/eeprom_before_20260727_sync.bin"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/IFOV_GalvoCompensation.sii.bin",
+    "sha256": "9536ab3248e106d53a190cc20191f69e9cbd2f20737de28d3090b6ea0a577351",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/IFOV_GalvoCompensation.sii.bin"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/IFOV_GalvoCompensation.xml",
+    "sha256": "f7d7840a22ccf2bd030f036050b9112cf6d98243fbca5353742459c6c0d96cc4",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/IFOV_GalvoCompensation.xml"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/README.md",
+    "sha256": "855e6d7d7a84a8310285b19dbc3ce161ceb76478d526364dff28fee63e551cd1",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/README.md"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/SSC-Device - HLECAT.xml",
+    "sha256": "85303883cdc6ca2212dfa614d4b22effb41ff6952009eac33b45787f2002f206",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/SSC-Device - HLECAT.xml"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/SSC-Device.esp",
+    "sha256": "99730f292d513b7261b6c77c728b5c83f8820a054ea94ef1f66a8fd3aab358da",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/SSC-Device.esp"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/SSC-Device.xlsx",
+    "sha256": "16ce332d44efcdbebefb6571e94aa0b020e66392c95596c083f191a2b0049266",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/SSC-Device.xlsx"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/SSC-Device.xml",
+    "sha256": "2a7de71b25cc5429609d1ea649a6a7f1bf819ef21a12342aba4423b9b6e49a3c",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/SSC-Device.xml"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/说明.txt",
+    "sha256": "41a222033e6442a58d977d3895a7b369409bd472435bf26469bf8f2296214f4e",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/说明.txt"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/applInterface.h",
+    "sha256": "6e5c66757fb98fb569a41a2433f63941b3eede94e08d1058dadf62d08388ca7f",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/applInterface.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/coeappl.c",
+    "sha256": "2428c2256dd5f2f2eb8c718a99df475f8af70c719e9f07ce6a061d8207997b68",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/coeappl.c"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/coeappl.h",
+    "sha256": "eab15d28ce67d93a6f186bbc64dfbdd31dffda72f16f27d32c314ede56fd4b33",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/coeappl.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatappl.c",
+    "sha256": "1c9cb898b36a6920078d4c7ff5cf1c35a96bd87081ee74d2bfd2b5fa000ec9f9",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatappl.c"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatappl.h",
+    "sha256": "638a03975d32840b00b5da12913c3606e8387d138963ef9effcb855d40dd657e",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatappl.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatcoe.c",
+    "sha256": "e94ea1847ea99cf08b2f565e5a00dfc3d46ff93b7855a107c526a01ac08b28eb",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatcoe.c"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatcoe.h",
+    "sha256": "495dd8791bf0de720f15988d306ccb36cf696aab244a23b8015c554c7317cb3c",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatcoe.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatslv.c",
+    "sha256": "86dc1384572afd0b83ff7d0ef1f7c9235781a2f5a010c2dc83ddd41533a87d39",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatslv.c"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatslv.h",
+    "sha256": "fa99204cc7deae120940a8a97dc64174da9d4c232f86589e2b4b439e8433cb9b",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecatslv.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecat_def.h",
+    "sha256": "2b00245e981c92afbbd67ca4c861e7449a5933bcfcd79e2154923ebb67340153",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/ecat_def.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/el9800hw.c",
+    "sha256": "5a818ca0b6eee146a772b01489bd93f6cf90ed7a399a831264d6533254ff4959",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/el9800hw.c"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/el9800hw.h",
+    "sha256": "2b65fd1eea2477c41b30dedca4a669a6857af3ca45c5c0b7e6b928422c909155",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/el9800hw.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/esc.h",
+    "sha256": "d7a3a3dbfb972a63fcdc3ac5909b47c92b2255709659b49304640582fc51ed9e",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/esc.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/mailbox.c",
+    "sha256": "c53c23e7d6f3abaa8e8810096ea8116aa21782727201f4a60f63b79f1f82d05c",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/mailbox.c"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/mailbox.h",
+    "sha256": "45bf4af88015dc36e9c1075876849c8cdf8f47b82fb79d80dfdec53edca0509b",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/mailbox.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/objdef.c",
+    "sha256": "e1cb648b6cec483422b91576238f0ff555ccb05ed7c7aaa7768bca0e37bc096a",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/objdef.c"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/objdef.h",
+    "sha256": "1c0441e2049bf959e60a0f6e871fc091ed68b9905d124924e13889d5ea3ba298",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/objdef.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/sdoserv.c",
+    "sha256": "210bfa723649391d025cd4f99397cb8b586e8bfb6c0322c906978798adf39737",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/sdoserv.c"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/sdoserv.h",
+    "sha256": "64667b18dc4f05d26c529b00197972517489cfbc93b102301a1bf405014ad11d",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/sdoserv.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/SSC-Device.c",
+    "sha256": "e2c05d8ba7a541b2977bce393ba09f9f67077e471f3188367aa02728162c768e",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/SSC-Device.c"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/SSC-Device.h",
+    "sha256": "46242065d470513126da4e248701a803edd49798c6c653e66cdce92403747970",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/SSC-Device.h"
+  },
+  {
+    "src": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/SSC-DeviceObjects.h",
+    "sha256": "f4f0aee60ed0afde6e395d4cc58afb2ffe15c6f11195420fe09a2c53341dcacb",
+    "action": "keep",
+    "dst": "从站/振镜/ESI文件、EEPROM烧录/ssc-reference-readonly/Src/SSC-DeviceObjects.h"
+  },
+  {
+    "src": "从站/振镜/twincat测试脚本/twincat_custom_galvo_slave_test_guide.pdf",
+    "sha256": "12ea734944bd1473a3a6a1775340c0db78ca4bc34c1c2f964c1f736f0a940111",
+    "action": "keep",
+    "dst": "从站/振镜/twincat测试脚本/twincat_custom_galvo_slave_test_guide.pdf"
+  },
+  {
+    "src": "从站/振镜/twincat测试脚本/twincat_custom_galvo_slave_test_guide.tex",
+    "sha256": "8452e54fce08bc73681cf0c7ed18aad107d5db9b4eadc7aa633afcbb35e2ef9c",
+    "action": "keep",
+    "dst": "从站/振镜/twincat测试脚本/twincat_custom_galvo_slave_test_guide.tex"
+  },
+  {
+    "src": "从站/振镜/twincat测试脚本/twincat_test_code_and_principles.pdf",
+    "sha256": "5797da235911d17d9eee497fed7b20e6d065dac2e2816b44f0f36a263eb4bdf6",
+    "action": "keep",
+    "dst": "从站/振镜/twincat测试脚本/twincat_test_code_and_principles.pdf"
+  },
+  {
+    "src": "从站/振镜/twincat测试脚本/twincat_test_code_and_principles.tex",
+    "sha256": "f63365e222f03835006026210fd1b8a255bff01c2f0a0e9f2ad58b5acb17ae13",
+    "action": "keep",
+    "dst": "从站/振镜/twincat测试脚本/twincat_test_code_and_principles.tex"
+  },
+  {
+    "src": "从站/振镜/twincat测试脚本/twincat_test_code_and_principles_MAIN.st",
+    "sha256": "1fc744dbd1017ec92a0a4c975268b3a1e2ef4a1266d45a19f5f267c7968272be",
+    "action": "keep",
+    "dst": "从站/振镜/twincat测试脚本/twincat_test_code_and_principles_MAIN.st"
+  },
+  {
+    "src": "从站/振镜/固件/历史固件/HL-EACT_F4_SSCV5.hex",
+    "sha256": "6c45b65dfca1b7abd98b531f45fb20ef62a0b43bce72db417207c3909fb78c49",
+    "action": "keep",
+    "dst": "从站/振镜/固件/历史固件/HL-EACT_F4_SSCV5.hex"
+  },
+  {
+    "src": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/galvo_oled_laser_driver_original.axf",
+    "sha256": "8607e4ff6c2c1c30981205bc33962c76d81cf31375500bfd9b66b154b9df201c",
+    "action": "keep",
+    "dst": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/galvo_oled_laser_driver_original.axf"
+  },
+  {
+    "src": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/galvo_oled_laser_driver_original.hex",
+    "sha256": "7a0a2c507dd4db8248e8ce46a4c0a2b166ea19259eba959bdc4fffb050accdb9",
+    "action": "keep",
+    "dst": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/galvo_oled_laser_driver_original.hex"
+  },
+  {
+    "src": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/lan9252_eeprom_original.bin",
+    "sha256": "cbaf95ae069cc9041b6eda77346b2866613b87ebc94c7b445b24e8ea218db59c",
+    "action": "keep",
+    "dst": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/lan9252_eeprom_original.bin"
+  },
+  {
+    "src": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/README.md",
+    "sha256": "b4a79483a0dcae07fdd34b884f75884d4c01001d786a5092d536067c4d9be592",
+    "action": "keep",
+    "dst": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/README.md"
+  },
+  {
+    "src": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/stm32f407_full_flash_readback_20261028.bin",
+    "sha256": "54f91434229a09188c5e03534bdbf67394f92f2359d4734ecd6d162b05f68565",
+    "action": "keep",
+    "dst": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/stm32f407_full_flash_readback_20261028.bin"
+  },
+  {
+    "src": "从站/振镜/固件/最新固件/README.md",
+    "sha256": "da1343c6d37ffe2e571d33d0f62d13ffd7cf57a544bf757a68633c6996cab6e2",
+    "action": "keep",
+    "dst": "从站/振镜/固件/最新固件/README.md"
+  },
+  {
+    "src": "从站/激光/ESI文件、EEPROM烧录/IFOV_TrajectoryLaser.sii.bin",
+    "sha256": "9405bd793ea2608fbdcf74b20825fa023f42f41422abb10c7d283d1cc6d4c951",
+    "action": "keep",
+    "dst": "从站/激光/ESI文件、EEPROM烧录/IFOV_TrajectoryLaser.sii.bin"
+  },
+  {
+    "src": "从站/激光/ESI文件、EEPROM烧录/IFOV_TrajectoryLaser.xml",
+    "sha256": "2d8217a3ffcf481480ebe1b4b1892c12cd28d24444180417fe1b9aa7a0c25010",
+    "action": "keep",
+    "dst": "从站/激光/ESI文件、EEPROM烧录/IFOV_TrajectoryLaser.xml"
+  },
+  {
+    "src": "从站/激光/ESI文件、EEPROM烧录/README.md",
+    "sha256": "4bfa3b61143435b4892c12aa15179820effc45ccf55f98ae0e68cf2e3a341506",
+    "action": "keep",
+    "dst": "从站/激光/ESI文件、EEPROM烧录/README.md"
+  },
+  {
+    "src": "从站/激光/ESI文件、EEPROM烧录/历史EEPROM读回/live_eeprom_20260726.bin",
+    "sha256": "9405bd793ea2608fbdcf74b20825fa023f42f41422abb10c7d283d1cc6d4c951",
+    "action": "keep",
+    "dst": "从站/激光/ESI文件、EEPROM烧录/历史EEPROM读回/live_eeprom_20260726.bin"
+  },
+  {
+    "src": "从站/激光/ESI文件、EEPROM烧录/历史EEPROM读回/post_pdi_fix_eeprom_20260725.bin",
+    "sha256": "9405bd793ea2608fbdcf74b20825fa023f42f41422abb10c7d283d1cc6d4c951",
+    "action": "keep",
+    "dst": "从站/激光/ESI文件、EEPROM烧录/历史EEPROM读回/post_pdi_fix_eeprom_20260725.bin"
+  },
+  {
+    "src": "从站/激光/ESI文件、EEPROM烧录/历史EEPROM读回/post_trajectory_laser_eeprom_20260725.bin",
+    "sha256": "09dfa1d0c03de2764188eccbc216b49253682fe1f9de39612cde916e60cc906c",
+    "action": "keep",
+    "dst": "从站/激光/ESI文件、EEPROM烧录/历史EEPROM读回/post_trajectory_laser_eeprom_20260725.bin"
+  },
+  {
+    "src": "从站/激光/ESI文件、EEPROM烧录/历史EEPROM读回/pre_trajectory_laser_eeprom_20260725.bin",
+    "sha256": "5dd76b671fdb963129f6bd4fc86ac468a8839a499edcad4c09464a24cb40a890",
+    "action": "keep",
+    "dst": "从站/激光/ESI文件、EEPROM烧录/历史EEPROM读回/pre_trajectory_laser_eeprom_20260725.bin"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/build_imports.py",
+    "sha256": "99cf1d5675d46adb951bb846285788f6a4b090d46361925b940012e51f3eb77a",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/build_imports.py"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/FB_LaserSingleSlaveTest.st",
+    "sha256": "88f9f4a373bc369ddb9bf93bca532143338d0b3a768213146f3ab6910ce59382",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/FB_LaserSingleSlaveTest.st"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/FB_LaserSingleSlaveTest.TcPOU",
+    "sha256": "4b1dc3b5e0a105ee1c431f32b72818ca08f1f5da9f1d17619c4d27bbb39789de",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/FB_LaserSingleSlaveTest.TcPOU"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/MAIN_LaserSingleSlaveTest.st",
+    "sha256": "a6cee751b60cda62b90e0e07d9c2f342dcc45c572b6c71a7978426a64beb0328",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/MAIN_LaserSingleSlaveTest.st"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/MAIN_LaserSingleSlaveTest.TcPOU",
+    "sha256": "cec65b72d9d4a6c2ab1706f1056c78ea1c51a7fd95874ee6f32924538a7f5140",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/MAIN_LaserSingleSlaveTest.TcPOU"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/README.md",
+    "sha256": "677dac4e7d6b1f4e5961818e4bfbbd9b107d14a62b94ff1a982f154b32b22e2c",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/README.md"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/source_manifest.json",
+    "sha256": "91d8b34abf3df83da5c497e074d471f400c6bbd5012adb986eacfd90d0207061",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/source_manifest.json"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/twincat_single_slave.zip",
+    "sha256": "7d2a0e00b016a36eb37f41605af0f2ff546a6f0b666afa7aadeab828b93e80bb",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/twincat_single_slave.zip"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/ESI/IFOV_TrajectoryLaser.xml",
+    "sha256": "2d8217a3ffcf481480ebe1b4b1892c12cd28d24444180417fe1b9aa7a0c25010",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/ESI/IFOV_TrajectoryLaser.xml"
+  },
+  {
+    "src": "从站/激光/twincat测试脚本/tests/test_controller.py",
+    "sha256": "545f28b223b9e923fc00240ae3c223585aefa253296eb99c504ba66c29f9daa7",
+    "action": "keep",
+    "dst": "从站/激光/twincat测试脚本/tests/test_controller.py"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/distribution_README.md",
+    "sha256": "53b1995e4b7a952b89bb4e2aaf2f4104e958bb957f40d1db30ba1eec8b6871ef",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/distribution_README.md"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "sha256": "20aec532c16bd9be3d9d8002ce0e6ff8a981ffe775608df3d74a38d41104945c",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/README.md"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/trajectory_laser_db25.hex",
+    "sha256": "f16ec63b66a0935b6b173f6c82e043cd0ce996d181abada3a77e1723658203fb",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/trajectory_laser_db25.hex"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/trajectory_laser_db25_p2.hex",
+    "sha256": "f16ec63b66a0935b6b173f6c82e043cd0ce996d181abada3a77e1723658203fb",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/trajectory_laser_db25_p2.hex"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/BSP/my_bsp_ec.c",
+    "sha256": "66230631d9483bf88dbf69e6432e097c9c89f20cf01d672885717eb4eabb6ec0",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/BSP/my_bsp_ec.c"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/BSP/my_bsp_ec.h",
+    "sha256": "a872abae3da31a1a37bf69e7165573a75157bbdd12a998ef8985220190640fa9",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/BSP/my_bsp_ec.h"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/Core/Inc/main.h",
+    "sha256": "809abd683c5714f25cb3b8a982c2cfc0deaae39f8c93eb3c614d5f7006a87d61",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/Core/Inc/main.h"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/Core/Src/gpio.c",
+    "sha256": "62b0d7dd3bfda99881504582a764ecaa2047a973974871f0f1cc01de8473ceba",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/Core/Src/gpio.c"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/Core/Src/laser_control.c",
+    "sha256": "468d18408a119616b8236c0dcc6a45886358622f3371cd4c00f7777d8be4581c",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/Core/Src/laser_control.c"
+  },
+  {
+    "src": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/SSC/Src/el9800hw.c",
+    "sha256": "f8cc59cf2bff8c7519936a2d0987b4706974cac01ff0a6b4a8e4b332bd999a56",
+    "action": "keep",
+    "dst": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/SSC/Src/el9800hw.c"
+  },
+  {
+    "src": "从站/激光/固件/最新固件/JP4/README.md",
+    "sha256": "ae440bda35f3ce8acd4aa4c2f90ab93dc76ad58212c739e4373dca72d12aa7de",
+    "action": "keep",
+    "dst": "从站/激光/固件/最新固件/JP4/README.md"
+  },
+  {
+    "src": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.build.log",
+    "sha256": "658f8b90f690e0583e77366d11429f9da9e5461e38534a29ba8113b7308a514b",
+    "action": "keep",
+    "dst": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.build.log"
+  },
+  {
+    "src": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.hex",
+    "sha256": "2df932e0dbf915b644e4bd2d8552617b2bd4d9f3748515803afb095adce25f81",
+    "action": "keep",
+    "dst": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.hex"
+  },
+  {
+    "src": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.manifest.json",
+    "sha256": "f650e585d466d381b2c5143916728671a1e166434dd5d0c845fefe0c4a3c695c",
+    "action": "keep",
+    "dst": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.manifest.json"
+  },
+  {
+    "src": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.programming.json",
+    "sha256": "ae7d735f0017aee5b24d49b0f68ab6b024e4a77c4ce5b323187780ddc497a6dc",
+    "action": "keep",
+    "dst": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.programming.json"
+  },
+  {
+    "src": "从站/驱动器/twincat测试脚本/README.md",
+    "sha256": "78b253f55659fed4a4d78873583e85b55fd3aa15af7f1322dee331a9de56ee46",
+    "action": "keep",
+    "dst": "从站/驱动器/twincat测试脚本/README.md"
+  }
+]

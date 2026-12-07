@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="FB_IFOV_TestPulse" Id="{C145F6FD-3ACE-5865-B686-7F0CA89A2D7A}" SpecialFunc="None"><Declaration><![CDATA[FUNCTION_BLOCK FB_IFOV_TestPulse
+VAR_INPUT
+    xEnabled, xReady, xHold, xStop : BOOL;
+    ulNow100ns : ULINT;
+END_VAR
+VAR_OUTPUT
+    xRequest : BOOL;
+    ulRemaining100ns : ULINT;
+END_VAR
+VAR
+    xInit, xArmed, xHeldPrevious, xActive, xClock : BOOL;
+    ulPrevious, ulStart, ulElapsed : ULINT;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[xClock := FALSE;
+IF NOT xInit THEN xInit := TRUE;
+ELSIF ulNow100ns > ulPrevious THEN xClock := (ulNow100ns - ulPrevious) <= ULINT#20000; END_IF;
+IF NOT xEnabled OR NOT xReady OR xStop OR NOT xClock THEN
+    xArmed := FALSE; xActive := FALSE; xHeldPrevious := xHold;
+ELSIF NOT xHold THEN
+    xArmed := TRUE; xActive := FALSE; xHeldPrevious := FALSE;
+ELSIF NOT xHeldPrevious THEN
+    xHeldPrevious := TRUE;
+    IF xArmed THEN ulStart := ulNow100ns; xActive := TRUE; xArmed := FALSE; END_IF;
+END_IF;
+ulRemaining100ns := ULINT#0;
+IF xActive THEN
+    ulElapsed := ulNow100ns - ulStart;
+    IF ulElapsed >= ULINT#50000000 THEN xActive := FALSE;
+    ELSE ulRemaining100ns := ULINT#50000000 - ulElapsed; END_IF;
+END_IF;
+xRequest := xEnabled AND xReady AND xHold AND xActive AND NOT xStop AND xClock;
+ulPrevious := ulNow100ns;
+]]></ST></Implementation></POU></TcPlcObject>

@@ -1,0 +1,8 @@
+connect
+STM32F407ZG
+S
+4000
+r
+mem32 0xE0042000 1
+mem32 0x1FFF7A22 1
+q

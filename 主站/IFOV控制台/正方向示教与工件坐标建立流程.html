@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IFOV 正方向示教与工件坐标建立流程</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172e35;
+      --muted: #455a62;
+      --line: #cddbdc;
+      --wash: #eff6f5;
+      --teal: #07665c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eef3f3;
+      color: var(--ink);
+      font: 16px/1.75 "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    }
+    main {
+      width: min(100%, 1030px);
+      margin: 0 auto;
+      padding: 42px clamp(18px, 5vw, 60px) 52px;
+      background: #fff;
+    }
+    header { padding-bottom: 24px; border-bottom: 3px solid var(--teal); }
+    h1, h2, h3 { line-height: 1.35; }
+    h1 { margin: 10px 0; font-size: clamp(26px, 4.7vw, 39px); }
+    h2 { margin: 0 0 13px; font-size: 23px; }
+    h3 { margin: 0 0 8px; font-size: 17px; }
+    p { margin: 9px 0; }
+    a { color: var(--teal); text-underline-offset: 3px; }
+    .meta { color: var(--muted); font-size: 14px; }
+    .lead { max-width: 48em; font-size: 17px; }
+    .section { margin-top: 27px; padding-top: 23px; border-top: 1px solid var(--line); }
+    .flow { margin: 18px 0 10px; }
+    .flow ol {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .flow a {
+      display: block;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--wash);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .note {
+      margin: 13px 0;
+      padding: 10px 14px;
+      border-left: 4px solid var(--teal);
+      background: var(--wash);
+      break-inside: avoid;
+    }
+    .reads { margin: 13px 0 8px; color: var(--muted); font-size: 14px; }
+    .steps { margin: 9px 0; padding-left: 1.55em; }
+    .steps li { padding-left: 0.17em; margin: 7px 0; }
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: 8px 11px; }
+    th { background: var(--wash); font-weight: 650; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    .formula { padding: 10px 16px; background: var(--wash); border-radius: 4px; }
+    code { font-family: Consolas, monospace; font-size: 0.95em; overflow-wrap: anywhere; }
+    @media (max-width: 600px) {
+      main { padding-top: 24px; }
+      .flow ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      th, td { padding: 6px 7px; }
+    }
+    @page { margin: 15mm 16mm; }
+    @media print {
+      body { background: white; font-size: 10.5pt; }
+      main { width: auto; padding: 0; }
+      h1 { font-size: 25pt; }
+      h2 { font-size: 15pt; }
+      h1, h2, h3 { break-after: avoid; }
+      a { color: inherit; }
+      .table-wrap { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="meta">IFOV 设备控制台 1.2.0 · PLC 接口 v3 · 2026-11-19</p>
+    <h1>正方向示教与工件坐标建立流程</h1>
+    <p class="lead"><strong>当前控制台接入实际位置反馈的是长轴 Axis_X。</strong>长轴、振镜 X 和振镜 Y 都可示教。试走时长轴看实际位置，振镜看输出指令和通信状态。三路的工件正方向均由现场观察确认。</p>
+    <nav class="flow" aria-label="工作流程">
+      <ol>
+        <li><a href="#prepare">1 准备与连接</a></li>
+        <li><a href="#teach">2 逐路示教</a></li>
+        <li><a href="#origin">3 建立工作原点</a></li>
+        <li><a href="#field">4 设置工件幅面</a></li>
+        <li><a href="#job">5 轨迹预检与空跑</a></li>
+        <li><a href="#reuse">6 保存与复用</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="section" id="prepare">
+    <h2>1. 准备与连接</h2>
+    <ol class="steps">
+      <li>固定工件，在工件表面标出预定原点 O、+X 和 +Y。通常让长轴作用方向平行于工件 X。振镜 X、Y 应分别对应工件 X、Y，方向可以相反。</li>
+      <li>现场示教和首次联动空跑时，保持加工激光处于物理禁止出光状态。用已对准的指示光、相机或位置测量工具观察位移。一次只移动一个分量，其余分量保持在原位。</li>
+      <li>打开控制台。练习可选<strong>演示（无硬件连接）</strong>。现场操作选<strong>真实 ADS</strong>，使用已接入现场设备的配套 <code>IFOV_Console.sln</code>。先确认 TwinCAT 运行时、NC 轴绑定、PDO、行程、毫米比例和振镜零点已完成工程调试。</li>
+      <li>连接后在“总览”确认心跳正常，长轴和振镜就绪。释放此前页面的控制权，进入<strong>原点与幅面 → 取得本页控制权</strong>。设定适合当前设备和剩余行程的试走步长、长轴速度。</li>
+    </ol>
+    <p class="reads">配套文件 <a href="发布/IFOV设备控制台.exe">控制台 EXE</a> · <a href="工程/IFOV_Console.sln">TwinCAT 工程</a> · <a href="开始使用.txt">真实 ADS 接入说明</a></p>
+    <p class="note">当前交付已完成 PLC 编译和演示界面验证。真实 ADS、PDO、设备动作和工件方向需在现场验收。见 <a href="验收报告.html">验收报告</a>。</p>
+  </section>
+
+  <section class="section" id="teach">
+    <h2>2. 逐路示教并应用方向</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">示教对象</th><th scope="col">软件读取</th><th scope="col">现场确认</th><th scope="col">设置项</th></tr></thead>
+        <tbody>
+          <tr><td>长轴 Axis_X</td><td>NC 实际位置与速度。试走后检查实际位置变化。</td><td>振镜保持固定，观察指示光斑相对工件沿 +X 或 −X 移动。</td><td>长轴 → 工件 X</td></tr>
+          <tr><td>振镜 X</td><td>X/Y 输出指令与通信回执。</td><td>长轴停稳，观察光斑沿 +X 或 −X 移动。</td><td>振镜 X → 工件 X</td></tr>
+          <tr><td>振镜 Y</td><td>X/Y 输出指令与通信回执。</td><td>长轴停稳，观察光斑沿 +Y 或 −Y 移动。</td><td>振镜 Y → 工件 Y</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li><strong>准备本路。</strong>长轴先按“轴使能”。振镜先填写 X/Y 基准目标，按“写入振镜目标”，再按“启用振镜”。确认设备在允许范围内并留有试走余量。</li>
+      <li><strong>发出一步。</strong>在“正方向示教”选本路，填入能可靠观察的试走步长，界面初始值为 0.1 mm。点击“按标定 + 方向小步试走”。该按钮始终按机械标定坐标的正方向试走，即使当前手动坐标系选了“工作分量坐标”。</li>
+      <li><strong>等待并观察。</strong>长轴试走时核对实际位置，振镜试走时核对所选分量的指令变化。界面提示“试走完成”后，根据光斑相对工件的位移选择“观察结果：工件正方向”或“观察结果：工件负方向”。结果分别填入 <strong>+1</strong> 或 <strong>−1</strong> 草稿。</li>
+      <li><strong>提交三个方向。</strong>依次处理其余分量。已实测且安装、坐标约定一致的方向可以直接填写。核对三个值后点击“确认并应用三个方向”，检查“PLC 方向已确认”和三个符号。重新应用方向会清除旧原点与幅面，并使旧轨迹预检失效。</li>
+    </ol>
+    <p class="note">例如长轴实际位置由 120.000 mm 增至 120.100 mm，指示光斑在工件上却沿 −X 移动，此时“长轴 → 工件 X”填 <strong>−1</strong>。振镜回执用于确认通信，实测光斑位置由现场观察或测量提供。</p>
+    <p>方向看不清、没有位移或明显串轴时，点“取消试走并停止”，检查位置反馈、步长、指令和安装方向。振镜串轴、安装旋转或畸变需要另作几何校正，方向示教只能处理正负翻转。</p>
+    <p class="reads">长轴实际位置来自 TwinCAT NC 的 <code>NcToPlc.ActPos</code>。见 <a href="https://infosys.beckhoff.com/content/1033/tcplclib_tc2_mc2/70133899.html">Beckhoff 轴反馈接口说明</a>。</p>
+  </section>
+
+  <section class="section" id="origin">
+    <h2>3. 对准基准并建立工件原点</h2>
+    <ol class="steps">
+      <li>保持本页控制权，选择“机械标定坐标”。用长轴定位或步进，再用振镜 X/Y 微调，把指示光斑对准工件上标出的 O 点。用现场标记确认对准。</li>
+      <li>等长轴停止、振镜已启用且目标稳定。PLC 采集时还会检查振镜通信资格、工程标定和运动状态。振镜指令需已稳定至少 50 ms，光斑到位以现场观察为准。</li>
+      <li>点击“当前位置设为工作原点”。确认显示<strong>工作原点有效</strong>，工件 X/Y 均为 0，手动目标坐标系切换为“工作分量坐标”。PLC 记录这一刻的长轴实际位置和振镜当前输出指令。机械回零和设备标定应在此之前完成。</li>
+    </ol>
+    <div class="formula">
+      <div>工件 X = 长轴方向 ×（长轴实际位置 − 长轴原点）+ 振镜 X 方向 ×（振镜 X 指令 − 振镜 X 原点）</div>
+      <div>工件 Y = 振镜 Y 方向 ×（振镜 Y 指令 − 振镜 Y 原点）</div>
+    </div>
+    <p>“工作分量坐标”下，各输入框设的是该设备相对原点的分量。若长轴为 +30 mm、振镜 X 为 +5 mm、振镜 Y 为 −2 mm，合成工件点为 (35, −2) mm。界面的工件点由轴反馈与振镜指令换算，光斑的实际落点仍需现场对照。</p>
+    <p>如果现场只接好了长轴，可先验证长轴的反馈和方向。建立联动工件原点时，PLC 要求长轴和振镜同时就绪。</p>
+  </section>
+
+  <section class="section" id="field">
+    <h2>4. 设置整块工件幅面</h2>
+    <ol class="steps">
+      <li>填“工件宽度 X”“工件高度 Y”，选择“原点在幅面中的位置”，点击“按宽高预览”。宽高对应<strong>长轴与振镜联动覆盖的整块工件区域</strong>。Y 的可达范围由当前振镜行程决定。</li>
+      <li>用自定义边界时填写 X/Y 最小、最大值。若要从现场取界，可将原点设在矩形一角，移动至对角后按“取当前点为对角点”，再核对草稿。</li>
+      <li>点击“应用工件幅面”，确认“工件幅面已应用”，蓝框和有效范围与预期一致。灰色虚线代表待应用草稿。有效幅面要包含原点和当前推算点，并处于设备的组合可达范围内。</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <caption class="meta">宽 200 mm、高 20 mm 的填写示例，实际可达范围以现场标定为准</caption>
+        <thead><tr><th scope="col">原点位置</th><th scope="col">工件 X（mm）</th><th scope="col">工件 Y（mm）</th></tr></thead>
+        <tbody>
+          <tr><td>左边中点</td><td>0 到 200</td><td>−10 到 +10</td></tr>
+          <tr><td>左下角</td><td>0 到 200</td><td>0 到 20</td></tr>
+          <tr><td>中心</td><td>−100 到 +100</td><td>−10 到 +10</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>应用后，在矩形内分别小步验证工作 +X、+Y。核对页面工件坐标与现场位移方向。试走点应放在幅面内，工件原点位于边界时按可走的一侧验证。改变幅面只更新校验边界，轨迹尺寸仍由上位机规划结果决定。</p>
+  </section>
+
+  <section class="section" id="job">
+    <h2>5. 轨迹预检与关光空跑</h2>
+    <ol class="steps">
+      <li>基准和幅面确认后，点“停止并释放控制权”。进入“轨迹作业”，点“取得本页控制权”。</li>
+      <li>导入与本次工件原点和方向一致的 CSV，通过“导入 CSV 并生成作业”生成 <code>.ifov</code>，或选择已有作业文件。文件放在 TwinCAT 运行时能读取的路径，远程运行时需使用目标电脑上的文件路径。</li>
+      <li>点击“装载”后执行“整轨预检”。预检检查每点的工件合成坐标，并检查长轴与振镜分量的行程、振镜码以及已配置的运动约束。确认“预检通过”，失败时到“诊断”查看装载或预检错误。</li>
+      <li>首次现场空跑保持加工激光物理禁止出光，同时取消“加工模式包含激光”和“操作者允许激光请求”。按“复位”“长轴使能”，确认就绪后点击“人工开始轨迹”。核对轨迹起点、运动方向、关键点和停止行为，结束后释放控制权。</li>
+    </ol>
+    <p class="note">方向、原点或幅面修改后，按新的设置重新预检。若调整的是工件安装、轨迹坐标约定或尺寸，先核对是否需要重新生成 CSV。预检通过表示指令满足软件检查条件，现场空跑用于验证实际运动。</p>
+  </section>
+
+  <section class="section" id="reuse">
+    <h2>6. 保存、复用与重新示教</h2>
+    <p>点“保存配置”将幅面、方向与原点参考记录写入 JSON。下次用“加载幅面”填入幅面与方向草稿，核对方向后重新确认，重新对准工件并采集原点，再应用幅面。加载时设备保持原位，PLC 仍使用当前有效状态。</p>
+    <p>PLC 重启后要重新确认方向并建立工作原点。轴或振镜通信资格丢失会使原点失效，应先恢复就绪再重建。改变振镜比例、零点或范围后重新确认方向。重新安装工件、改变机械基准或重设 NC 坐标后，按新基准复核方向并重新采集。</p>
+    <h3>现场记录</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">记录项</th><th scope="col">现场填写</th></tr></thead>
+        <tbody>
+          <tr><td>工件编号、原点 O 与 +X/+Y 标记</td><td>________________________________</td></tr>
+          <tr><td>长轴、振镜 X、振镜 Y 方向</td><td>长轴 ______　振镜 X ______　振镜 Y ______</td></tr>
+          <tr><td>原点对应的实际位置和指令（mm）</td><td>长轴 ______　振镜 X ______　振镜 Y ______</td></tr>
+          <tr><td>PLC 已应用的工件幅面（mm）</td><td>X [______, ______]　Y [______, ______]</td></tr>
+          <tr><td>作业文件、预检及空跑结果</td><td>________________________________</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="diagnose">
+    <h2>中途卡住时检查什么</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">现象</th><th scope="col">检查顺序</th></tr></thead>
+        <tbody>
+          <tr><td>试走一直等回执</td><td>确认本页控制权、设备使能、长轴是否停稳。核对所选分量的反馈或指令是否按步长变化，并检查诊断页。取消本次试走后再试。</td></tr>
+          <tr><td>按钮不可用或原点采集失败（500、501、509）</td><td>核对三路方向已确认、轴无故障且停稳、振镜输出启用且稳定、通信与标定就绪，并确认轨迹与激光请求均已停止。</td></tr>
+          <tr><td>应用幅面失败（502–505）</td><td>先建原点，再检查边界顺序、是否包含原点和当前点、是否落在组合可达范围内。</td></tr>
+          <tr><td>手动定位越界（506）</td><td>检查当前坐标系及长轴与振镜分量的合成点，修正目标。</td></tr>
+          <tr><td>轨迹尚未预检或提示 507</td><td>先确认工作原点有效、幅面已应用。再装载对应作业并整轨预检。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reads">项目依据 <a href="ifov_console/app.py">控制台按钮与状态</a> · <a href="plc/POU/MAIN_IFOV_CONSOLE.st">PLC 接入与联动控制</a> · <a href="plc/POU/FB_IFOV_Workspace.st">方向、原点和幅面检查</a></p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,1 @@
+source,stage,plan_s,wall_s,lateness_us,wkc,valid,x_code,y_code,sequence,galvo_status,ack,frame_counter,controlword,axis_status,axis_mode,target_counts,actual_counts,command_axis_mm,actual_axis_mm,galvo_command_x_mm,world_x_estimate_mm

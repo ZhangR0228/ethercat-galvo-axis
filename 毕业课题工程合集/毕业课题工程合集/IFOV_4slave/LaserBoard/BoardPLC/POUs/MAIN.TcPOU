@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="MAIN" Id="{C10FD0E2-D790-4393-9D9A-DDEB6A6EB6A5}"><Declaration><![CDATA[PROGRAM MAIN
+VAR
+    xOnline, xResponding, xWasOnline : BOOL;
+    uiPreviousAck, uiPreviousFrames, uiStaleCycles, uiAckLag : UINT;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[// Cyclic board communication check. Only sequence changes in the output PDO.
+BoardIO.qLaserFlags := 0;
+BoardIO.qLaserDuty := 0;
+BoardIO.qLaserSegment := 0;
+xOnline := BoardIO.wMasterDevState = 0 AND BoardIO.uiLaserEcState = 8 AND NOT BoardIO.xLaserWcInvalid;
+IF xOnline THEN
+    IF NOT xWasOnline THEN
+        BoardIO.qLaserSequence := BoardIO.iLaserAck;
+        uiStaleCycles := 100;
+    ELSE
+        uiAckLag := BoardIO.qLaserSequence - BoardIO.iLaserAck;
+        IF BoardIO.iLaserAck <> uiPreviousAck AND BoardIO.iLaserFrames <> uiPreviousFrames AND uiAckLag <= 8 THEN
+            uiStaleCycles := 0;
+        ELSIF uiStaleCycles < 100 THEN
+            uiStaleCycles := uiStaleCycles + 1;
+        END_IF;
+    END_IF;
+    BoardIO.qLaserSequence := BoardIO.qLaserSequence + UINT#1;
+ELSE
+    uiStaleCycles := 100;
+END_IF;
+xResponding := xOnline AND uiStaleCycles < 100;
+uiPreviousAck := BoardIO.iLaserAck;
+uiPreviousFrames := BoardIO.iLaserFrames;
+xWasOnline := xOnline;
+]]></ST></Implementation></POU></TcPlcObject>

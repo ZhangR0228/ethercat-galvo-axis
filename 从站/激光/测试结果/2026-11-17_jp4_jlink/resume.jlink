@@ -1,0 +1,9 @@
+connect
+r
+g
+sleep 100
+mem32 0x40020014 1
+mem32 0x40020814 1
+mem32 0x40000400 1
+mem32 0x40000438 1
+exit

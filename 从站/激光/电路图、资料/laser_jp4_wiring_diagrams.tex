@@ -1,0 +1,214 @@
+﻿% !TeX program = xelatex
+% Standalone editable diagrams; no external image files required.
+\documentclass[UTF8,a4paper,landscape,11pt,fontset=fandol]{ctexart}
+\usepackage[left=14mm,right=14mm,top=11mm,bottom=11mm]{geometry}
+\usepackage{tikz,xcolor}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,colorlinks=true,urlcolor=blue!50!black]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\definecolor{navy}{HTML}{173B5B}
+\definecolor{power}{HTML}{216DA8}
+\definecolor{latch}{HTML}{A86500}
+\definecolor{mo}{HTML}{15734F}
+\definecolor{pa}{HTML}{B52F36}
+\definecolor{prr}{HTML}{7751A8}
+\definecolor{earth}{HTML}{333333}
+\definecolor{reserve}{HTML}{7E8790}
+\definecolor{pale}{HTML}{F1F5F8}
+\definecolor{warning}{HTML}{B56B15}
+\hypersetup{pdftitle={激光从站JP4引脚接线图组},pdfauthor={IFOV项目}}
+\tikzset{arr/.style={-{Latex[length=1.8mm]},line width=.75pt},
+  card/.style={draw=navy!40,fill=pale,rounded corners=1.5mm},
+  txt/.style={align=left,inner sep=0pt,font=\small},
+  little/.style={align=left,inner sep=0pt,font=\footnotesize}}
+\newcommand{\canvasstart}[3]{%
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small]
+\useasboundingbox (0,0) rectangle (269,184);
+\node[anchor=west,font=\LARGE\bfseries,text=navy] at (0,175) {#1};
+\node[anchor=west,font=\small,text=navy!80] at (0,165) {#2};
+\draw[navy!40] (0,159)--(269,159);
+\draw[navy!25] (0,10)--(269,10);
+\node[anchor=west,font=\scriptsize,text=reserve] at (0,5) {JP4 / JPT YDFLP-E-20-M7-S-R / 2026-11-12 型号修订版 / 固件已写入，图示非波形实测};
+\node[anchor=east,font=\scriptsize,text=navy] at (269,5) {#3 / 4};}
+\newcommand{\canvasend}{\end{tikzpicture}}
+\newcommand{\pincolor}[1]{%
+  \def\pc{reserve}%
+  \ifnum#1<9 \def\pc{power}\fi
+  \ifnum#1=9 \def\pc{latch}\fi
+  \ifnum#1=10 \def\pc{earth}\fi
+  \ifnum#1>10 \ifnum#1<16 \def\pc{earth}\fi\fi
+  \ifnum#1=18 \def\pc{mo}\fi
+  \ifnum#1=19 \def\pc{pa}\fi
+  \ifnum#1=20 \def\pc{prr}\fi
+  \ifnum#1=22 \def\pc{earth}\fi
+  \ifnum#1=23 \def\pc{warning}\fi}
+\newcommand{\dbface}[3]{%
+  \begin{scope}[shift={(#1,0)}]
+  \node[anchor=west,font=\large\bfseries,text=navy] at (1,150) {#2};
+  \draw[navy!70,fill=pale,line width=.8pt,rounded corners=2mm]
+      (0,139)--(128,139)--(119,99)--(9,99)--cycle;
+  \foreach \i in {0,...,12}{%
+    \ifnum#3=0 \pgfmathtruncatemacro{\pn}{\i+1}\else \pgfmathtruncatemacro{\pn}{13-\i}\fi
+    \pincolor{\pn}
+    \pgfmathsetmacro{\px}{9+9.15*\i}
+    \draw[draw=\pc,line width=1pt,fill=\pc!10] (\px,128) circle (3.5);
+    \node[font=\footnotesize\bfseries,text=\pc] at (\px,128) {\pn};
+  }
+  \foreach \i in {0,...,11}{%
+    \ifnum#3=0 \pgfmathtruncatemacro{\pn}{\i+14}\else \pgfmathtruncatemacro{\pn}{25-\i}\fi
+    \pincolor{\pn}
+    \pgfmathsetmacro{\px}{13.575+9.15*\i}
+    \draw[draw=\pc,line width=1pt,fill=\pc!10] (\px,111) circle (3.5);
+    \node[font=\footnotesize\bfseries,text=\pc] at (\px,111) {\pn};
+  }
+  \node[font=\footnotesize,text=reserve] at (64,93) {均为对插面，较宽的 13 孔/针一排置于上方};
+  \end{scope}}
+\begin{document}
+
+\canvasstart{图 1\quad 单片机 IO 与激光器 IO 一对一线序}{适用：Protel 原理图 JP4 排针 + JPT YDFLP-E-20-M7-S-R / MCU 输出为 3.3 V}{1}
+\node[anchor=west,font=\bfseries,text=navy] at (0,152) {STM32 / JP4 输出端};
+\node[font=\bfseries,text=navy] at (129,152) {同相电平转换或隔离接口};
+\node[anchor=west,font=\bfseries,text=navy] at (181,152) {激光器 DB25 输入端};
+% num / JP4 / MCU / DB25 / signal / color
+\foreach \n/\jp/\mcu/\db/\sig/\col in {
+  1/1/PC11/1/IP0/power,
+  2/2/PC10/2/IP1/power,
+  3/3/PA10/3/IP2/power,
+  4/4/PC12/4/IP3/power,
+  5/5/PD2/5/IP4/power,
+  6/6/PD3/6/IP5/power,
+  7/7/PD6/7/IP6/power,
+  8/8/PD7/8/IP7/power,
+  9/10/PB3/9/LOCK/latch,
+  10/11/PA1/18/MO/mo,
+  11/14/PC2/19/PA/pa,
+  12/12/PB5/20/PRR/prr}{%
+  \pgfmathsetmacro{\yy}{148-7.5*\n}
+  \fill[\col!5] (0,\yy-3.1) rectangle (269,\yy+3.1);
+  \node[anchor=west,font=\small,text=\col] at (1,\yy) {\textbf{W\n}\quad JP4-\jp\quad /\quad \mcu\quad /\quad \sig};
+  \draw[arr,\col] (77,\yy)--(94,\yy);
+  \node[draw=\col!65,fill=white,minimum width=65mm,minimum height=5.6mm,
+        font=\footnotesize,text=\col] at (129,\yy) {CH\n\quad 3.3 V IN\quad $\rightarrow$\quad 5 V OUT};
+  \draw[arr,\col] (163,\yy)--(179,\yy);
+  \node[anchor=west,font=\small,text=\col] at (182,\yy) {DB25-\db\quad /\quad \sig};
+}
+\draw[earth,line width=1pt] (0,44)--(269,44);
+\node[anchor=west,font=\small\bfseries,text=earth,fill=white,inner sep=2pt] at (1,44) {W13\quad JP4-16 / GND};
+\node[font=\footnotesize,text=earth,fill=white,inner sep=2pt] at (129,44) {共地型接法：转换器 GND};
+\node[anchor=west,font=\small\bfseries,text=earth,fill=white,inner sep=2pt] at (182,44) {DB25-10 / 信号地};
+\draw[earth,line width=1pt] (244,44)--(244,34)--(181,34);
+\fill[earth] (244,44) circle (.8);
+\node[anchor=east,font=\footnotesize,text=earth,fill=white,inner sep=2pt] at (242,34) {DB25-22 在激光器侧固定接低};
+\node[anchor=west,txt,text width=169mm] at (0,33) {IP0 为最低位，IP7 为最高位；LOCK 为上升沿功率锁存。\\MO 为准备使能；PA 为出光门控；PRR 为 20 kHz、50\% 方波。};
+\node[anchor=west,little,text width=269mm,text=navy] at (0,21) {CH1--CH12 为线束编号，不是转换板固定端子号；真正隔离接法见图 4。激光端已按 J-SI-0036 V1.4 核对。\\使用上升沿锁存需启用 Pin9Lock；激光器上电等待 12 s。当前 20 kHz 为台架设置，不保证达到额定 20 W，需结合脉宽核对功率曲线。};
+\canvasend
+\newpage
+
+\canvasstart{图 2\quad JP4 排针线序与禁用脚}{原理图逻辑视图：左奇数、右偶数。不是实物 PCB 俯视定位图，接线前先确认实物的 1 脚标记。}{2}
+\draw[navy!55,fill=pale,rounded corners=2mm] (60,48) rectangle (110,148);
+\node[font=\large\bfseries,text=navy] at (85,142) {JP4};
+\foreach \row/\odd/\even/\lhs/\rhs/\lc/\rc in {
+  0/1/2/{PC11 / IP0 $\rightarrow$ DB25-1}/{PC10 / IP1 $\rightarrow$ DB25-2}/power/power,
+  1/3/4/{PA10 / IP2 $\rightarrow$ DB25-3}/{PC12 / IP3 $\rightarrow$ DB25-4}/power/power,
+  2/5/6/{PD2 / IP4 $\rightarrow$ DB25-5}/{PD3 / IP5 $\rightarrow$ DB25-6}/power/power,
+  3/7/8/{PD6 / IP6 $\rightarrow$ DB25-7}/{PD7 / IP7 $\rightarrow$ DB25-8}/power/power,
+  4/9/10/{PD4 / FSMC\_NOE / 禁用}/{PB3 / LOCK $\rightarrow$ DB25-9}/pa/latch,
+  5/11/12/{PA1 / MO $\rightarrow$ DB25-18}/{PB5 / PRR $\rightarrow$ DB25-20}/mo/prr,
+  6/13/14/{VCC1 / 电源 / 非信号}/{PC2 / PA $\rightarrow$ DB25-19}/reserve/pa,
+  7/15/16/{+3.3 V / 电源 / 非信号}/{GND / 信号地}/reserve/earth}{%
+  \pgfmathsetmacro{\yy}{132-10.5*\row}
+  \draw[draw=\lc,fill=\lc!10,line width=.8pt] (72,\yy) rectangle ++(8,6);
+  \draw[draw=\rc,fill=\rc!10,line width=.8pt] (90,\yy) rectangle ++(8,6);
+  \node[font=\bfseries,text=\lc] at (76,\yy+3) {\odd};
+  \node[font=\bfseries,text=\rc] at (94,\yy+3) {\even};
+  \draw[\lc,line width=.7pt] (72,\yy+3)--(56,\yy+3);
+  \draw[\rc,line width=.7pt] (98,\yy+3)--(114,\yy+3);
+  \node[anchor=east,font=\footnotesize,text=\lc] at (54,\yy+3) {\lhs};
+  \node[anchor=west,font=\footnotesize,text=\rc] at (116,\yy+3) {\rhs};
+}
+\draw[power,line width=1.5pt] (70,130) rectangle (82,140);
+\node[anchor=east,font=\footnotesize\bfseries,text=power] at (69,146) {1 脚定位};
+\draw[card] (190,49) rectangle (269,148);
+\node[anchor=north west,txt,text width=72mm] at (194,144) {
+  \textbf{保留与改动说明}\\[3mm]
+  \textcolor{pa}{JP4-9 / PD4：总线读选通，禁止接激光。}\\[3mm]
+  JP4-13 / VCC1：不要未经测量当作 5 V 电源。\\[3mm]
+  JP4-15 / +3.3 V：不是 5 V 输出。\\[3mm]
+  JP4-16 / GND：MCU 侧信号参考地。\\[3mm]
+  PC2 已专用于 PA；心跳灯已移至 PB12。\\[3mm]
+  PD2 已专用于 IP4；LAN9252 复位为 PF8。\\[3mm]
+  PB3 已作 LOCK，使用 SWD，停用 JTAG/SWO。
+};
+\node[anchor=west,txt,text width=269mm,text=navy] at (0,33) {\textbf{本版占用 12 个 GPIO：}JP4-1--8、10、11、12、14。地线使用 JP4-16。\\DB25-22 不占 MCU IO，在激光器侧固定接低；JP3 的总线信号及 JP5 的 OLED 接口保持原用途。};
+\node[anchor=west,little,text width=269mm,text=reserve] at (0,18) {板端依据：用户确认的原理图及 Core/Inc/laser\_board\_jp4.h。排针编号不是 STM32 芯片封装脚号；旧 44 针 P2 接线表不适用于本图。};
+\canvasend
+\newpage
+
+\canvasstart{图 3\quad 激光器 DB25 端面编号与 IO 对照}{JPT YDFLP-E-20-M7-S-R / J-SI-0036 V1.4，表 7 / 公头与母座的对插面左右镜像}{3}
+\dbface{0}{公头：正对插针看}{0}
+\dbface{141}{母座：正对插孔看}{1}
+\foreach \xx/\yy/\col/\head/\body in {
+  0/79/power/{1--8：功率输入}/{IP0--IP7，最低位到最高位},
+  92/79/latch/{9：功率锁存}/{来自 JP4-10 / PB3，上升沿有效},
+  184/79/earth/{10--15：信号地，内部互通}/{本图线束选接 DB25-10 即可},
+  0/63/mo/{18：MO 准备使能}/{来自 JP4-11 / PA1},
+  92/63/pa/{19：PA 出光门控}/{来自 JP4-14 / PC2},
+  184/63/prr/{20：PRR 频率输入}/{来自 JP4-12 / PB5},
+  0/47/earth/{22：本版固定接低}/{接激光器侧信号地，不悬空},
+  92/47/warning/{23：独立急停输入}/{Pin23Stop 启用后低电平急停},
+  184/47/reserve/{16、21：激光器状态输出}/{当前未接入 MCU，勿接转换器输出}}{%
+  \fill[\col] (\xx,\yy) rectangle ++(2.2,10);
+  \node[anchor=north west,font=\small\bfseries,text=\col] at (\xx+4,\yy+10) {\head};
+  \node[anchor=north west,font=\footnotesize,text=navy] at (\xx+4,\yy+4) {\body};
+}
+\node[anchor=west,font=\small\bfseries,text=pa] at (0,33) {焊接面与对插面左右镜像：先认实物针号，不按图片朝向直接焊线。};
+\node[anchor=west,little,text width=269mm] at (0,24) {该型号 DB25-10--15 在激光器内部已共地，只需连接其中一脚，本线束使用 10。17、24、25 按手册不接。外壳/屏蔽的接地另行处理；恢复急停后需重新建立 MO 上升沿，不能自动恢复出光。};
+\node[anchor=west,font=\scriptsize,text=reserve] at (0,14) {端面编号参考：\href{https://www.assmann-wsw.com/uploads/datasheets/ASS_7208_CA.pdf}{ASSMANN AB972 / ASS 7208 CA 公母连接器图}；实际接头以模塑针号和导通测量为准。};
+\canvasend
+\newpage
+
+\canvasstart{图 4\quad 电平转换、电源与接地接法}{两种接法择一。转换模块型号尚未确定，图中 IN/OUT/GND 是功能端名称，须与实物端子表对应。}{4}
+\node[anchor=west,font=\large\bfseries,text=navy] at (0,151) {A\quad 非隔离电平转换：三者共信号地};
+\draw[card] (0,112) rectangle (60,139);
+\draw[card] (100,112) rectangle (165,139);
+\draw[card] (209,112) rectangle (269,139);
+\node[txt,align=center] at (30,128) {STM32 / JP4\\3.3 V GPIO 输出};
+\node[txt,align=center] at (132.5,128) {同相转换板\\3.3 V IN / 5 V OUT};
+\node[txt,align=center] at (239,128) {激光器 DB25\\12 路控制输入};
+\draw[arr,power] (60,131)--node[above,font=\footnotesize]{W1--W12}(100,131);
+\draw[arr,power] (165,131)--node[above,font=\footnotesize]{5 V 逻辑}(209,131);
+\draw[arr,warning] (132.5,146)--(132.5,139);
+\node[anchor=west,font=\footnotesize,text=warning] at (137,145) {稳压 +5 V，按模块规格供电};
+\draw[earth,line width=1.1pt] (30,112)--(30,105)--(239,105)--(239,112);
+\draw[earth,line width=1.1pt] (132.5,112)--(132.5,105);
+\fill[earth] (132.5,105) circle (.8);
+\node[font=\footnotesize,fill=white,inner sep=1pt] at (77,105) {JP4-16 / GND};
+\node[font=\footnotesize,fill=white,inner sep=1pt] at (192,105) {DB25-10 / GND};
+\node[anchor=west,font=\footnotesize,text=earth] at (0,97) {5 V 电源负极接同一信号地；DB25-22 在激光器侧接到 DB25-10。};
+
+\node[anchor=west,font=\large\bfseries,text=navy] at (0,86) {B\quad 真正隔离转换：两侧地线保持隔离};
+\draw[card] (0,47) rectangle (60,75);
+\draw[card] (100,47) rectangle (165,75);
+\draw[card] (209,47) rectangle (269,75);
+\node[txt,align=center] at (30,64) {STM32 / JP4\\输入侧地 GND\_MCU};
+\node[txt,align=center,font=\footnotesize] at (116,64) {输入侧\\IN1--12};
+\node[txt,align=center,font=\footnotesize] at (149,64) {隔离侧\\OUT1--12};
+\draw[warning,dashed,line width=1pt] (132.5,42)--(132.5,80);
+\node[txt,align=center] at (239,64) {激光器 DB25\\激光器侧地 GND\_LASER};
+\draw[arr,power] (60,67)--node[above,font=\footnotesize]{3.3 V 逻辑}(100,67);
+\draw[arr,power] (165,67)--node[above,font=\footnotesize]{5 V 逻辑}(209,67);
+\draw[arr,warning] (113,81)--(113,75);
+\draw[arr,warning] (152,81)--(152,75);
+\node[anchor=east,font=\scriptsize,text=warning] at (110,80) {输入侧按模块规格供电};
+\node[anchor=west,font=\scriptsize,text=warning] at (155,80) {隔离后的独立 +5 V 电源};
+\draw[earth,line width=1pt] (30,47)--(30,40)--(116,40)--(116,47);
+\draw[earth,line width=1pt] (149,47)--(149,40)--(239,40)--(239,47);
+\node[font=\footnotesize,fill=white,inner sep=1pt] at (77,40) {JP4-16 / GND\_MCU};
+\node[font=\footnotesize,fill=white,inner sep=1pt] at (195,40) {DB25-10 / GND\_LASER};
+\node[font=\footnotesize\bfseries,text=pa,fill=white,inner sep=1pt] at (132.5,31) {两侧地不相连；DB25-22 仅接 GND\_LASER};
+\node[anchor=west,little,text width=269mm,text=navy] at (0,21) {MO/PA 在复位及未使能时保持低。DB25 高电平 4.6--5.4 V、低电平 0--0.5 V，在负载端测量。激光器主电源为 24 V，不能接入 DB25 信号或转换器 5 V 端。Pin22 接低时脉宽由激光器 GUI 的默认脉宽设置，主站不能通过本线束调脉宽。};
+\node[anchor=west,font=\scriptsize,text=reserve] at (0,13) {型号手册：\href{https://chpukomplekt.ru/f/jpt_ydflp-e-2030-m7-s-r_user_manual_v14.pdf}{JPT YDFLP-E-20/30-M7-S-R，J-SI-0036 V1.4（公开副本）}。转换器端子按实物核对，JP4-13 / VCC1 仍需测量，不当作 5 V。};
+\canvasend
+\end{document}
+

@@ -1,0 +1,207 @@
+{
+  "generated_at": "2026-11-14T19:19:04+08:00",
+  "successful": true,
+  "run": 24,
+  "passed": 24,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 2.027429,
+  "tests": [
+    {
+      "id": "tests.test_bridge.CoordinatorSourceTests.test_faults_stop_playback_and_latch",
+      "status": "passed",
+      "seconds": 0.096224
+    },
+    {
+      "id": "tests.test_bridge.CoordinatorSourceTests.test_full_7155_point_joint_playback_and_common_index",
+      "status": "passed",
+      "seconds": 1.636193
+    },
+    {
+      "id": "tests.test_bridge.CoordinatorSourceTests.test_motion_only_never_emits_despite_planned_ones",
+      "status": "passed",
+      "seconds": 0.093928
+    },
+    {
+      "id": "tests.test_bridge.CoordinatorSourceTests.test_offline_loading_does_not_authorize_machine_start",
+      "status": "passed",
+      "seconds": 0.001273
+    },
+    {
+      "id": "tests.test_bridge.CoordinatorSourceTests.test_stop_aborts_and_does_not_restart",
+      "status": "passed",
+      "seconds": 0.032314
+    },
+    {
+      "id": "tests.test_bridge.GalvoSourceTests.test_enabled_frame_counter_must_progress",
+      "status": "passed",
+      "seconds": 0.012129
+    },
+    {
+      "id": "tests.test_bridge.GalvoSourceTests.test_qualifies_with_idle_frame_counter_and_sequence_wrap",
+      "status": "passed",
+      "seconds": 0.002402
+    },
+    {
+      "id": "tests.test_bridge.GalvoSourceTests.test_stale_flag_and_stopped_ack_trip_before_enable",
+      "status": "passed",
+      "seconds": 0.004757
+    },
+    {
+      "id": "tests.test_bridge.ImportObjectTests.test_imports_roundtrip_actual_st_sources",
+      "status": "passed",
+      "seconds": 0.003675
+    },
+    {
+      "id": "tests.test_bridge.JobFormatTests.test_bad_csv_sequence_or_permission_is_not_silently_dropped",
+      "status": "passed",
+      "seconds": 0.004596
+    },
+    {
+      "id": "tests.test_bridge.JobFormatTests.test_crc_detects_any_payload_change",
+      "status": "passed",
+      "seconds": 0.000329
+    },
+    {
+      "id": "tests.test_bridge.JobFormatTests.test_default_csv_roundtrip",
+      "status": "passed",
+      "seconds": 0.024743
+    },
+    {
+      "id": "tests.test_bridge.JobFormatTests.test_reject_nan_even_with_recalculated_crc",
+      "status": "passed",
+      "seconds": 0.005653
+    },
+    {
+      "id": "tests.test_bridge.JobFormatTests.test_reject_other_period_invalid_flag_and_first_laser",
+      "status": "passed",
+      "seconds": 0.010692
+    },
+    {
+      "id": "tests.test_bridge.JobFormatTests.test_reject_truncation_trailer_and_wrong_format",
+      "status": "passed",
+      "seconds": 0.000479
+    },
+    {
+      "id": "tests.test_bridge.JobFormatTests.test_wire_sizes_and_little_endian_layout",
+      "status": "passed",
+      "seconds": 0.023547
+    },
+    {
+      "id": "tests.test_bridge.LaserSourceTests.test_feedback_freeze_and_link_loss_force_off",
+      "status": "passed",
+      "seconds": 0.019807
+    },
+    {
+      "id": "tests.test_bridge.LaserSourceTests.test_heartbeat_verification_and_power_zero_cannot_emit",
+      "status": "passed",
+      "seconds": 0.022367
+    },
+    {
+      "id": "tests.test_bridge.LaserSourceTests.test_reset_prepare_pointwise_mark_blank_and_confirm_off",
+      "status": "passed",
+      "seconds": 0.010164
+    },
+    {
+      "id": "tests.test_bridge.LaserSourceTests.test_sequence_wrap_and_two_frame_lag",
+      "status": "passed",
+      "seconds": 0.010274
+    },
+    {
+      "id": "tests.test_bridge.PlayerSourceTests.test_abort_wins_and_requires_new_start_edge",
+      "status": "passed",
+      "seconds": 0.000481
+    },
+    {
+      "id": "tests.test_bridge.PlayerSourceTests.test_exact_row_order_zero_to_last_no_duplicate",
+      "status": "passed",
+      "seconds": 0.000573
+    },
+    {
+      "id": "tests.test_bridge.PlayerSourceTests.test_pause_does_not_skip_points",
+      "status": "passed",
+      "seconds": 0.000506
+    },
+    {
+      "id": "tests.test_bridge.PlayerSourceTests.test_writer_or_job_change_trips_before_row_output",
+      "status": "passed",
+      "seconds": 0.001487
+    }
+  ],
+  "sample": {
+    "format": "IFOV-JOB-v1",
+    "bytes": 343472,
+    "header_bytes": 32,
+    "point_bytes": 48,
+    "points": 7155,
+    "cycle_us": 1000,
+    "job_id": 3059835836,
+    "payload_crc32": "B66163BC",
+    "csv_source": "E:\\IFOV\\上位机前处理\\轨迹规划软件\\发布\\输出结果\\最新结果\\周期序列.csv",
+    "csv_sha256": "b3fab30046cc9ce4b48f35c4b46fd0961e4c0710c1abbb9084f8a2f5e88cfe57",
+    "job_sha256": "bfdef318a71d34301eb789938cef0beb4461b83303716a9c42390d8e280eea56",
+    "laser_request_points": 5143,
+    "mark_intervals": 11,
+    "power_in_file": false,
+    "hardware_activated": false,
+    "segment_semantics": "Derived contiguous laser_on intervals, not recovered SVG/NC semantic segment IDs",
+    "units": {
+      "position": "mm",
+      "velocity": "mm/s",
+      "acceleration": "mm/s^2",
+      "time": "us"
+    }
+  },
+  "twincat_compiled": true,
+  "native_build_executed_this_run": false,
+  "native_evidence": {
+    "verified": true,
+    "twincat_version": "3.1.4024.79",
+    "platform": "TwinCAT RT (x64)",
+    "runtime_executed": false,
+    "solution": "工程/IFOV_Controller.sln",
+    "nc_axis_ref_bound": false
+  },
+  "native_file_blocks_executed": false,
+  "native_nc_blocks_executed": false,
+  "full_main_executed": false,
+  "hardware_activated": false,
+  "scalar_st_executed": [
+    "FB_IFOV_Player",
+    "FB_IFOV_Coordinator",
+    "FB_IFOV_LaserStream",
+    "FB_IFOV_GalvoLink"
+  ],
+  "simulation_inputs": [
+    "NC axis readiness/standstill/external-generator feedback",
+    "Galvo readiness in coordinator integration rig",
+    "Laser protocol model"
+  ],
+  "source_sha256": {
+    "plc/DUT/ST_IFOV_Config.st": "06b30929cca727c68918160ad2335964c3dccb46e77bdebae810fae5cbe73137",
+    "plc/DUT/ST_IFOV_Header.st": "1ac7d1f9fcbf9639c532075d1caa1583999beb5928f9292265003a34a7bf64d2",
+    "plc/DUT/ST_IFOV_Point.st": "c2ca45aa16154b83e869460825f43ac3674ce48b6902d04a1d48f6cc3e1f50da",
+    "plc/GVL/GVL_IFOV.st": "e1b3f42617ee61b1b61d7f5bed54ac1bce8aa65503b79c8aca3a3d6113eeb580",
+    "plc/POU/F_IFOV_Crc32Byte.st": "b6319af15061e932e5a86ad4e7f0b3c8aeece7fc6a675bb19d75a42dd150a163",
+    "plc/POU/FB_IFOV_Coordinator.st": "d048f777a9a12fd919040d90ca9cd05aeb16353e66a96af9f220dc957db8ba46",
+    "plc/POU/FB_IFOV_FileLoader.st": "24f7cb3c490cccf0083b1ae3009aa4f0041b84aaf7bb29eabab229b74154a5f4",
+    "plc/POU/FB_IFOV_GalvoLink.st": "06814b542983a5923d343f177d9e09f287fc0e4a82514d1c47e437d891167883",
+    "plc/POU/FB_IFOV_LaserStream.st": "56199786512a5bf6e34af70683701acd6733d1c9cacdd7cf73c4a87f770025f9",
+    "plc/POU/FB_IFOV_NcAdapter.st": "4b27bd1fcbcc84af25e70449f000f7ed38d1239107fecd68b61a39218d7b12df",
+    "plc/POU/FB_IFOV_Player.st": "ff676556d0f7d8642f2409b0b04dbda05bb968c68f44fccf991ea201d47e0751",
+    "plc/POU/FB_IFOV_Preflight.st": "4037ea7baffaccd0a5b619643c44ffc9f38ab91789acaba442e3308e0424a14d",
+    "plc/POU/MAIN_IFOV.st": "92058267241414f8a57ec18f1978cccbd8acd292d01d11fb5f00e6b0b68e6b59",
+    "tools/build_imports.py": "62d46c7d916ed74894b9a72c337fa2b08c1fc7c12bfeea69b0a3e5caf072a322",
+    "tools/build_native_report.py": "222189c64d9f40623e5076fdb71045c31091f7dd2701f651c003a112b355a035",
+    "tools/job_format.py": "5e596412b14a77f02779ba961a4e908edc24ae290231d85e49d3ca6cac8169cc",
+    "tools/prepare_job.py": "15a32380d8d6e47905c9e80666eeb689414d7b36f3eed071a26c0231c258aec0",
+    "tools/verify_native_artifacts.py": "5a1157d373034df190ed474ae96dbeee9287e59595cc7facfae26842b5641aeb",
+    "tools/verify_offline.py": "47d122d1e0306307b60c260ea56193f8290d237349284a4df9109dfab8c524f1",
+    "tests/__init__.py": "1f9a0d43077eb5b4fcd77282d38313e072b108d45925b791470f4325dd3d7b0c",
+    "tests/st_runner.py": "48fa012943b86ccbb6fe165afc1c36998ecb5015614e9443ec204f5c35f2c7b6",
+    "tests/test_bridge.py": "58c20947071245cd43e51acc8fdb49140bacc4a80617b72995bd365a1d495088",
+    "README.txt": "66b65a7defc3d81d553a3173d1a0279585d88dc6451cacc2eb82788d68214888"
+  },
+  "unittest_log": "test_faults_stop_playback_and_latch (tests.test_bridge.CoordinatorSourceTests.test_faults_stop_playback_and_latch) ... ok\ntest_full_7155_point_joint_playback_and_common_index (tests.test_bridge.CoordinatorSourceTests.test_full_7155_point_joint_playback_and_common_index) ... ok\ntest_motion_only_never_emits_despite_planned_ones (tests.test_bridge.CoordinatorSourceTests.test_motion_only_never_emits_despite_planned_ones) ... ok\ntest_offline_loading_does_not_authorize_machine_start (tests.test_bridge.CoordinatorSourceTests.test_offline_loading_does_not_authorize_machine_start) ... ok\ntest_stop_aborts_and_does_not_restart (tests.test_bridge.CoordinatorSourceTests.test_stop_aborts_and_does_not_restart) ... ok\ntest_enabled_frame_counter_must_progress (tests.test_bridge.GalvoSourceTests.test_enabled_frame_counter_must_progress) ... ok\ntest_qualifies_with_idle_frame_counter_and_sequence_wrap (tests.test_bridge.GalvoSourceTests.test_qualifies_with_idle_frame_counter_and_sequence_wrap) ... ok\ntest_stale_flag_and_stopped_ack_trip_before_enable (tests.test_bridge.GalvoSourceTests.test_stale_flag_and_stopped_ack_trip_before_enable) ... ok\ntest_imports_roundtrip_actual_st_sources (tests.test_bridge.ImportObjectTests.test_imports_roundtrip_actual_st_sources) ... ok\ntest_bad_csv_sequence_or_permission_is_not_silently_dropped (tests.test_bridge.JobFormatTests.test_bad_csv_sequence_or_permission_is_not_silently_dropped) ... ok\ntest_crc_detects_any_payload_change (tests.test_bridge.JobFormatTests.test_crc_detects_any_payload_change) ... ok\ntest_default_csv_roundtrip (tests.test_bridge.JobFormatTests.test_default_csv_roundtrip) ... ok\ntest_reject_nan_even_with_recalculated_crc (tests.test_bridge.JobFormatTests.test_reject_nan_even_with_recalculated_crc) ... ok\ntest_reject_other_period_invalid_flag_and_first_laser (tests.test_bridge.JobFormatTests.test_reject_other_period_invalid_flag_and_first_laser) ... ok\ntest_reject_truncation_trailer_and_wrong_format (tests.test_bridge.JobFormatTests.test_reject_truncation_trailer_and_wrong_format) ... ok\ntest_wire_sizes_and_little_endian_layout (tests.test_bridge.JobFormatTests.test_wire_sizes_and_little_endian_layout) ... ok\ntest_feedback_freeze_and_link_loss_force_off (tests.test_bridge.LaserSourceTests.test_feedback_freeze_and_link_loss_force_off) ... ok\ntest_heartbeat_verification_and_power_zero_cannot_emit (tests.test_bridge.LaserSourceTests.test_heartbeat_verification_and_power_zero_cannot_emit) ... ok\ntest_reset_prepare_pointwise_mark_blank_and_confirm_off (tests.test_bridge.LaserSourceTests.test_reset_prepare_pointwise_mark_blank_and_confirm_off) ... ok\ntest_sequence_wrap_and_two_frame_lag (tests.test_bridge.LaserSourceTests.test_sequence_wrap_and_two_frame_lag) ... ok\ntest_abort_wins_and_requires_new_start_edge (tests.test_bridge.PlayerSourceTests.test_abort_wins_and_requires_new_start_edge) ... ok\ntest_exact_row_order_zero_to_last_no_duplicate (tests.test_bridge.PlayerSourceTests.test_exact_row_order_zero_to_last_no_duplicate) ... ok\ntest_pause_does_not_skip_points (tests.test_bridge.PlayerSourceTests.test_pause_does_not_skip_points) ... ok\ntest_writer_or_job_change_trips_before_row_output (tests.test_bridge.PlayerSourceTests.test_writer_or_job_change_trips_before_row_output) ... ok\n\n----------------------------------------------------------------------\nRan 24 tests in 2.027s\n\nOK\n"
+}

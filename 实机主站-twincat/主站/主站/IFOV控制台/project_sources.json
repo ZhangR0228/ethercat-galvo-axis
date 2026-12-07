@@ -1,0 +1,21 @@
+{
+  "core_source_sha256": {
+    "plc/DUT/ST_IFOV_Config.st": "06b30929cca727c68918160ad2335964c3dccb46e77bdebae810fae5cbe73137",
+    "plc/DUT/ST_IFOV_Header.st": "1ac7d1f9fcbf9639c532075d1caa1583999beb5928f9292265003a34a7bf64d2",
+    "plc/DUT/ST_IFOV_Point.st": "c2ca45aa16154b83e869460825f43ac3674ce48b6902d04a1d48f6cc3e1f50da",
+    "plc/GVL/GVL_IFOV.st": "e1b3f42617ee61b1b61d7f5bed54ac1bce8aa65503b79c8aca3a3d6113eeb580",
+    "plc/POU/F_IFOV_Crc32Byte.st": "b6319af15061e932e5a86ad4e7f0b3c8aeece7fc6a675bb19d75a42dd150a163",
+    "plc/POU/FB_IFOV_Coordinator.st": "d048f777a9a12fd919040d90ca9cd05aeb16353e66a96af9f220dc957db8ba46",
+    "plc/POU/FB_IFOV_FileLoader.st": "24f7cb3c490cccf0083b1ae3009aa4f0041b84aaf7bb29eabab229b74154a5f4",
+    "plc/POU/FB_IFOV_GalvoLink.st": "06814b542983a5923d343f177d9e09f287fc0e4a82514d1c47e437d891167883",
+    "plc/POU/FB_IFOV_LaserStream.st": "56199786512a5bf6e34af70683701acd6733d1c9cacdd7cf73c4a87f770025f9",
+    "plc/POU/FB_IFOV_NcAdapter.st": "4b27bd1fcbcc84af25e70449f000f7ed38d1239107fecd68b61a39218d7b12df",
+    "plc/POU/FB_IFOV_Player.st": "ff676556d0f7d8642f2409b0b04dbda05bb968c68f44fccf991ea201d47e0751",
+    "plc/POU/FB_IFOV_Preflight.st": "4037ea7baffaccd0a5b619643c44ffc9f38ab91789acaba442e3308e0424a14d",
+    "plc/POU/MAIN_IFOV.st": "92058267241414f8a57ec18f1978cccbd8acd292d01d11fb5f00e6b0b68e6b59"
+  },
+  "adapted_entry": "plc/POU/MAIN_IFOV.st",
+  "console_objects": 9,
+  "activated": false,
+  "solution": "工程/IFOV_Console.sln"
+}

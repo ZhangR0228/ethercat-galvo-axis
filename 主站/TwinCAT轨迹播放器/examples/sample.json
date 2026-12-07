@@ -1,0 +1,24 @@
+{
+  "format": "IFOV-JOB-v1",
+  "bytes": 343472,
+  "header_bytes": 32,
+  "point_bytes": 48,
+  "points": 7155,
+  "cycle_us": 1000,
+  "job_id": 3059835836,
+  "payload_crc32": "B66163BC",
+  "csv_source": "E:\\IFOV\\上位机前处理\\轨迹规划软件\\发布\\输出结果\\最新结果\\周期序列.csv",
+  "csv_sha256": "b3fab30046cc9ce4b48f35c4b46fd0961e4c0710c1abbb9084f8a2f5e88cfe57",
+  "job_sha256": "bfdef318a71d34301eb789938cef0beb4461b83303716a9c42390d8e280eea56",
+  "laser_request_points": 5143,
+  "mark_intervals": 11,
+  "power_in_file": false,
+  "hardware_activated": false,
+  "segment_semantics": "Derived contiguous laser_on intervals, not recovered SVG/NC semantic segment IDs",
+  "units": {
+    "position": "mm",
+    "velocity": "mm/s",
+    "acceleration": "mm/s^2",
+    "time": "us"
+  }
+}

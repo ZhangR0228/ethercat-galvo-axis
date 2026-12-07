@@ -1,0 +1,40 @@
+﻿{
+    "passed":  true,
+    "case":  "",
+    "tests":  [
+                  {
+                      "name":  "test_jp4",
+                      "exit_code":  0,
+                      "passed":  true
+                  },
+                  {
+                      "name":  "test_trajectory_watchdog",
+                      "exit_code":  0,
+                      "passed":  true
+                  }
+              ],
+    "source_files":  [
+                         {
+                             "path":  "Core/Src/trajectory_laser.c",
+                             "sha256":  "28b824082521700b5801888446c51e08b5b0503a9960fc7c6522e2299c17960b"
+                         },
+                         {
+                             "path":  "Core/Inc/trajectory_laser.h",
+                             "sha256":  "ace6ec94ab1a475395dabee98e18fe6dd60622defc7fc35ef7aa26519c348e59"
+                         },
+                         {
+                             "path":  "Core/Src/laser_control.c",
+                             "sha256":  "2e87c2611112df275d6daf04b7acb0db39a963ebb23dcfc84fd9f10dc4070ea4"
+                         },
+                         {
+                             "path":  "Core/Src/gpio.c",
+                             "sha256":  "e124ee252f319de146acf085c8b2d7290f18d8fa60d894dc8af0514219797255"
+                         },
+                         {
+                             "path":  "Core/Inc/laser_board_jp4.h",
+                             "sha256":  "e079b95b031ff461074917663a4524ed5e8c0e6cbce85be222b42b65a4233516"
+                         }
+                     ],
+    "hardware_accessed":  false,
+    "optical_validation":  false
+}

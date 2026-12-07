@@ -1,0 +1,12 @@
+{
+  "baseline_tag": "before-latest-cleanup-20261113",
+  "baseline_commit": "1bdfb2d6397759aa6c20bfca71e590ae7c2bf14f",
+  "removed_count": 1908,
+  "retained_latest": [
+    "历史版本/文档最新稿/学位论文中期报告_最近导出.pdf",
+    "历史版本/文档最新稿/学位论文中期报告.docx",
+    "历史版本/文档最新稿/专业实践总结报告.docx",
+    "历史版本/文档最新稿/中期考核报告.docx"
+  ],
+  "retained_due_to_git_byte_difference": []
+}

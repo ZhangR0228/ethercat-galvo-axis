@@ -1,0 +1,197 @@
+﻿% !TeX program = xelatex
+% Compile twice with XeLaTeX. This file contains no external image dependencies.
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=22mm,right=22mm,top=22mm,bottom=21mm,headheight=15pt]{geometry}
+\usepackage{booktabs,tabularx,array,enumitem,fancyhdr,lastpage,xcolor,amsmath}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\definecolor{navy}{HTML}{173B5B}
+\definecolor{pale}{HTML}{F1F5F8}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\blank}{\rule{24mm}{0.4pt}}
+\newcommand{\test}[2]{\par\vspace{5pt}\noindent\textbf{\color{navy}#1\quad #2}\par}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\setlist[enumerate]{leftmargin=2em,nosep,topsep=3pt}
+\setlist[itemize]{leftmargin=2em,nosep,topsep=3pt}
+\ctexset{section={format=\Large\bfseries\color{navy}},subsection={format=\large\bfseries\color{navy}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small IFOV 激光 EtherCAT 从站测试大纲}
+\fancyhead[R]{\small DB25 版 / V1.0}
+\fancyfoot[C]{\small 第 \thepage\ 页，共 \pageref*{LastPage} 页}
+\hypersetup{pdftitle={激光EtherCAT从站手动开关光测试大纲},pdfauthor={IFOV项目}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 激光 EtherCAT 从站手动开关光测试大纲}\par
+\vspace{4pt}
+{\large STM32F407 + LAN9252 + DB25 / TwinCAT 3}\par
+编制日期：2026 年 11 月 12 日\qquad 文档版本：V1.0
+\end{center}
+
+\section{测试目的与实施条件}
+\subsection{测试目的}
+验证主站在不下发实际运动轨迹的情况下，能够通过 EtherCAT 周期数据控制激光从站的准备、限时出光、关光和复位；验证状态回传、异常撤销输出和恢复后的人工重启行为。测试按“通信检查、无光电气检查、受控出光检查”三个阶段实施，前一阶段合格后再进入后一阶段。
+
+本测试不涉及振镜轨迹执行、激光位置同步精度或加工质量评价。手动模式只需固定非零段号，序号由 PLC 自动维护，操作者无需手动填写轨迹和序号。
+
+\subsection{被测对象与版本基线}
+\noindent\begin{tabularx}{\linewidth}{@{}p{30mm}Y@{}}\toprule
+项目 & 测试基线\\\midrule
+从站硬件 & STM32F407 + LAN9252 开发板；设计采用 FSMC/HBI 接口，DB25 激光输出。具体板号、芯片丝印与接线版本现场登记。\\
+烧录固件 & \code{从站/激光/固件/历史固件/2026-11-12_pre_jp4/trajectory_laser_db25.hex}，2026-11-12 经 ST-Link 写入并校验成功。\\
+ESI 文件 & \code{IFOV_TrajectoryLaser.xml}；Vendor = \code{0x000FDFFF}，Product = \code{0x4C415352}，Revision = \code{0x00020000}。\\
+过程数据 & RxPDO 8 字节，TxPDO 6 字节；字段顺序与第 2 节一致。\\
+主站程序 & TwinCAT 3；现有 \code{MAIN_LaserSingleSlaveTest} 与 \code{FB_LaserSingleSlaveTest}，配置 1 ms 周期任务。\\
+控制形式 & 默认单次限时出光。现有 FB 不提供无限连续出光模式；修改控制模式后须重新验收。\\\bottomrule
+\end{tabularx}
+
+\subsection{设备与准备工作}
+\begin{enumerate}
+\item 准备 TwinCAT 主站电脑、独立 EtherCAT 有线网口、网线、稳定电源及 ST-Link；测试链路仅接被测激光从站，由一个主站控制。
+\item 准备示波器或逻辑分析仪，测量功率码、锁存、MO、PA 和频率信号；记录仪器采样率、探头位置和公共时间基准。
+\item 无光测试时断开激光器出光控制连接，保留必要的模拟负载或测量接口。实际接入前核对激光器型号、输入电平、MO/PA 时序和独立禁光回路。
+\item 当前 MCU 为 3.3 V 逻辑，激光器侧电平以对应型号手册为准；通过电平转换或隔离接口连接。测量结果分别标明 MCU 侧和激光器侧。
+\end{enumerate}
+
+\clearpage
+\section{接口定义与界面操作约定}
+\subsection{主从站数据接口}
+方向以从站为参照：RxPDO 为从站接收，TxPDO 为从站发送。以下字段均为无符号 16 位整数。
+\noindent\begin{tabularx}{\linewidth}{@{}p{17mm}p{24mm}p{35mm}Y@{}}\toprule
+方向 & 对象 & PLC 变量 & 含义\\\midrule
+RxPDO & \code{7010:01} & \code{qDuty} & 功率指令，范围 0--1000\\
+RxPDO & \code{7010:02} & \code{qSegment} & 段号；手动出光可固定为 1\\
+RxPDO & \code{7010:03} & \code{qSequence} & 每周期递增，65535 后回到 0\\
+RxPDO & \code{7010:04} & \code{qFlags} & 段类型、RUN、出光请求、复位\\
+TxPDO & \code{6000:01} & \code{iStatus} & 运行状态与故障位\\
+TxPDO & \code{6000:02} & \code{iAck} & 最近接收序号\\
+TxPDO & \code{6000:03} & \code{iCounter} & 应用处理帧计数，16 位回绕\\\bottomrule
+\end{tabularx}
+
+\noindent\begin{tabularx}{\linewidth}{@{}p{28mm}p{26mm}Y@{}}\toprule
+命令 & flags & 测试含义\\\midrule
+关闭 & \texttt{16\#0000} & 功率和段号置 0，撤销 RUN 与出光请求\\
+准备 & \texttt{16\#0200} & RUN 有效，MO 和频率准备，PA 保持低\\
+请求出光 & \texttt{16\#0301} & MARK + RUN + 出光请求；还需有效功率、非零段号等条件\\
+故障复位 & \texttt{16\#8000} & 在无出光请求时复位；与序号应答完成握手\\\bottomrule
+\end{tabularx}
+
+\subsection{TwinCAT 界面变量}
+操作变量采用 \code{xPermit}、\code{xStart}、\code{xStop}、\code{xReset}、\code{uiPowerSet}、\code{udiOnMsSet} 和 \code{uiRepeatSet}。状态显示至少包括 \code{uiState}、\code{xReady}、\code{xFault}、\code{uiFaultCode}、\code{xOffConfirmed} 以及从站状态、应答序号和计数。
+
+开光与复位采用 FALSE 到 TRUE 的上升沿；关光采用高优先级有效电平。在线调试使用普通写值，按钮松开后恢复 FALSE，不通过持续强制 PDO 实现正常开关光。功率、出光时长和次数在启动时锁定，在线修改仅作用于下一次启动。
+
+\subsection{标准操作顺序}
+\begin{enumerate}
+\item 导入 ESI，扫描并核对设备身份；链接 7 个 PDO 字段和主站 \code{DevState}、帧及从站 \code{WcState} 诊断。核对完成后才将 \code{xDiagnosticsLinked} 置 TRUE。
+\item 保持 Start、Stop、Reset 为 FALSE，等待链路合格；执行一次 Reset，等待 \code{xReady=TRUE}。
+\item 设置经现场确认的功率与时长；\code{uiRepeatSet=1}。现有 FB 准备默认 15 ms、出光默认 100 ms；这些是程序参数，不代表激光器允许值。
+\item 给出许可并执行一次 Start，观察“准备、MARK、关闭确认”；按 Stop 应提前终止。正常结束后检查功率归零、PA/MO 关闭。
+\end{enumerate}
+
+\clearpage
+\section{正常功能测试}
+每项记录版本、操作、实际波形、PDO 日志和判定。T01--T06 首先在断开真实激光器的条件下完成。
+
+\test{T01}{设备识别与 PDO 映射}
+在 TwinCAT 中扫描从站，核对 Vendor、Product、Revision 和 PDO 分配；读取 \code{1C12}、\code{1C13}，核对 \code{1601} 与 \code{1A00}。
+\textbf{合格条件：}仅识别到预期设备，Rx 为 64 bit、Tx 为 48 bit；进入 OP，AL 状态码为 0，所有字段方向、位宽、顺序正确。
+
+\test{T02}{关闭状态下的周期读写}
+以 1 ms 任务发送关闭命令并递增序号，连续采集不少于 60000 个周期；确认应答和计数更新，记录任务间隔、序号滞后及 WcState。
+\textbf{合格条件：}测试窗口内 OP 保持、WcState 无效次数为 0，反馈持续推进，无序号或超时故障。使用现有 FB 时，同时满足其任务间隔不超过 3 ms、反馈年龄不超过 5 ms及序号滞后不超过 4 帧的检查；名义 1 ms 不等于已测得的实际周期。
+
+\test{T03}{准备阶段与 MO 先行}
+执行 Start，测量 MO、频率与 PA。准备阶段 flags 为 \code{0200}，待准备反馈与程序延时满足后才允许 MARK。
+\textbf{合格条件：}准备期间 PA 为低；MO 与频率先建立。当前固件 MO 准备判断采用毫秒计时，目标至少先行 8 ms，实际间隔以波形测量为准；PC6 为约 20 kHz、50\% 占空比。频率精度容差在测试前根据系统要求登记。
+
+\test{T04}{功率码与锁存信号}
+在无光条件下选取覆盖低、中、高量程的功率指令，测量 IP0--IP7 与 PC9 锁存；边界包括 0、1、2、1000。预期功率码为
+\[
+P=\left\lfloor\frac{255p+500}{1000}\right\rfloor,\qquad 0\le p\le1000.
+\]
+\textbf{合格条件：}位序正确，锁存沿前后数据有效；功率变化时先撤销 PA，再更新功率。\code{p=1} 换算为零码，\code{p=2} 换算为 1。该参数控制并行功率码，不改变 PC6 占空比。激光器侧锁存时序须另按型号手册确认。
+
+\test{T05}{单次限时开光与人工关光}
+无光条件下核对 MARK 时段；分别测试自然到时、提前 Stop，以及 Start 与 Stop 同时有效。
+\textbf{合格条件：}只有许可、RUN、MARK、非零段号和非零功率码等条件同时成立时 PA 才有效；Stop 优先。结束时先撤销 PA，再撤销 MO、频率并清零功率；\code{xOffConfirmed} 仅在新反馈确认关闭后成立。分别测量命令窗口、PA 高电平和关光响应时间。
+
+\test{T06}{受控实际出光}
+前述测试合格，并确认具体激光器允许参数及独立禁光条件后，以经批准的功率、时长和次数执行单次测试。
+\textbf{合格条件：}实际光输出与命令一致，关光后无持续出光；用光电探测器或适用测量设备记录光输出。软件 \code{EMITTING} 只表示 MCU 的 PA 状态，不能代替光学测量。
+
+\clearpage
+\section{异常与恢复测试}
+本节故障注入先在无光条件下执行。任何需要绕过现有 FB 才能构造的报文，只允许在独立测试程序和断开激光器时使用。
+
+\test{T07}{许可撤销与输入竞争}
+在准备、MARK、段间禁光各阶段撤销 \code{xPermit}，并测试 Start 与 Stop 同时操作。
+\textbf{合格条件：}当前主站周期撤销出光请求，输出进入关闭路径；恢复许可后不自动重启，仍需人工操作。记录界面写入、PLC 输出变化和 PA 下降沿的时间，界面延迟与总线延迟分开统计。
+
+\test{T08}{断网、掉电与退出 OP}
+在模拟出光时拔网线、使从站退出 OP；另测试从站掉电再上电。
+\textbf{合格条件：}测量并确认 PA、MO 与频率撤销；主站显示通信异常。固件命令新鲜度阈值为 10 ms，实际停光延迟还包含调度及输出执行时间，不直接宣称“10 ms 内保证关闭”。恢复后保持关闭，需复位及新的 Start 才能启动。
+
+\test{T09}{序号跳变与回绕}
+在独立测试程序中建立正常序号，再注入步长大于 1 的跳变；另连续验证 65535 到 0 的回绕。
+\textbf{合格条件：}跳变锁存 \code{status} 的 \code{0x0100} 故障位并撤销输出；连续回绕不误报故障。无光复位成功后，正常递增序号可重新建立通信。
+
+\test{T10}{重复序号与 PLC 更新停止}
+在断开激光器时重复发送相同序号的模拟 MARK；另停止 PLC 应用更新，并检查 EtherCAT I/O 是否仍重复发送旧 PDO。
+\textbf{当前代码预期：}重复序号不会触发序号故障，而且会刷新超时计时；计数增长也不能证明命令在更新。若旧 MARK 持续重发，PA 可能保持有效。
+\textbf{判定要求：}该项用于确认并记录现有缺口，不以“未报故障”判合格。若要将“应用停止更新后自动关光”列为验收目标，须完善从站对新序号推进的活性检查，并重新测试；PLC 内的 FB 无法在自身停止执行时主动撤销命令。
+
+\test{T11}{反馈冻结与工作计数异常}
+在仿真或隔离环境中冻结 TxPDO、制造 WcState 无效，检查主站是否继续依据旧的正常状态运行。
+\textbf{合格条件：}FB 发现无效诊断、反馈超龄或序号超窗后锁存故障并持续发送关闭命令；不得将旧 \code{status=0x0003} 当作当前通信正常。无法在实机安全注入时，记录“仿真验证”及其证据边界。
+
+\test{T12}{故障复位与禁止自动重启}
+在故障保持期间操作 Reset，在链路恢复后重新复位，并测试持续按住 Start、运行中 Reset、重启 PLC。
+\textbf{合格条件：}复位阶段无出光请求，收到复位序号对应的新反馈后才解锁；运行中 Reset 不启动新流程。故障恢复、PLC 重启和从站重启均不自动出光。未得到关闭确认时不得报告正常完成。
+
+\clearpage
+\section{记录表、验收判据与已知问题}
+\begingroup\small
+\subsection{现场记录}
+测试人员：\blank\quad 测试日期：\blank\par
+板号及芯片丝印：\blank\quad 激光器型号：\blank\par
+固件 SHA-256、ESI 版本、TwinCAT Build、目标 AMS、网卡及驱动版本、PLC 任务配置、测量点和仪器参数，作为附件一并保存。每项测试至少关联一份日志或波形文件。
+
+\noindent\begin{tabularx}{\linewidth}{@{}p{15mm}p{40mm}Yp{23mm}@{}}\toprule
+编号 & 测试内容 & 实测结果 / 证据编号 & 判定\\\midrule
+T01 & 识别与映射 & \rule{0pt}{4mm} & 待测\\
+T02 & 关闭状态周期读写 & \rule{0pt}{4mm} & 待测\\
+T03 & 准备与 MO 先行 & \rule{0pt}{4mm} & 待测\\
+T04 & 功率码与锁存 & \rule{0pt}{4mm} & 待测\\
+T05 & 限时开光与 Stop & \rule{0pt}{4mm} & 待测\\
+T06 & 实际光输出 & \rule{0pt}{4mm} & 待测\\
+T07 & 许可撤销与竞争 & \rule{0pt}{4mm} & 待测\\
+T08 & 断线、掉电、退出 OP & \rule{0pt}{4mm} & 待测\\
+T09 & 序号跳变与回绕 & \rule{0pt}{4mm} & 待测\\
+T10 & 重复序号与更新停止 & \rule{0pt}{4mm} & 待测\\
+T11 & 冻结反馈与 WcState & \rule{0pt}{4mm} & 待测\\
+T12 & 复位与人工重启 & \rule{0pt}{4mm} & 待测\\\bottomrule
+\end{tabularx}
+
+\subsection{验收判据}
+\begin{enumerate}
+\item 通信、映射和接口电气检查通过后，才能进入实际出光阶段；异常项必须有明确记录，不用“能够出光”代替完整验收。
+\item 将准备时间、功率码、频率、关光响应和实际光输出分别判定。关光允许延迟及频率容差由系统需求和激光器规格在测试前确定，未确定的项目标为“待定”，不得直接判通过。
+\item 实时通信测试不允许用增加接收等待时间掩盖周期抖动。保存实际任务间隔、无效工作计数和反馈滞后；短时成功不代表长期稳定。
+\item T10 的重复序号问题在修复并复测前保留为开放项，不通过本大纲宣称已经具备应用冻结时自动关光能力。
+\end{enumerate}
+
+\subsection{编制时已有结果与后续重点}
+2026 年 11 月 12 日已完成 ST-Link 烧录校验及 SOEM 基础测试：发现 1 个匹配身份的从站，PDO 映射正确，可进入 OP，序号应答和计数更新。在两次各 5000 周期的采样中，2 ms 接收等待记录 174 次超时，5 ms 接收等待记录 37 次超时；有效接收的 WKC 为 3。以上结果证明基础数据通路已建立，\textbf{不构成稳定实时通信验收通过}，也不是本大纲全部测试已完成。
+
+后续优先完成 TwinCAT 编译、I/O 诊断链接和 T02 连续通信检查，再进行无光时序测试。本文为测试计划；表中“待测”应依据新取得的证据逐项更新。
+
+\vspace{4pt}
+\noindent\textbf{项目依据：}当前从站应用源码、ESI、TwinCAT 单从站示例及 2026-11-12 的 SOEM 测试记录。
+\endgroup
+\end{document}
+
+
+

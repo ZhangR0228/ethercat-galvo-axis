@@ -1,0 +1,27 @@
+# Only reproducible caches are ignored. Firmware and EEPROM release files are tracked.
+/agent/build/
+/agent/tmp/
+/历史版本/恢复预览/
+**/__pycache__/
+**/.vs/
+*.pyc
+*.pyo
+*.obj
+*.o
+*.crf
+*.ilk
+*.pdb
+*.ipdb
+*.iobj
+*.tlog
+*.lastbuildstate
+*.recipe
+~$*
+
+# One-time, CRC-verified cleanup fallback archive; retained locally, not copied into Git.
+/历史版本/整理前辅助资料_*.zip
+/agent/目录整理/path_edits_before.zip
+
+# Local environment configuration
+.env
+.env.local

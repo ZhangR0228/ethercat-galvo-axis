@@ -1,0 +1,6 @@
+connect
+r
+h
+savebin E:\IFOV\从站\激光\测试结果\2026-11-12_jp4_jlink\pre_flash.bin, 0x08000000, 0x80000
+mem32 0x1FFF7A10 3
+exit

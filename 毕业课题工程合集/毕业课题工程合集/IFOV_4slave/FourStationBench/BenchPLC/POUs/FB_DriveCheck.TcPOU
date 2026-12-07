@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="FB_DriveCheck" Id="{1B256122-34ED-4C99-978D-94D92203E65F}"><Declaration><![CDATA[FUNCTION_BLOCK FB_DriveCheck
+VAR_INPUT
+    Online, Request : BOOL;
+    Status : WORD;
+END_VAR
+VAR_OUTPUT
+    Control : WORD;
+    Step : UINT; // 0 idle, 1 await ready, 2 await disabled, 3 passed, 4 failed
+END_VAR
+VAR
+    LastRequest : BOOL;
+    Elapsed : UINT;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[Control := 0;
+IF NOT Request THEN
+    Step := 0;
+ELSIF NOT Online OR (Status AND 16#0008) <> 0 THEN
+    Step := 4;
+ELSIF NOT LastRequest THEN
+    IF (Status AND 16#004F) = 16#0040 THEN
+        Step := 1;
+        Elapsed := 0;
+    ELSE
+        Step := 4;
+    END_IF;
+ELSIF Step = 1 OR Step = 2 THEN
+    Elapsed := Elapsed + 1;
+    IF Elapsed >= 1000 THEN
+        Step := 4;
+    ELSIF Step = 1 AND (Status AND 16#006F) = 16#0021 THEN
+        Step := 2;
+        Elapsed := 0;
+    ELSIF Step = 2 AND (Status AND 16#004F) = 16#0040 THEN
+        Step := 3;
+    END_IF;
+END_IF;
+IF Step = 1 THEN Control := 16#0006; END_IF;
+LastRequest := Request;
+]]></ST></Implementation></POU></TcPlcObject>

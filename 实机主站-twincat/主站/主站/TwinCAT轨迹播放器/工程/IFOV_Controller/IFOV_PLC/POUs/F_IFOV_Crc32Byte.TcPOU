@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="F_IFOV_Crc32Byte" Id="{E41EB595-AE41-59C2-A9D7-52DD04FBF4AD}" SpecialFunc="None"><Declaration><![CDATA[FUNCTION F_IFOV_Crc32Byte : DWORD
+VAR_INPUT
+    dwState : DWORD;
+    byValue : BYTE;
+END_VAR
+VAR
+    dwWork : DWORD;
+    n : INT;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[dwWork := dwState XOR BYTE_TO_DWORD(byValue);
+FOR n := 0 TO 7 DO
+    IF (dwWork AND DWORD#1) <> DWORD#0 THEN
+        dwWork := SHR(dwWork, 1) XOR DWORD#16#EDB88320;
+    ELSE
+        dwWork := SHR(dwWork, 1);
+    END_IF;
+END_FOR;
+F_IFOV_Crc32Byte := dwWork;
+]]></ST></Implementation></POU></TcPlcObject>

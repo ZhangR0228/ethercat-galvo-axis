@@ -1,0 +1,19 @@
+core_invariants 1 0.0624896
+dry_galvo_x 1 0.0620354
+dry_galvo_y 1 0.0203093
+dry_galvo_circle 1 0.0196298
+dry_joint_split 1 0.0953045
+dry_joint_hold 1 0.0488922
+refuse_uncalibrated 1 0.0113708
+refuse_unbounded_run 1 0.0116973
+fake_galvo_ok 1 2.62164
+fake_joint_ok 1 2.59301
+fake_wkc_loss 1 1.71945
+fake_mode_loss 1 1.72461
+fake_following_error 1 1.70955
+fake_axis_fault 1 1.72829
+fake_dc_loss 1 1.74699
+fake_bad_mapping 1 0.0082458
+fake_wrong_identity 1 0.0076281
+fake_op_failure 1 3.53205
+---

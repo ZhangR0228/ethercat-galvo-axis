@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IFOV 四从站论文实验大纲</title>
+  <style>
+    :root { color-scheme: light; --ink: #18272f; --muted: #4a606a; --line: #cdd9df; --accent: #07566a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f7f8; color: var(--ink); font: 15px/1.65 "Microsoft YaHei", "PingFang SC", sans-serif; }
+    main { max-width: 1140px; margin: auto; padding: 32px 24px 54px; }
+    header, section { padding: 23px 26px; background: white; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 16px; }
+    header { border-top: 5px solid var(--accent); }
+    h1, h2, h3 { line-height: 1.3; margin: 0 0 12px; }
+    h1 { font-size: clamp(27px, 5vw, 42px); }
+    h2 { font-size: 23px; }
+    h3 { font-size: 17px; margin-top: 17px; }
+    p { margin: 9px 0; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .lead { font-size: 17px; max-width: 65em; }
+    .note { border-left: 3px solid var(--accent); background: #edf6f8; padding: 9px 13px; }
+    a { color: var(--accent); text-underline-offset: .16em; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; }
+    ul, ol { margin: 7px 0; padding-left: 1.5em; }
+    li { margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+    thead th { background: #eaf3f5; }
+    tbody th { background: #f6f9fa; }
+    .table-wrap { overflow-x: auto; }
+    .table-wrap table { min-width: 610px; }
+    .refs { font-size: 13px; color: var(--muted); }
+    code { font-family: Consolas, monospace; font-size: .94em; }
+    @media (max-width: 600px) { main { padding: 12px; } header, section { padding: 15px; } }
+    @media print {
+      @page { size: A4; margin: 13mm; }
+      body { background: white; font-size: 10.5pt; }
+      main { max-width: none; padding: 0; }
+      header, section { padding: 0; margin-bottom: 13pt; border: 0; }
+      nav { display: none; }
+      h2, h3 { break-after: avoid; }
+      table { break-inside: auto; }
+      tr, .note { break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      .table-wrap table { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="meta">毕业论文实验设计 · 2026-11-26 · 实验结果待采集</p>
+    <h1>IFOV 四从站论文实验大纲</h1>
+    <p class="lead">先验证轨迹分解能否满足长轴与振镜的约束，再测量 TwinCAT 周期播放时各设备的响应时差，最后在同一跨视场图样上比较连续联动与停台分区加工的精度和耗时。原点、边界和失联实验用于确定结果可以复现的条件。</p>
+    <nav aria-label="目录">
+      <a href="#platform">实验平台</a><a href="#e1">E1 分解对照</a><a href="#e2">E2 实时性</a>
+      <a href="#e3">E3 坐标与幅面</a><a href="#e4">E4 加工对照</a>
+      <a href="#e5">E5 异常响应</a><a href="#records">分组与记录</a>
+    </nav>
+  </header>
+
+  <section id="platform">
+    <h2>实验平台与证明范围</h2>
+    <p>论文的实机链路采用 IFOV 控制台 → ADS → TwinCAT PLC/NC → EtherCAT。四个物理从站按下表核对。扫描身份、过程数据有效性、任务周期和标定参数确认后，再采集正文数据。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">设备</th><th scope="col">在实验中的作用</th><th scope="col">要采集的证据</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">激光从站</th><td>STM32F407 / LAN9252，JP4 固件，通过转换接口连接 JPT YDFLP-E-20-M7-S-R。用于检验加工段门控与关闭响应。</td><td>8 字节 RxPDO、6 字节 TxPDO。采集请求、序号、ACK、状态和门控电气边沿。光学起止时间用适用的测光仪器测量，试片用于检查实际加工区间。</td></tr>
+        <tr><th scope="row">振镜从站</th><td>HL-EC-A，STM32F407VET6 / LAN9252 SPI3，无 OLED 版。经差分接口驱动 ZB2D10G，参与工件 X/Y 合成。</td><td>8 字节 RxPDO、6 字节 TxPDO，采集指令码、ACK、H3 的 CLK/SYNC/X/Y 与末帧码；另测工件平面上的实际位置。</td></tr>
+        <tr><th scope="row">CL3B-EC502（现场核对）</th><td>沿用此前提供的型号，初步作为带反馈的长轴候选。当前工程的一根 <code>Axis_X</code> 绑定哪台驱动器，以在线工程和线束为准。</td><td>铭牌、在线身份、NC 绑定、状态字、给定/实际位置、速度、误差码。仓库里的 CL3B-EC503/507 手册及 EC507 测试配置仅供系列对照。</td></tr>
+        <tr><th scope="row">DM3B-EC522</th><td>第二台驱动器，覆盖四站总线和独立驱动验证。当前控制台的轨迹作业只有一根 NC 轴，正式加工对照期间未绑定的驱动器保持禁止运动。</td><td>记录 OP、WcState、状态字及独立测试条件。若另行绑定或台架驱动，使用外部位移量具核实机械运动，确认反馈来源后再解释位置对象。<a href="https://test.leisai.com/upload/file/2025/07/31/DM3B%E7%B3%BB%E5%88%97%E6%AD%A5%E8%BF%9B%E9%A9%B1%E5%8A%A8%E5%99%A8%E2%80%94%E7%94%A8%E6%88%B7%E6%89%8B%E5%86%8C%20V1.2.pdf">雷赛 DM3B 手册</a></td></tr>
+      </tbody>
+    </table></div>
+    <p>四站基础核验记录实际拓扑、Vendor ID、Product Code、Revision、固件与 ESI、PDO 方向和位宽、总线与任务周期、Axis_X 绑定及机械反馈来源。保存 OP 和 WcState 时间序列。WcState 无效期间的旧输入标为无效样本。驱动状态及位置对象按实际 ESI/手册核对。<a href="https://infosys.beckhoff.com/content/1033/b110_ethercat_optioninterface/1984417163.html">Beckhoff WcState 说明</a> · <a href="https://test.leisai.com/upload/file/2026/03/04/%E6%AD%A5%E8%BF%9B%E4%BA%A7%E5%93%81%E6%80%BB%E5%9E%8B%E5%BD%95%EF%BC%882026%E5%B9%B43%E6%9C%88%EF%BC%89.pdf">雷赛步进产品总型录</a></p>
+    <p>两台驱动器分别保留启停、定位和返回基准的单站记录。有独立运动台架时，用相同的往返动作测目标位移、实测位移、回位偏差和停稳时间。两台驱动器若配用不同电机、机构或负载，按各自台架报告，不由这些数据推断驱动器性能优劣。</p>
+    <p class="note">目前可引用的振镜基线是无 OLED 版的 SOEM 单站试验。目标周期 2 ms，320 个点都按序输出，解码 32,000 帧。TwinCAT 配套工程的现行作业周期为 1 ms，需实测四站在线时的持续输出能力，尤其要查相邻目标是否出现漏发或覆盖。<a href="../../../从站/振镜/固件/最新固件/README.md">振镜实测记录入口</a> · <a href="../../../主站/IFOV控制台/验收报告.html">控制台验收范围</a></p>
+  </section>
+
+  <section id="e1">
+    <h2>E1 · 轨迹分解约束与重构误差</h2>
+    <p><strong>研究问题</strong>　位置—速度联合分解在什么工况下减少振镜视场占用或动态超限？代价是长轴负担增加、加工覆盖下降，还是出现目标轨迹偏差？</p>
+    <ul>
+      <li><strong>分组。</strong>对照组用固定窗口平滑目标 X 得到长轴分量，振镜承担剩余 X 和全部 Y。试验组用现有联合分解。两组采用相同原始几何、目标时序、采样周期、初末状态和设备限值。对照参数在预试中确定，正式比较时固定；记录两组的预瞄和限幅策略。</li>
+      <li><strong>输入。</strong>选择长直线、含转角与圆弧的长条图样，以及一份有段间空移的多段图样。至少包含一组明显接近振镜视场或速度约束的样本。若改变进给速度，逐档作同图样的配对比较。</li>
+      <li><strong>指标。</strong>逐点计算 <code>p合成 = (x轴 + x振镜, y振镜)</code> 与目标点的距离，报 RMS、最大值及其位置。分别统计振镜 X/Y 峰值与剩余视场、速度、长轴峰值速度/加速度、超限周期数、单点求解耗时，以及有效加工覆盖率。覆盖率按通过门控的计划加工点数除以计划加工点数，必要时另报弧长覆盖率。</li>
+      <li><strong>图表。</strong>目标与重构轨迹叠图、轴/振镜分量与限值曲线、转角和约束激活段的误差放大图。对出现超限或门控的样本说明在哪些区间发生。</li>
+    </ul>
+    <p class="refs"><a href="../../../上位机前处理/轨迹分解算法/README.md">现有分解算法与输入输出</a></p>
+  </section>
+
+  <section id="e2">
+    <h2>E2 · 四站在线时的周期实时性与输出同步</h2>
+    <p><strong>研究问题</strong>　周期点按序到达设备的比例是多少？PLC 发布同一个索引后，振镜开始/完成输出、长轴给定/反馈以及激光门控各相差多久？</p>
+    <ul>
+      <li><strong>分组。</strong>主数据用 TwinCAT 四站在线，测空闲和连续轨迹播放两种负载。先在物理禁光状态下，以实际工程的 1 ms 周期作短序列，再做长序列。历史 SOEM 2 ms 数据用于说明单站基线。如果论文要比较两个周期，需在同一主站和相同硬件上分别验证作业格式、PLC/NC 和总线周期，并报告各组配置。</li>
+      <li><strong>配对信号。</strong>从作业索引、PLC 发布时刻、NC 给定与实际位置、两块自制从站的序号/ACK，到逻辑分析仪上的 H3 和激光门控，建立对应表。用小幅、各点可区分的振镜码序列解码 X/Y，核对帧顺序、最终码和首尾时钟。统计不同目标真正输出的次数，并记录漏发、重复、顺序错乱与末帧后额外 CLK。可控制地增加运行时长，覆盖热机和更长作业。</li>
+      <li><strong>时间基准。</strong>定义 <code>T周期 = t[k] − t[k−1]</code>。分别测 PLC 发布→回执、振镜首沿→末沿、NC 给定→反馈响应、激光请求→门控边沿。比较跨设备时差时使用同一触发或验证过对齐的时间基准，并给出对齐误差。若只有异步日志，分别报告各时基内间隔与序号关系。</li>
+      <li><strong>指标与图表。</strong>报周期中位数、P95/P99、最大值、最大周期偏差 <code>max|T周期 − T设定|</code>、错误次数及样本量。按序号给出时序图，标出 EtherCAT 数据有效、应用 ACK、完成帧及电气边沿。激光首次准备和运行中的段间开关各自统计时延。振镜 ACK 表示命令已接受，末帧解码确认数字输出完成，实测位置由 E3/E4 给出。</li>
+    </ul>
+    <p class="refs"><a href="../../../从站/振镜/电路图、资料/振镜从站固件修改指南.html">振镜波形与回执定义</a> · <a href="../../../主站/IFOV控制台/README.txt">TwinCAT 配套工程周期与接口</a></p>
+  </section>
+
+  <section id="e3">
+    <h2>E3 · 原点复现、幅面与静态定位</h2>
+    <p><strong>研究问题</strong>　每次重新建立工件坐标后，同一指令对应的实际位置能复现到什么程度？联合幅面扩大到哪里仍满足精度要求？</p>
+    <ul>
+      <li><strong>坐标基线。</strong>用固定标记或量具建立独立工件基准。手动移到选定位置、上电后等反馈稳定，以当前位置设工作原点。方向已知时录入固定系数。振镜固定时对长轴作左右小步，分别记录物理方向、NC 位置及界面相对坐标，另观察工件上的合成点变化。重新上电并按同一物理标记独立重建原点，测每次登记后零点实际偏移。</li>
+      <li><strong>点阵。</strong>在固定工件平面测单振镜的中心、边和角，再在长轴多个基准位置测合成点。将几何校正的拟合点与验证点分开。报 X/Y 比例误差、点位误差 RMS/最大值、重复定位离散度，并按同一位置允许误差确定单振镜与联合系统的实测有效宽度。</li>
+      <li><strong>幅面边界。</strong>用已确认可达的矩形测四边和角点，包含边内、边上、边外和各分量单独合法但合成点越界的用例。若已验证可达，可用 X ±200 mm、Y ±100 mm，再试合成 X = +201 mm。越界偏移须超过软件比较容差（当前 0.001 mm），并留出可观测余量。</li>
+      <li><strong>判据。</strong>越界手动目标返回 506，记录拒绝结果、目标保持及实际位移；含越界周期点的 CSV 预检拒绝启动，记录问题索引。重新上电、改幅面或校准后验证原点/旧预检的失效条件。机械行程、软件指令范围与光学有效幅面用各自数据说明。</li>
+    </ul>
+    <p class="refs"><a href="../../../主站/IFOV控制台/原点与幅面使用指南.html">工件坐标与幅面设置</a></p>
+  </section>
+
+  <section id="e4">
+    <h2>E4 · 分区加工与连续飞行加工的对照</h2>
+    <p><strong>研究问题</strong>　在同一跨视场图样上，连续联动是否减少分区停顿与接续偏差？长轴运动引入的动态误差有多大？</p>
+    <ul>
+      <li><strong>试样。</strong>一条跨视场长直线用于看长度、端点和接续，一条含转角、圆弧及空移的长条用于看轮廓与段间痕迹。试样的 X 跨度超过 E3 确定的单振镜可用宽度，且位于联合有效范围内。</li>
+      <li><strong>对照。</strong>一组由长轴分区定位、停稳后由振镜加工；一组长轴与振镜连续联动。使用同版图样、标定、工件基准、材料批次、焦平面、工艺条件和标称进给速度。固定分区边界，记录两组实际加工速度。先在物理禁光下完整空跑，通过运动、通信和关断验证后才进入符合现场要求的加工测量。</li>
+      <li><strong>精度取样。</strong>将试片测量坐标按独立基准对齐，再计算轮廓法向偏差。直线端点误差、转角、圆弧半径误差和预定接续处的缺口/错位分别报数。记录空移段有无非预期痕迹。报告量测分辨率与重复测量的离散度，保留轮廓提取规则。</li>
+      <li><strong>效率与复现。</strong>以同一作业起止事件计总时长，分开记录有效加工、空移和分区停稳用时。按样式和速度给出样片配对差、均值、标准差和区间估计。精度有变化时，同时报告耗时收益与精度代价。</li>
+    </ul>
+    <p class="note">论文需要说明测量对象。NC 实际位置用于长轴跟随误差，XY2-100 解码用于数字指令，试片测量用于加工结果。沿直线方向的时滞可能主要体现在端点与开关位置，因此直线、转角和圆弧都要测。</p>
+  </section>
+
+  <section id="e5">
+    <h2>E5 · 越界、失联与恢复的故障响应</h2>
+    <p>研究故障在哪一层被检测、输出经过多久撤销、恢复后能否避免旧作业重放。异常注入阶段保持加工激光物理隔离，记录电信号及轴停机。保留独立关断措施，故障验证用受控台架工况。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">工况</th><th scope="col">观察量</th><th scope="col">可写入论文的结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">合成目标或轨迹点越界</th><td>幅面修订号、报警、问题点、当前与目标位置、轨迹启动状态。</td><td>按边界方向给出预期接受/拒绝与实际结果；报告全部越界触发中成功阻止下发的次数。</td></tr>
+        <tr><th scope="row">EtherCAT 数据失效</th><td>触发时刻、受影响从站的 OP/WcState、故障状态、轴实际位置/速度、振镜波形和激光门控。</td><td>报告检测时间、输出撤销延时和轴停止距离。记录实际受影响的站，单独分析串接链路下游同时失联的场景。</td></tr>
+        <tr><th scope="row">旧激光 PDO、停帧、ADS 心跳中断</th><td>最后有效新序号或心跳时间、PDO 计数、ACK、故障位、门控撤销边沿。旧 PDO 与停止发送分别采样。</td><td>对照固件设定和实测电气延时；重复旧命令时，帧计数仍可能增长，需核对实际输出是否撤销。分别报告从站超时与控制台失联的结果。</td></tr>
+        <tr><th scope="row">连接恢复与人工复位</th><td>故障前后作业号、控制权、许可、轴指令、原点状态和门控电平。</td><td>统计重连后误恢复的次数，核实重新取得控制权及新启动条件，并记录需要重建原点的场景。</td></tr>
+      </tbody>
+    </table></div>
+    <p class="refs"><a href="多从站联合调试测试大纲.html">详细工程联调用例</a> · <a href="../../../从站/激光/固件/最新固件/JP4/旧命令超时修复说明.txt">激光旧命令保护与离线验证</a></p>
+  </section>
+
+  <section id="records">
+    <h2>实验分组、重复和论文交付物</h2>
+    <ol>
+      <li><strong>先做预试。</strong>E2、E3 和 E5 可先各做 3 次独立运行、基准重建或故障注入。E4 每个样式可先做 3 对独立样片，交错两组运行先后。用预试离散度、允许误差和希望识别的差值，再定正式样本数。若只完成预试，如实报告样本量与不确定性。连续轨迹中几千个周期用于时序统计，跨次重复性以独立运行或独立样片为单位。</li>
+      <li><strong>约定阈值。</strong>采集正式数据前填定轮廓/接续/零点误差、允许抖动与时差、停机距离和输出撤销时间。阈值来自设计目标、设备约束与测量能力。公布实测结果和失效样本，给出证据对应的结论。缺少量化阈值时报告实测值及不确定度。</li>
+      <li><strong>关联原始数据。</strong>按日期和实验编号留存输入 SVG、当次 CSV/作业 ID、实际运行版本、四站身份、TwinCAT Scope、PDO、Saleae/示波器文件及试片图。每次试验记录组别、重复号、速度、周期、原点和幅面版本、时基、阈值、结果和异常。保留预试、正式数据与复测的批次标记。</li>
+      <li><strong>预期图表。</strong>E1 产出分解及约束对比图，E2 产出统一索引的时序图和周期分布，E3 产出点位偏差图与幅面边界表，E4 产出标注接续位置的样片叠图及精度—耗时对照表，E5 产出触发至撤销的时序和故障覆盖表。</li>
+    </ol>
+    <h3>可选扩展 · 长轴跟随误差反馈补偿</h3>
+    <p>若论文把实时补偿作为研究贡献，另做无补偿、固定提前量和实际位置反馈补偿三组，在同一时钟、图样、速度和约束下对比。选加减速、转角或换向工况，记录跟随误差、振镜余量、补偿时延以及试片轮廓误差。只有补偿链路实际接入并经版本核对后，才将数据写为实机补偿结果。<a href="毕业课题试验设计方案_振镜实时补偿.md">补偿专题方案</a></p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,399 @@
+% !TeX program = xelatex
+% UTF-8. Compile twice with XeLaTeX.
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,xcolor,listings,enumitem,fancyhdr,lastpage,tikz,etoolbox}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{navy}{HTML}{173B5B}
+\definecolor{teal}{HTML}{176B70}
+\definecolor{pale}{HTML}{F3F6F8}
+\usepackage[unicode,colorlinks=true,linkcolor=navy,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={轨迹分解结果到TwinCAT执行的逻辑说明},pdfauthor={IFOV项目}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}\linespread{1.14}
+\BeforeBeginEnvironment{tabularx}{\par\noindent}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\setlist{nosep,leftmargin=2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small IFOV / 轨迹分解结果的 TwinCAT 执行逻辑}
+\fancyhead[R]{\small 2026-11-08}
+\fancyfoot[C]{\small\thepage\ / \pageref*{LastPage}}
+\ctexset{section={format=\Large\bfseries\color{navy}},subsection={format=\large\bfseries\color{teal}}}
+\lstset{basicstyle=\ttfamily\fontsize{9}{11.5}\selectfont,backgroundcolor=\color{pale},frame=single,rulecolor=\color{navy!25},columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\point}[1]{\par\textbf{\color{navy}#1}\par}
+\begin{document}
+\begin{titlepage}
+\vspace*{15mm}
+{\large\color{teal}IFOV 项目 / 执行链路逻辑文档}\par\vspace{10mm}
+{\Huge\bfseries\color{navy}轨迹分解结果\\[4mm]如何由 TwinCAT 执行}\par\vspace{8mm}
+{\Large 从 CSV 采样点到长轴、振镜与激光}\par
+\vspace{13mm}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+数据基线 & traj\_seperate / 分解结果\_复杂轨迹 / samples.csv\\
+离线周期 & 1 ms，共 6110 个采样点\\
+执行基线 & 原版振镜 8 字节 RxPDO / 6 字节 TxPDO\\
+文档性质 & 源码核对 + TwinCAT 接入设计；不表示已完成实机播放\\
+编制日期 & 2026 年 11 月 8 日\\\bottomrule
+\end{tabularx}
+\vspace{10mm}
+\point{直接回答}
+你的分解结果已经把每个时刻“长轴走多少、振镜偏多少、是否允许出光”计算好了。TwinCAT 所需执行的是：先装载这些采样点，再在统一的 1 ms 周期内取同一个索引，转换为长轴给定、振镜码值和激光命令，通过 EtherCAT 下发，并根据反馈监督执行。
+
+\point{当前项目的实际状态}
+本次扫描未发现 CSV 播放用的 TwinCAT PLC/系统工程；现有 ST 示例是通信与小幅运动测试，SOEM 联调程序使用内部测试轨迹。\textbf{因此“轨迹文件已生成”与“TwinCAT 已经执行了该文件”之间，仍需补上装载器、周期播放器、轴接口和联动状态机。}
+\vfill
+\small 本文保留当前分解结果和固件语义，明确区分已有实现、建议实现与现场验证项。没有启动任何 EtherCAT 实机运动或激光输出。
+\end{titlepage}
+
+\section{一张图看完整执行链路}
+\begin{center}
+\begin{tikzpicture}[node distance=4.5mm,box/.style={draw=navy!60,rounded corners,fill=pale,text width=134mm,align=center,minimum height=11mm,font=\small},arr/.style={-{Latex},thick,navy}]
+\node[box] (a) {NC/G-code → Python 固定周期插补 → 位置与速度联合分解};
+\node[box,below=of a] (b) {CSV：axis\_x/vx/a、galvo\_x/y、laser\_on、约束标记};
+\node[box,below=of b] (c) {待实现：非实时装载、完整性校验、锁定轨迹缓冲区};
+\node[box,below=of c] (d) {待实现：TwinCAT 1 ms 播放任务，统一索引 k};
+\node[box,below=of d] (e) {同一采样点 → 长轴给定 / 振镜 X、Y / 激光段与许可};
+\node[box,below=of e] (f) {TwinCAT EtherCAT Master → 三类从站 PDO};
+\node[box,below=of f] (g) {驱动器闭环运动 / STM32 插补并输出 XY2 / 激光 TTL/PWM};
+\node[box,below=of g] (h) {轴实际位置、从站状态、序号与计数 → 监督、记录、必要时停止};
+\draw[arr] (a)--(b);\draw[arr] (b)--(c);\draw[arr] (c)--(d);\draw[arr] (d)--(e);
+\draw[arr] (e)--(f);\draw[arr] (f)--(g);\draw[arr] (g)--(h);
+\end{tikzpicture}
+\end{center}
+
+\point{离线算法和周期执行器各做一件事}
+当前 Python 在离线阶段执行预测与分解，输出固定时基的采样表。采用本方案后，TwinCAT 播放器不会每毫秒重新运行 Python 或重新求解 MPC；它消费已经算好的表，并执行必要的反馈修正和状态监督。
+
+\point{EtherCAT 和 ESI 不解释 CSV}
+ESI 告诉主站有哪些 PDO 字段、位宽和同步选项。EtherCAT 负责周期传输这些字段。CSV 列名到 PDO/NC 轴接口的对应关系由你编写的播放器建立，扫描从站不会自动创建这层关系。
+
+\point{本地实现分界}
+\begin{tabularx}{\linewidth}{@{}p{43mm}Y@{}}\toprule
+环节 & 当前核对结果\\\midrule
+分解及 CSV 导出 & 已有 Python 和复杂轨迹结果\\
+振镜 PDO 与本地输出 & 已有 SSC 映射、目标接收、TIM/DMA 突发输出\\
+轴/振镜联调 & 已有 SOEM 程序，使用内部测试轨迹\\
+轨迹 CSV 的 TwinCAT 播放 & 本次未找到实现；本文给出接入逻辑\\\bottomrule
+\end{tabularx}
+
+\clearpage
+\section{CSV 每一行究竟表示什么}
+分解关系为
+\[
+x_t[k]=x_a[k]+x_g[k],\qquad y_t[k]=y_g[k],
+\]
+其中长轴只承担 X 方向运动。\code{axis_y} 与 \code{axis_vy} 在当前实现中为 0，不能据 CSV 中存在这些列推断已有第二根运动轴。
+
+\begin{tabularx}{\linewidth}{@{}p{48mm}p{19mm}Y@{}}\toprule
+字段 & 单位 & TwinCAT 中的用途\\\midrule
+k、t & 索引、s & 公共索引与时间一致性检查\\
+axis\_x & mm & 长轴计划位置，结合现场坐标偏置得到给定\\
+axis\_vx、axis\_a & mm/s、mm/s$^2$ & NC 外部给定的速度与加速度，或诊断/前馈依据\\
+galvo\_x、galvo\_y & mm & 振镜局部位置，标定后转为 X/Y 数字码值\\
+galvo\_vx/vy & mm/s & 约束检查和延迟分析；原版振镜 PDO 无速度字段\\
+laser\_on & 0/1 & 离线允许出光条件之一，还需实时联锁\\
+laser\_command & 0/1 & 原始工艺请求；不应绕过 laser\_on 直接出光\\
+galvo\_in\_square、galvo\_speed\_ok、axis\_ok & 0/1 & 离线约束及限幅标记；不是现场驱动器状态\\
+target、synth、error 系列 & 对应物理单位 & 分解重构与分析；不作为第二套运动命令下发\\\bottomrule
+\end{tabularx}
+
+\point{真实数据检查}
+复杂轨迹文件共有 6110 行，$k=0\ldots6109$，$t=0\ldots6.109\ s$，相邻时间约为 0.001 s，数值均有限。若每点保持一个 1 ms 窗口，播放窗口约 6.110 s；首末采样时刻跨度为 6.109 s。引入段、退出段与通信延迟另计。
+
+\begin{tabularx}{\linewidth}{@{}rrrrrY@{}}\toprule
+k & t/s & 目标 X & 长轴 X & 振镜 X & 振镜 Y / 出光许可\\\midrule
+0 & 0 & 0 & 0 & 0 & 0 / 1\\
+1 & 0.001 & 0.080000 & 0.079926 & 0.000074 & 0 / 1\\
+1000 & 1.000 & 23.962500 & 29.541304 & -5.578804 & 9.240000 / 1\\
+6109 & 6.109 & 104.000000 & 96.988149 & 7.011851 & 0 / 0\\\bottomrule
+\end{tabularx}
+
+第 1000 点的 $29.541304+(-5.578804)=23.962500$，所以\textbf{长轴接 axis\_x，振镜接 galvo\_x/y}。把 target\_x 同时发给两者，会重复执行目标位移。
+
+\point{缺少的工艺信息要明确补充}
+当前 CSV 没有激光功率、持久化原始段号、硬件执行时间戳或标定参数。功率应由已确认的工艺配置补充；原始段号应在导出阶段增加。仅为测试也可对连续允许出光的区间生成非零段号，但它不等于恢复了原 NC 段语义。
+
+\clearpage
+\section{从文件到内存：装载器应该怎么工作}
+\subsection{推荐先完整装载，再开始运动}
+这份 6110 点结果较短，可在启动前由上位机读取 CSV，校验后经 ADS 成块传入 PLC 数组；也可由 PLC 文件功能块在准备阶段异步读取并解析。无论选择哪种方式，1 ms 运动任务都只读取已就绪内存，不等待文件、网络请求或 CSV 字符串解析。
+
+ADS 在这里负责启动前的数据传输。不要让 Windows 上位机每毫秒发一次 ADS 来充当实时运动时钟。Beckhoff 文件功能块本身也只有有限的实时适用性，本文将其放在装载阶段\,[1]。
+
+建议数据模型如下，名称属于待实现的接口设计：
+\begin{lstlisting}
+ST_TrajPoint:
+    axisPos, axisVel, axisAcc : LREAL;
+    galvoX, galvoY            : LREAL;
+    laserPermit              : BOOL;
+    segmentId                : UINT;
+
+ST_TrajHeader:
+    formatVersion, pointCount, sampleTimeNs;
+    coordinateFrame, calibrationVersion, checksum;
+
+Player:
+    points[0..pointCount-1];
+    activeVersion, loaded, validated, armed, index;
+\end{lstlisting}
+\code{sampleTimeNs} 对当前文件为 1000000。结构体在不同语言间可能有对齐填充；ADS 传输应使用目标符号类型或明确的序列化格式，不能直接假定 C++ 与 PLC 内存布局相同。
+
+\subsection{交接条件}
+装载器完成后才提交“就绪”标志，播放器仅接受已校验的完整版本。运行期间锁定活动缓冲区。若需要更新下一条轨迹，写到另一个缓冲区，停止后再切换，避免播放中读到一半新、一半旧的数据。
+
+开始前至少核对：列名与单位、有限数值、索引连续、时间单调且周期匹配、点数不越界、标定版本、行程与振镜视场，以及起末速度和加速度的衔接条件。\code{axis_ok=0} 在本文件中有 659 点，不能在导入时丢弃这些行，否则时间和三路同步都会被破坏。
+
+\point{axis\_ok=0 应怎样解释}
+Python 在加速度或速度被限幅时也会将 axis\_ok 清零，即使最终输出数值仍在限值内。因此它不等同于“给定必然越限”。当前 laser\_on 已把这些标记纳入离线关光条件。接入时保留原始标记，明确决定是否允许带限幅标记的运动通过验收；不应偷偷忽略，也不应一律删点。
+
+\point{对当前数据的选择}
+首版实现建议使用整段预加载，减少环形缓冲区欠载、异步生产消费和跨块索引带来的额外问题。只有轨迹大到无法装入内存时，再增加分块预取与低水位诊断。
+
+\clearpage
+\section{每个 1 ms 周期如何执行一个采样点}
+设活动状态为 RUN，公共索引为 $k$。一次周期扫描可按以下顺序组织：
+\begin{enumerate}
+\item 获取当前可用的轴实际位置、模式、状态，以及振镜/激光回传；记录反馈采样版本或时间。
+\item 检查总线有效、轴故障、应用应答与队列状态，决定本周期是否继续运行。
+\item 从同一个轨迹版本读取一份 \code{points[k]} 快照。
+\item 由这份快照计算长轴给定、振镜码值及激光许可，形成完整联合命令。
+\item 将联合命令一次性提交到对应 NC 轴接口和 PDO 输出过程映像。
+\item 记录索引和命令版本；在正常运行状态推进 $k\leftarrow k+1$。
+\end{enumerate}
+
+\begin{lstlisting}
+// Logic only: not a complete compilable PLC program.
+feedback := CaptureInputs();
+health := CheckFeedback(feedback);
+
+IF state = RUN AND health.ok THEN
+    point := activeTrajectory[index];
+    command.axis := AxisAdapter(point);
+    command.galvo := GalvoAdapter(point, feedback);
+    command.laser := LaserAdapter(point, health);
+    command.sequence := NextTransportSequence();
+    CommitCommand(command);
+    Record(index, command, feedback);
+
+    IF index = lastIndex THEN
+        state := LEAD_OUT;
+    ELSE
+        index := index + 1;
+    END_IF;
+ELSE
+    ExecuteCurrentState();
+END_IF;
+\end{lstlisting}
+
+这里 CommitCommand 表示按确定顺序提交一组输出，不保证各执行器在同一纳秒动作。TwinCAT 的 SyncTask 触发固定周期 I/O 更新\,[2]，但实际发帧相位、NC 接口采纳与 MCU 执行时间需要单独核验。
+
+\point{一个索引和一个传输序号，承担不同作用}
+$k$ 标识轨迹行；16 位 sequence 标识应用命令流。预热、引入、正常播放和退出都可能发命令，sequence 应独立推进并处理回绕，不能始终认为 sequence 等于 k。激光和振镜在同一联合命令中使用相同 sequence 便于关联。
+
+\point{不要等一个点到位才发送下一个点}
+CSV 已经规定连续运动的时间。逐点等待 nAck 或轴到位再推进，会把 1 ms 轨迹变成可变周期运动，并改变速度。正常播放按固定时基推进；反馈用于监督。若必须暂停或异常停止，应转入协调减速状态，不能单纯冻结 k 并继续开光。
+
+\clearpage
+\section{三条输出分支分别如何落到硬件}
+\subsection{长轴：建议使用 NC 轴外部给定}
+若要保留离线位置、速度、加速度曲线，推荐采用 TwinCAT NC 轴外部给定：准备并使能外部给定后，每周期通过 \code{MC_ExtSetPointGenFeed} 提交 \code{axis_x/vx/a}。该接口将数据复制到轴的周期接口，本身不重新求解分解算法\,[3]。
+
+坐标对齐可写为 $x_{NC}[k]=x_{origin}+s_a x_a[k]$；速度与加速度也乘方向因子 $s_a$。NC 轴已配置 mm 单位时，输入保持 mm、mm/s 和 mm/s$^2$，不能再把位置乘“计数/mm”后送入同一接口。
+
+不要对 CSV 每一行重新触发一次 \code{MC_MoveAbsolute}，那会引入另一套点到点规划，难以保留原有时间关系。外部给定的 PLC 任务应与 NC SAF 任务保持文档要求的同步周期和优先级；使能、Direction 的起止覆盖及关闭时额外周期，应按官方流程实现\,[4]。
+
+如果选择 PLC 直接控制驱动 PDO，则需要自己实现 CiA402 状态机、CSP、DC、跟随监控与停止。位置转换为
+\[
+n_a[k]=\operatorname{round}(n_{origin}+K_a x_a[k]),
+\]
+再写实际驱动器的 \code{0x607A}，并读 \code{0x6064}。这条方式不能与 NC 同时控制同一驱动输出。当前 SOEM 联调属于独立主站方案，不会自动变成 TwinCAT 轴。
+
+\subsection{振镜：毫米转数字码，再写原版 PDO}
+\[
+c_x[k]=\operatorname{round}(c_{0x}+K_xx_g[k]),\qquad
+c_y[k]=\operatorname{round}(c_{0y}+K_yy_g[k]).
+\]
+标定 $K_x,K_y$ 的单位为码/mm，含正负方向；$c_0$ 是约定的码值零点偏置。超出 INT16、标定视场或预设限幅时进入故障处理，不能静默截断并继续开光。
+
+\begin{tabularx}{\linewidth}{@{}lllY@{}}\toprule
+对象 & 类型 & TwinCAT 输出 & 数据来源\\\midrule
+7010:01 & INT & X code & 标定后的 galvo\_x\\
+7010:02 & INT & Y code & 标定后的 galvo\_y\\
+7010:03 & UINT & sequence & 本周期联合命令序号\\
+7010:04 & UINT & control & bit0=1 表示使能\\\bottomrule
+\end{tabularx}
+原版 PDO 没有速度或轴误差字段。需要补偿时，可由主站先修正 X/Y 再下发；改用 12 字节补偿版则必须同时切换 ESI、对象字典与固件。
+
+\subsection{激光：许可、段号和功率组成命令}
+轨迹段版下发 4 个 UINT16：Duty、Segment、Sequence、Flags。典型 MARK 请求为 Flags=\code{0x0301}；运行但关光的 RAPID 为 \code{0x0200}。Duty 范围为 0..1000，实际值来自工艺配置，不存在于本 CSV。
+
+\clearpage
+\section{用真实采样点解释同步与单位换算}
+在 $k=1000$、$t=1.000\ s$，播放器同时拿到：
+\[
+x_a=29.541304\ mm,\quad x_g=-5.578804\ mm,\quad y_g=9.24\ mm.
+\]
+长轴与振镜的 X 分量相加为 $23.9625\ mm$，Y 为 $9.24\ mm$。三条分支都使用该点，不能分别运行独立索引。
+
+\point{纯说明用途的换算示例}
+假设直接 PDO 方案 $K_a=2000$ 计数/mm、$K_x=K_y=1000$ 码/mm，且所有偏置为零，则该点得到轴目标约 59083 计数，振镜 X=-5579、Y=9240。这些系数不是现场标定值；使用 NC mm 轴接口时，轴位置仍填 29.541304 mm。
+
+\point{关光条件必须来自同一个点和当前状态}
+建议逻辑为
+\begin{align*}
+L_{request}[k] ={}& L_{offline}[k]\\
+ &\land \mathrm{BusValid}\land\mathrm{AxisHealthy}\land\mathrm{GalvoHealthy}\\
+ &\land\mathrm{FrameInRange}\land\mathrm{ProcessInterlock}.
+\end{align*}
+其中 $L_{offline}$ 就是 CSV 的 laser\_on。若请求为真，再提供有效 MARK 段、非零段号和已确认 Duty；请求为假时清出光请求、Duty 置零。主站联锁与激光板本地联锁共同生效。
+
+\subsection{同一行、同一报文、同一物理时刻是三个层次}
+\begin{tabularx}{\linewidth}{@{}p{37mm}Y@{}}\toprule
+同步层次 & 如何实现、能证明什么\\\midrule
+数据同步 & 相同版本与 k；证明三路命令源于同一计划时刻\\
+总线同步 & 固定 SyncTask、正确 PDO 更新与 DC 配置；证明按可控总线节拍交付\\
+执行同步 & 驱动器采纳、本地插补、激光门控延迟的测量/补偿；决定真实加工一致性\\\bottomrule
+\end{tabularx}
+
+当前振镜固件收到目标后，在本地主循环中启动约 1 ms 的插补突发；激光固件在接收命令与 Service 中更新门控。因此同一报文带同一序号，并不保证激光恰好在振镜完成目标时开启。边界精度要求高时，应增加共同执行时间戳、队列或硬件触发，并明确采样点表示区间起点还是终点。
+
+\point{不能通过慢速乱序播放来“补救”执行延迟}
+若任务超时或本地队列欠载，第一版播放器应关光并进入受控停止，不跳过若干点追赶当前时间。若需要整体降速，应对同一时间参数重采样三路数据，同时按时间缩放修改速度与加速度，重新验证约束与出光能量。
+
+\clearpage
+\section{从站实际如何接收并执行}
+\subsection{振镜从站的本地路径}
+\code{APPL_OutputMapping} 从 RxPDO 读取 4 个 16 位字段，调用 \code{GalvoXY2_SetTarget}。只要序号、目标或控制位发生变化，就记录新目标并重置插补状态。\code{last_sequence} 在这里更新，表示已接收命令，尚不能证明目标已经输出或到位。
+
+\code{GalvoXY2_Service} 使用本地毫秒 tick，构造 10 个线性插补点，每点重复 10 帧。2 MHz 位时钟、20 位一帧，对应突发内部约 100 kHz 帧率，100 帧约 1 ms。TIM1 产生 CLK，DMA2 写 GPIO BSRR 输出 SYNC/X/Y。
+
+\[
+x_j=x_{previous}+\operatorname{trunc}\!\left(\frac{j}{10}(x_{new}-x_{previous})\right),\quad j=1,\ldots,10.
+\]
+这里 previous 是软件记录的上一输出值，不是光学位置传感器读数。原版没有振镜实际位置回传。突发发送函数阻塞等待 DMA，完毕后关闭输出，不能仅据参数推断跨命令连续无缝输出或与 DC 锁相。
+
+\subsection{回传字段能证明到哪一步}
+\begin{tabularx}{\linewidth}{@{}p{37mm}Y@{}}\toprule
+反馈 & 解释与使用限制\\\midrule
+EtherCAT WcState & 周期报文有效性；不代表 STM32 轨迹逐点执行正确\\
+6000:01 status & bit0 是软件使能，bit1 为 STALE；不是实际到位\\
+6000:02 last\_sequence & 命令已进入本地目标状态；不等于执行完成序号\\
+6000:03 frame\_counter & 成功突发后每次加 100；16 位回绕；不证明波形符合驱动规范\\
+轴 6064 / NC ActualPosition & 轴反馈，可用于跟随监控；必须对应实际单位与采样时间\\\bottomrule
+\end{tabularx}
+
+若要求每个 CSV 点必达且执行顺序可追踪，现有振镜目标覆盖机制不够。需要增加输入队列、队列深度/溢出/欠载、执行序号和明确的执行时钟。仅观察 nAck 持续变化不能证明 6110 个点一个不漏。
+
+\subsection{激光从站与当前固件限制}
+轨迹段激光固件检查 OP、最近命令新鲜度、运行标志、MARK、非零段号、出光请求、非零 Duty 以及无锁存故障。当前超时阈值为 10 ms；16 位序号模差大于 1 会锁存故障，重复序号仍会刷新最近命令时间。因此还需要主站监督序号前进。
+
+振镜当前 STALE 累计方式不能充当可靠时间看门狗，退出 OP 的应用回调也没有显式禁用输出。SYNC 在当前构帧函数中每个数据槽均被置高，逐帧边界需实测并按驱动规范修正。这些已有实现的限制，应在光学联动验收前解决。
+
+\clearpage
+\section{起步、结束和异常必须由状态机衔接}
+\subsection{当前 CSV 不是从静止起步的完整加工任务}
+实际首点 axis\_vx=80 mm/s，laser\_on=1；末点 axis\_vx 约 105.538 mm/s，axis\_a 约 -360.562 mm/s$^2$。这来自分解仿真初始化 $v_0=target\_vx[0]$，文件没有补齐真实机构的加速准备和减速收尾。
+
+如果静止时直接启动第 0 行，轴无法瞬间达到 80 mm/s；即使首个位置匹配，后续跟随误差仍会立即出现。如果读完末行直接保持最后位置或撤使能，也不会自动得到连续的减速轨迹。
+
+\point{两种正确处理方式}
+\begin{enumerate}
+\item 在离线阶段将起步、收尾一起规划，并以现场实际初始位置、速度重新分解，输出完整任务。
+\item 由执行器增加不出光的 LEAD\_IN/LEAD\_OUT 段：进入加工段时匹配其位置、速度及必要的加速度条件；结束后继续协调运动直至安全静止。
+\end{enumerate}
+采用第二种方式时，需要机械上存在可用引入空间。不能只是“先停在第 0 点，再把 index 清零”。末尾也不要直接循环回第 0 行；当前首末位置、速度并不构成可重复拼接的闭环轨迹。
+
+\subsection{建议执行状态}
+\begin{tabularx}{\linewidth}{@{}p{32mm}Y@{}}\toprule
+状态 & 动作和退出条件\\\midrule
+IDLE / LOAD & 输出关光；装载新轨迹；运动控制保持受控状态\\
+VALIDATE & 检查数据、标定、约束与首末衔接；失败拒绝进入任务\\
+ARM & 总线/驱动就绪，轴位置对齐，外部给定通路与联锁有效\\
+LEAD\_IN & 不出光的协调引入；匹配加工首点状态\\
+RUN & 每周期同一 k 驱动三路；按联合许可决定出光\\
+LEAD\_OUT & 先关光，继续规划给定并协调减速；保持合法的振镜目标\\
+DONE & 确认静止及任务完成，结束外部给定；等待新任务\\
+FAULT & 关光并请求预定义停止；故障锁存，排除后人工复位\\\bottomrule
+\end{tabularx}
+
+暂停同样是运动规划过程：先关光，产生协调减速段，再决定如何从新的状态重接轨迹。冻结 k、把速度给定保留为原值和暂停轴运动，三者在物理上不一致。
+
+通信断开时主站关光命令也可能无法送达，因此停止逻辑既要在 TwinCAT 中实现，也要在从站本地实现。软件提出停止请求之后，仍应依据反馈和实际接口输出验证结果。
+
+\clearpage
+\section{轴反馈怎样参与补偿与验收}
+\subsection{先实现同步播放，再逐步增加实际反馈修正}
+最初接入可只播放离线 $x_a^*,x_g^*$，同时记录实际轴位置。若振镜理想跟随、坐标一致且忽略延迟，则光斑误差包含轴跟随误差：
+\[
+e_a=x_a^*-x_{a,actual},\qquad
+x_{world}=x_{a,actual}+x_g^*.
+\]
+当轴实际落后时，可考虑主站修正振镜命令：
+\[
+x_{g,cmd}=x_g^*+e_a.
+\]
+于是理想情况下 $x_{a,actual}+x_{g,cmd}=x_t^*$。这是同一物理时刻、同一坐标系下的代数关系，实际反馈常来自先前周期，不能直接声称实现了零误差闭环。
+
+\point{补偿放在哪里，必须只选一个明确位置}
+原版 8 字节协议没有轴误差字段，因此 TwinCAT 可先在 mm 坐标下求修正量，再合成最终 X/Y 码值。若使用专门的 12 字节补偿固件，应明确主站发送计划量还是最终量，避免主站和从站各补一次。
+
+反馈延迟、低通滤波、预测和比例系数都会影响稳定性与视场余量。补偿后的振镜位置/速度也必须重新校验，不能只检查原 CSV 的 galvo\_in\_square。任何饱和都将破坏理想重构关系，应关光或进入重规划策略。
+
+\subsection{区分三类误差}
+\begin{tabularx}{\linewidth}{@{}p{38mm}Y@{}}\toprule
+误差 & 证据来源及含义\\\midrule
+离线重构误差 & CSV target 与 synth 的差；检验数学分解\\
+轴跟随误差 & 同时序轴给定与实际位置的差；检验运动轴执行\\
+实际光斑/加工误差 & 外部测量；包含振镜动态、畸变、对时与激光延迟\\\bottomrule
+\end{tabularx}
+
+CSV 中约 $10^{-15}$ 量级的重构误差只证明离线加和一致。把轴实际位置与“当前发送”的振镜命令相加，也只能得到估计量；若二者时间不一致，它还会包含对时误差。
+
+\subsection{建议每周期记录的最小证据}
+记录轨迹版本、k、sequence、周期时间/超时标记、三路计划与输出、轴实际位置、WcState、两从站状态/应答和帧计数、激光请求/反馈、故障码。日志先写入内存缓冲，再异步落盘。
+
+验收顺序为：离线转换复核 → 无硬件播放器仿真 → 激光禁止的轴/振镜联动 → TTL 与波形同步测试 → 光学测量。每一步都保留计划值与实际证据；不能将上一层通过直接当成下一层通过。
+
+\clearpage
+\section{落地模块、完成判据与资料依据}
+\subsection{建议补齐的 TwinCAT 模块}
+\begin{tabularx}{\linewidth}{@{}p{40mm}Y@{}}\toprule
+模块（建议名称） & 职责与完成判据\\\midrule
+TrajectoryLoader & 导入指定 CSV，保留点数/周期/约束信息；提交完整且不可变的活动版本\\
+TrajectoryValidator & 校验单位、标定、范围及首末衔接；给出明确拒绝原因\\
+TrajectoryPlayer & 一个公共索引、固定周期；边界/结束/异常不越界、不追赶跳点\\
+AxisAdapter & 选择 NC 外部给定或直接 CSP；实现启停与现场单位换算\\
+GalvoAdapter & 标定、可选反馈修正、限值、PDO 链接与应答监测\\
+LaserAdapter & 补充功率/段号，结合离线许可和实时状态，处理复位/关光\\
+RunCoordinator / Recorder & 统一状态机、引入退出、故障锁存，以及可追溯日志\\\bottomrule
+\end{tabularx}
+
+第一版完成的判据是：能指出正在执行哪个文件版本、第几个采样点；三路来自同一点；1 ms 周期与单位一致；首末状态连续；异常停止行为明确；记录能对应命令和反馈。完成这些之后，才可以说“TwinCAT 已接入轨迹分解结果”。
+
+\clearpage
+\subsection{本地依据}
+路径相对 \path{E:\IFOV}；本次按 2026-11-08 的本地文件核对。
+\begin{itemize}
+\item \code{上位机前处理/轨迹分解算法/源代码/} 下的\par
+\path{position_velocity_joint_mpc_split_demo.py}：初始化、固定周期、分解、限幅、laser\_on 与 CSV 导出。
+\item \code{上位机前处理/轨迹分解算法/轨迹分解结果/分解结果_复杂轨迹/} 下的\par
+\path{position_velocity_joint_mpc_split_samples.csv}：本文点数、时基与数值示例。
+\item \path{多从站联合调试/commissioning-tests/test_core.cpp} 与 README：内部测试轨迹、SOEM 轴接口与协议核验。
+\item \path{多从站联合调试/galvo+laser/master_galvo_laser_demo.cpp}：振镜/激光联合字段及序号设计。
+\item commissioning 振镜基线下 \code{SSC-Device.c}、\code{galvo_xy2_100.c/h}、\code{ESI模板.xml}：PDO、目标接收与本地波形输出。其基目录为\par
+\path{从站/振镜/STM32源代码/galvo-control-system/commissioning/slave/}\par
+\code{lan9252-stm32f407vet6}，后接空格、全角括号括起的 \code{successdemo}。
+\item \path{从站/激光/STM32源代码/control-test/STM32F407 Ethercat/Core/Src/trajectory_laser.c}：出光条件、序号和超时行为。
+\end{itemize}
+
+\subsection{Beckhoff 官方参考资料}
+以下为通用 TwinCAT 机制依据；建议模块与执行策略属于本文设计，尚未在目标 TwinCAT 工程中编译或执行。
+\begin{enumerate}[label={[\arabic*]}]
+\item File function blocks：\url{https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/4566804235.html}
+\item SyncTask：\url{https://infosys.beckhoff.com/content/1033/ethercatsystem/2477875083.html}
+\item MC\_ExtSetPointGenFeed：\url{https://infosys.beckhoff.com/content/1033/tcplclibmc2/458394635.html}
+\item External set value generation：\url{https://infosys.beckhoff.com/content/1033/tf50x0_tc3_nc_ptp/12186882955.html}
+\end{enumerate}
+\end{document}

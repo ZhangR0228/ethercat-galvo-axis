@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOEM 到振镜从站的延迟实测</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.63 "Microsoft YaHei", system-ui, sans-serif; color: #182a34; }
+    * { box-sizing: border-box; }
+    body { background: #edf2f3; margin: 0; }
+    main { max-width: 62rem; margin: 1.5rem auto; padding: clamp(1rem, 4vw, 3rem); background: white; border-top: 5px solid #075e58; }
+    h1, h2 { line-height: 1.26; }
+    h1 { font-size: clamp(1.65rem, 4vw, 2.3rem); margin: 0 0 .45em; }
+    h2 { font-size: 1.35rem; margin: 1.4em 0 .5em; }
+    p { margin: .55em 0; }
+    a { color: #075e58; text-underline-offset: .17em; }
+    code { font: .93em Consolas, monospace; overflow-wrap: anywhere; }
+    .meta, figcaption { color: #4c6069; font-size: .91em; }
+    .note { padding: .55em .8em; background: #ebf5f3; border-left: 3px solid #075e58; }
+    .wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: .94em; }
+    th, td { padding: .38em .55em; border-bottom: 1px solid #c9d8d8; text-align: left; vertical-align: top; }
+    thead { background: #ebf5f3; }
+    .numbers td { white-space: nowrap; }
+    figure { margin: .9em 0; }
+    figure img { width: 100%; height: auto; border: 1px solid #c9d8d8; }
+    @media screen and (max-width: 38rem) { main { margin: 0; } }
+    @media print { body { background: white; } main { margin: 0; padding: 0; border: 0; } h2 { break-after: avoid; } tr, figure { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>SOEM 到振镜从站的延迟实测</h1>
+  <p class="meta">2026 年 11 月 26 日 11:05（北京时间） · HL-EC-A / STM32F407VET6 · LAN9252 SPI3 · XY2-100</p>
+  <p class="note">24 次命令均收到 ACK，并在 H3 捕获到 100 帧。主站看到 ACK 的中位延迟为 <strong>2.051 ms</strong>。按每次发送、帧计数回读和实测 CLK 时长推得，首次 CLK 边沿延迟在本次样本中的最大上界为 <strong>6.959 ms</strong>。</p>
+
+  <h2>测试条件与对齐方式</h2>
+  <p>PC 通过 100 Mbps 网口直连一块振镜从站，TwinCAT 已停止该网口通讯，激光器已物理隔离。SOEM 进入 OP 后，每次发送一条带使能位和独立序号的目标，X 取 1 至 24、Y 取对应负值。回读 PDO 的追读间隔设置为至少 1 ms，每次完成后发禁用命令并间隔约 85 ms。115 条保存的 PDO 读写记录均为 <code>WKC=3</code>。结束时已收到禁用 ACK，确认从站回到 PREOP。 <a href="soem.log">SOEM 日志</a> · <a href="pdo.csv">过程数据原始记录</a></p>
+  <p>Saleae 以 16 MS/s 采集 H3 数字信号。按线束的 1–8 编号，CLK 为 CH5，SYNC 为 CH6。末帧解码与命令的正负码值比对后，X 对应 CH8，Y 对应 CH7。Logic 2 导出的 <code>Channel 4–7</code> 对应线束 CH5–CH8。 <a href="galvo_xy2.sal">Logic 2 原始采集</a> · <a href="digital.csv">原始数字边沿</a></p>
+
+  <h2>延迟与波形统计</h2>
+  <div class="wrap">
+    <table class="numbers">
+      <thead><tr><th scope="col">量测项</th><th scope="col">最小值</th><th scope="col">中位数</th><th scope="col">最大值</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">SOEM 发送调用开始 → 主站读到同序号 ACK</th><td>1.076 ms</td><td>2.051 ms</td><td>4.490 ms</td></tr>
+        <tr><th scope="row">SOEM 发送调用开始 → 主站读到帧计数 +100</th><td>4.196 ms</td><td>5.498 ms</td><td>8.642 ms</td></tr>
+        <tr><th scope="row">从第一帧首个有效 CLK 上升沿到末帧末个有效上升沿</th><td>999.562 µs</td><td>999.562 µs</td><td>999.563 µs</td></tr>
+        <tr><th scope="row">SOEM 发送调用开始 → H3 首个 CLK 上升沿的逐次上界</th><td>2.696 ms</td><td>4.116 ms</td><td>6.959 ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>ACK 和帧计数延迟均包含 Windows 调度、主站追读和通信回程。首沿上界的计算为 <code>帧计数回读延迟 − Saleae 首末 CLK 上升沿间隔</code>。固件在停掉 TIM1 后才增加帧计数，故可用这个因果顺序估计上界。Saleae 与 SOEM 本轮没有共用触发时间基准，直接相减两套绝对时间戳甚至会得到首样先有波形再发送的错误结果。取得首沿延迟的直接读数，需要用同一采集时钟记录发包标记与 CLK。 <a href="latency_summary.csv">24 次逐条统计</a> · <a href="capture_metadata.json">采集配置</a></p>
+
+  <h2>帧结构与 CLK 尾段</h2>
+  <p>24 组共解码 2,400 个有效帧。每帧有 20 个有效时钟，时钟周期中位数为 500 ns（约 2 MHz），X/Y 校验通过，各组末帧码值与 PDO 一致。SYNC 在每帧的末个有效 CLK 上升沿附近拉低。</p>
+  <p>末帧 SYNC 拉低后，24 组都有额外 CLK。最后一个有效上升沿到 CLK 停止前最后一个上升沿的间隔是 0.499–683.563 µs，中位数为 175 µs。14 组尾段超过 10 µs，最长一组额外出现 1,367 个上升沿。15 组在首个有效帧前也各出现一个未被 SYNC 框定的 CLK 上升沿。振镜接收端对额外时钟的实际反应本轮未测。</p>
+  <figure>
+    <img src="waveform.png" alt="第 9 组 Saleae 采集。100 个数据帧结束后，SYNC 为低，CLK 继续约 684 微秒。图中放大末两帧和 CLK 尾段结束处。">
+    <figcaption>第 9 组，序号 8210，X=9，Y=−9。图内时间以这一组第一个 CLK 上升沿为零点。 <a href="waveform.png">查看原尺寸波形图</a></figcaption>
+  </figure>
+</main>
+</body>
+</html>

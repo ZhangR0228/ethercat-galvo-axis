@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOEM 激光从站开关光 PDO 与状态机</title>
+  <style>
+    :root { color-scheme: light; --ink: #203139; --muted: #53656e; --line: #cedbe0; --accent: #07596a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1f5f6; color: var(--ink); font: 15px/1.65 "Microsoft YaHei", "PingFang SC", sans-serif; }
+    main { max-width: 1090px; margin: auto; padding: 28px 20px 44px; }
+    header, section { background: white; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 15px; padding: 20px 24px; }
+    header { border-top: 5px solid var(--accent); }
+    h1, h2, h3 { line-height: 1.3; margin: 0 0 10px; }
+    h1 { font-size: clamp(25px, 4vw, 37px); }
+    h2 { font-size: 22px; }
+    h3 { font-size: 17px; margin-top: 17px; }
+    p { margin: 8px 0; }
+    .meta, .refs { color: var(--muted); font-size: 13px; }
+    a { color: var(--accent); text-underline-offset: .15em; }
+    code { font-family: Consolas, monospace; font-size: .94em; }
+    table { width: 100%; border-collapse: collapse; margin: 9px 0 13px; }
+    caption { text-align: left; font-weight: bold; margin: 2px 0 5px; }
+    th, td { padding: 7px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead th { background: #eaf3f5; }
+    .table-wrap { overflow-x: auto; }
+    .table-wrap table { min-width: 600px; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0; list-style: none; }
+    .flow li { color: var(--accent); padding: 5px 10px; border: 1px solid #bed5dc; background: #ecf6f7; border-radius: 5px; }
+    .flow .arrow { border: 0; padding: 0; background: none; }
+    .note { background: #edf6f7; padding: 8px 12px; border-left: 3px solid var(--accent); }
+    .nowrap { white-space: nowrap; }
+    @media (max-width: 620px) { main { padding: 10px; } header, section { padding: 15px; } }
+    @media print {
+      @page { size: A4; margin: 13mm; }
+      body { background: white; font-size: 10pt; }
+      main, header, section { max-width: none; padding: 0; }
+      header, section { border: 0; }
+      h2, h3, caption { break-after: avoid; }
+      tr, .note, .flow { break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      .table-wrap table { min-width: 0; }
+    }
+  </style>
+</head>
+<body><main>
+  <header>
+    <p class="meta">2026-11-30 · JP4 激光从站 · SOEM 单站实测</p>
+    <h1>SOEM 激光从站开关光 PDO 与状态机</h1>
+    <p>记录十轮「开 5 秒、关 5 秒」试验。加工激光器全程物理隔离，观测量为从站 PDO 回执、PA（PC2）和板载 LED_5（PB11）的 GPIO 寄存器。以下字段和示例取自该轮日志。</p>
+  </header>
+
+  <section id="pdo">
+    <h2>1. SOEM 实际写入的 8 字节</h2>
+    <p>从站的 RxPDO <code>0x1601</code> 由 SOEM 写入，字段按下表排列。每个字段为 16 位无符号整数，低字节在前。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">字节偏移</th><th scope="col">对象与字段</th><th scope="col">本次用途</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">0–1</th><td><code>0x7010:01 duty_permille</code></td><td>测试开光值为 <code>2</code>，即千分之二的功率指令，经固件换算为 8 位功率码 <code>1</code>。准备、复位和关光均写 <code>0</code>。</td></tr>
+        <tr><th scope="row">2–3</th><td><code>0x7010:02 segment_id</code></td><td>准备和开光使用轮次编号 <code>1…10</code>，关光和复位用 <code>0</code>。</td></tr>
+        <tr><th scope="row">4–5</th><td><code>0x7010:03 sequence</code></td><td>从已有 ACK 接续，每发一帧增 1，含准备和关光帧。到 <code>65535</code> 后回到 <code>0</code>。</td></tr>
+        <tr><th scope="row">6–7</th><td><code>0x7010:04 control_flags</code></td><td><code>0x8000</code> 复位，<code>0x0200</code> 为运行位，<code>0x0100</code> 为开光请求，低三位 <code>001</code> 对应 MARK。各阶段组合见下表。</td></tr>
+      </tbody>
+    </table></div>
+    <p class="refs"><a href="../ESI文件、EEPROM烧录/laser.xml">激光从站 ESI</a> · <a href="../STM32源代码/control-test/STM32F407%20Ethercat/Core/Inc/trajectory_laser.h">控制字和状态字定义</a></p>
+  </section>
+
+  <section id="sequence">
+    <h2>2. SOEM 测试状态机</h2>
+    <ol class="flow" aria-label="测试状态依次为确认单站进 OP、复位、关光确认、准备、开光、关光，循环后退出">
+      <li>确认单站进 OP</li><li class="arrow" aria-hidden="true">→</li>
+      <li>关光复位</li><li class="arrow" aria-hidden="true">→</li>
+      <li>确认关光</li><li class="arrow" aria-hidden="true">→</li>
+      <li>准备 MO</li><li class="arrow" aria-hidden="true">→</li>
+      <li>开光 5 秒</li><li class="arrow" aria-hidden="true">→</li>
+      <li>关光 5 秒</li>
+    </ol>
+    <p>身份与映射检查通过后，在 OP 中以 <strong>2 ms 为目标间隔</strong>发 PDO。第 1 至 9 轮的关光窗口由 4,970 ms 的全关命令和下一轮 30 ms 的 MO 准备组成，PA 在整个窗口保持低电平。最后一轮发送完整 5,000 ms 全关，再发送 20 帧全关清理。</p>
+    <div class="table-wrap"><table>
+      <caption>各阶段的发送值。每行均使用连续的新序号。</caption>
+      <thead><tr><th scope="col">阶段</th><th scope="col">功率</th><th scope="col">段号</th><th scope="col">控制字</th><th scope="col">回执和输出</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">关光复位 · 18 ms</th><td>0</td><td>0</td><td><code>0x8000</code></td><td>用无开光请求的复位帧清序号及超时故障。有效回执进入 <code>0x0003</code>，PA 低。</td></tr>
+        <tr><th scope="row">初始全关 · 100 ms</th><td>0</td><td>0</td><td><code>0x0000</code></td><td>维持 <code>0x0003</code>，用于确认从站已在正常通信且处于关光。</td></tr>
+        <tr><th scope="row">准备 · 30 ms</th><td>0</td><td>当轮编号</td><td><code>0x0201</code></td><td>设置 RUN_ACTIVE 和 MARK，开光请求位为 0。MO 提前启动，PA 低。首轮稳定回报 <code>0x000F</code>。</td></tr>
+        <tr><th scope="row">开光 · 5,000 ms</th><td>2</td><td>当轮编号</td><td><code>0x0301</code></td><td>RUN_ACTIVE、LASER_REQUEST 和 MARK 同时有效。回报 <code>0x001F</code> 后，监视 EMITTING 连续置位。</td></tr>
+        <tr><th scope="row">全关与结束</th><td>0</td><td>0</td><td><code>0x0000</code></td><td>跟踪关光序号的 ACK，确认状态回到 <code>0x0003</code>。PA 低、LED_5 灭，PRR 停止。结束后请求退回 PREOP。</td></tr>
+      </tbody>
+    </table></div>
+    <p>本次预期 WKC 为 <code>3</code>。主机遇到单次缺包时，下一次有效回包须用 ACK 确认该命令。连续缺包、ACK 未确认、状态异常或主机发包间隔超过 7 ms 时，测试停止并发送全关清理帧。</p>
+    <p>此前的单次短脉冲测试用了同样的四个控制字，段号为 <code>1</code>，开光命令保持 30 ms。<a href="../../../agent/build/laser-led-20261130/hil/soem.log">单次短脉冲明细</a></p>
+    <p class="refs"><a href="../../../agent/build/laser-led-20261130/cycle_5s_10x/laser_pdo_cycles.cpp">SOEM 测试程序</a> · <a href="../../../agent/build/laser-led-20261130/cycle_5s_10x/run_175407/soem.log">发送和接收明细</a></p>
+  </section>
+
+  <section id="firmware">
+    <h2>3. JP4 固件如何决定 PA 和 LED_5</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">当前行为</th><th scope="col">固件条件</th><th scope="col">输出或下一步</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">全关</th><td>未进入 OP、无有效命令、RUN_ACTIVE 撤销，或进入故障。</td><td>PA、MO 输出低，PRR 停止，功率清零，LED_5 熄灭。</td></tr>
+        <tr><th scope="row">准备 MO</th><td>OP、最近一次合法新序号有效、无锁存故障且 RUN_ACTIVE 为 1。</td><td>MO 拉高并启动 PRR。固件等待 MO 至少 8 ms。准备阶段 PA 维持低电平。</td></tr>
+        <tr><th scope="row">允许 PA</th><td>准备条件持续成立，MO 等待完成，LASER_REQUEST 为 1，段类型 MARK，段号非零，量化功率码非零。</td><td>输出已锁存的功率码，PA 拉高，EMITTING 置位。板载 PB11 为低电平，LED_5 点亮。</td></tr>
+        <tr><th scope="row">段间关光</th><td>RUN_ACTIVE 保持，但取消开光请求、进入非 MARK 段，或段号/量化功率无效。</td><td>PA 拉低，LED_5 熄灭。运行位保持时，MO 可以继续准备。测试中的 <code>0x0000</code> 则进入全关。</td></tr>
+        <tr><th scope="row">故障锁存</th><td>新序号跳过预期值，或距最后一次合法新命令超过 10 ms。重复旧序号不会刷新计时。</td><td>固件下一次处理时触发相应故障并全关。收到带新序号的无开光请求复位后，重新经过关光、准备和新开光请求。</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">SOEM 用 30 ms 准备窗口覆盖板上 MO 等待。准备时的 <code>0x000F</code> 只反映 OP、新帧、运行位和 MARK 类型，状态字没有独立的 MO 就绪位。</p>
+    <p class="refs"><a href="../STM32源代码/control-test/STM32F407%20Ethercat/Core/Src/trajectory_laser.c">PDO 接收、序号与超时处理</a> · <a href="../STM32源代码/control-test/STM32F407%20Ethercat/Core/Src/laser_control.c">MO、PA、功率锁存与 LED_5</a></p>
+  </section>
+
+  <section id="feedback">
+    <h2>4. 回读与第一轮真实帧例</h2>
+    <p>从站的 TxPDO <code>0x1A00</code> 共 6 字节，按顺序是 <code>0x6000:01 status</code>、<code>0x6000:02 last_sequence</code>（ACK）、<code>0x6000:03 frame_counter</code>。帧计数会记录重复或故障帧，判断当前命令应同时看 ACK 和状态字。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">状态位</th><th scope="col">含义</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>0x0001 / 0x0002</code></th><td>从站应用处于 OP / 命令活性有效。</td></tr>
+        <tr><th scope="row"><code>0x0004 / 0x0008</code></th><td>RUN_ACTIVE / 段类型为 MARK。</td></tr>
+        <tr><th scope="row"><code>0x0010</code></th><td>EMITTING，固件已置 PA 门控；LED_5 跟随 PA。</td></tr>
+        <tr><th scope="row"><code>0x0100 / 0x0200</code></th><td>序号故障 / 命令超时故障。</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <caption>原始日志的字段按小端重排为 RxPDO 字节。序号和 ACK 列为十进制。</caption>
+      <thead><tr><th scope="col">发出阶段</th><th scope="col">发送序号</th><th scope="col">RxPDO 字节（十六进制）</th><th scope="col">同帧 ACK</th><th scope="col">同帧状态</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">首个复位</th><td>40799</td><td><code class="nowrap">00 00 00 00 5F 9F 00 80</code></td><td>40798</td><td><code>0x0200</code> 上一序号超时</td></tr>
+        <tr><th scope="row">确认复位</th><td>40800</td><td><code class="nowrap">00 00 00 00 60 9F 00 80</code></td><td>40799</td><td><code>0x0003</code> 全关</td></tr>
+        <tr><th scope="row">第一轮准备生效</th><td>40859</td><td><code class="nowrap">00 00 01 00 9B 9F 01 02</code></td><td>40858</td><td><code>0x000F</code> 准备中</td></tr>
+        <tr><th scope="row">首个开光请求</th><td>40873</td><td><code class="nowrap">02 00 01 00 A9 9F 01 03</code></td><td>40872</td><td><code>0x000F</code> 上一帧仍在准备</td></tr>
+        <tr><th scope="row">确认开光</th><td>40874</td><td><code class="nowrap">02 00 01 00 AA 9F 01 03</code></td><td>40873</td><td><code>0x001F</code> EMITTING 已置位</td></tr>
+        <tr><th scope="row">首个关光请求</th><td>43366</td><td><code class="nowrap">00 00 00 00 66 A9 00 00</code></td><td>43365</td><td><code>0x001F</code> 回报上一条开光</td></tr>
+        <tr><th scope="row">确认关光</th><td>43367</td><td><code class="nowrap">00 00 00 00 67 A9 00 00</code></td><td>43366</td><td><code>0x0003</code> EMITTING 已清除</td></tr>
+      </tbody>
+    </table></div>
+    <p>同一次交换的 TxPDO 可以是上一条命令的状态。下发序号 <code>43366</code> 后，看到 ACK 已到 <code>43366</code> 且 <code>EMITTING=0</code>，才确认这次关光已经执行。</p>
+  </section>
+
+  <section id="result">
+    <h2>5. 本次试验结果</h2>
+    <p>完成 10 轮。<code>EMITTING=1</code> 的回执跨度为 5.000–5.001 s，关光命令窗口为 5.000–5.004 s。2,070 对 GPIO 采样中，PA 与 LED_5 的点亮/熄灭逻辑一致。由于两个端口依次读取，采样用于确认状态变化。</p>
+    <p>49,867 次交换得到 WKC 3，另有 39 次当次回包未在窗口内收到，下一次有效 ACK 均确认了对应序号。停止周期通信后读到 SAFEOP 与 <code>0x001B</code> 同步管理器看门狗报警。经关光状态下的退出处理，最后读回 PREOP（<code>0x0002</code>）。</p>
+    <p class="refs"><a href="../../../agent/build/laser-led-20261130/cycle_5s_10x/run_175407/cycles.csv">逐轮记录</a> · <a href="../../../agent/build/laser-led-20261130/cycle_5s_10x/run_175407/gpio.csv">PA 与 LED GPIO 采样</a> · <a href="../../../agent/build/laser-led-20261130/cycle_5s_10x/run_175407/preop_check.log">退出状态复核</a></p>
+  </section>
+</main></body>
+</html>

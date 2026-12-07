@@ -1,0 +1,155 @@
+{
+  "native_build_verified": true,
+  "twincat_version": "3.1.4024.79",
+  "platform": "TwinCAT RT (x64)",
+  "configuration": "Release",
+  "last_build_info": 0,
+  "compiler_messages": [],
+  "source_objects_verified": 13,
+  "entry_program": "MAIN -> MAIN_IFOV, once per PlcTask",
+  "plc_cycle_us": 1000,
+  "nc_saf_cycle_us": 1000,
+  "nc_svb_cycle_us": 10000,
+  "plc_priority": 3,
+  "nc_saf_priority": 4,
+  "nc_svb_priority": 8,
+  "packed_layouts": {
+    "ST_IFOV_Point": {
+      "bits": 384,
+      "fields": {
+        "lrAxisPos": {
+          "bits": 64,
+          "offset": 0
+        },
+        "lrAxisVel": {
+          "bits": 64,
+          "offset": 64
+        },
+        "lrAxisAcc": {
+          "bits": 64,
+          "offset": 128
+        },
+        "lrGalvoX": {
+          "bits": 64,
+          "offset": 192
+        },
+        "lrGalvoY": {
+          "bits": 64,
+          "offset": 256
+        },
+        "uiSegment": {
+          "bits": 16,
+          "offset": 320
+        },
+        "usLaser": {
+          "bits": 8,
+          "offset": 336
+        },
+        "usValid": {
+          "bits": 8,
+          "offset": 344
+        },
+        "udiIndex": {
+          "bits": 32,
+          "offset": 352
+        }
+      }
+    },
+    "ST_IFOV_Header": {
+      "bits": 256,
+      "fields": {
+        "dwMagic": {
+          "bits": 32,
+          "offset": 0
+        },
+        "uiVersion": {
+          "bits": 16,
+          "offset": 32
+        },
+        "uiHeaderBytes": {
+          "bits": 16,
+          "offset": 48
+        },
+        "uiPointBytes": {
+          "bits": 16,
+          "offset": 64
+        },
+        "uiFlags": {
+          "bits": 16,
+          "offset": 80
+        },
+        "udiCount": {
+          "bits": 32,
+          "offset": 96
+        },
+        "udiCycleUs": {
+          "bits": 32,
+          "offset": 128
+        },
+        "udiPayload": {
+          "bits": 32,
+          "offset": 160
+        },
+        "dwPayloadCrc": {
+          "bits": 32,
+          "offset": 192
+        },
+        "udiJobId": {
+          "bits": 32,
+          "offset": 224
+        }
+      }
+    }
+  },
+  "nc_axis": "NC_IFOV SAF / Axis_X",
+  "nc_axis_ref_bound": false,
+  "physical_io_devices": 0,
+  "hardware_activated": false,
+  "native_plc_runtime_executed": false,
+  "physical_pdo_exchange_verified": false,
+  "nc_stop_handover_tested": false,
+  "solution": "工程/IFOV_Controller.sln",
+  "plc_sha256": {
+    "plc/DUT/ST_IFOV_Config.st": "06b30929cca727c68918160ad2335964c3dccb46e77bdebae810fae5cbe73137",
+    "plc/DUT/ST_IFOV_Header.st": "1ac7d1f9fcbf9639c532075d1caa1583999beb5928f9292265003a34a7bf64d2",
+    "plc/DUT/ST_IFOV_Point.st": "c2ca45aa16154b83e869460825f43ac3674ce48b6902d04a1d48f6cc3e1f50da",
+    "plc/GVL/GVL_IFOV.st": "e1b3f42617ee61b1b61d7f5bed54ac1bce8aa65503b79c8aca3a3d6113eeb580",
+    "plc/POU/F_IFOV_Crc32Byte.st": "b6319af15061e932e5a86ad4e7f0b3c8aeece7fc6a675bb19d75a42dd150a163",
+    "plc/POU/FB_IFOV_Coordinator.st": "d048f777a9a12fd919040d90ca9cd05aeb16353e66a96af9f220dc957db8ba46",
+    "plc/POU/FB_IFOV_FileLoader.st": "24f7cb3c490cccf0083b1ae3009aa4f0041b84aaf7bb29eabab229b74154a5f4",
+    "plc/POU/FB_IFOV_GalvoLink.st": "06814b542983a5923d343f177d9e09f287fc0e4a82514d1c47e437d891167883",
+    "plc/POU/FB_IFOV_LaserStream.st": "56199786512a5bf6e34af70683701acd6733d1c9cacdd7cf73c4a87f770025f9",
+    "plc/POU/FB_IFOV_NcAdapter.st": "4b27bd1fcbcc84af25e70449f000f7ed38d1239107fecd68b61a39218d7b12df",
+    "plc/POU/FB_IFOV_Player.st": "ff676556d0f7d8642f2409b0b04dbda05bb968c68f44fccf991ea201d47e0751",
+    "plc/POU/FB_IFOV_Preflight.st": "4037ea7baffaccd0a5b619643c44ffc9f38ab91789acaba442e3308e0424a14d",
+    "plc/POU/MAIN_IFOV.st": "92058267241414f8a57ec18f1978cccbd8acd292d01d11fb5f00e6b0b68e6b59"
+  },
+  "artifact_sha256": {
+    "工程/IFOV_Controller.sln": "8cc892dd6716d2c901684d53f75066ae5a0b42229f44c2a7f831cf33ee73d37c",
+    "工程/IFOV_Controller/IFOV_Controller.tsproj": "0cb3a5eea33e7e699005dfdd8eac61b28c3d4be886df6d34119c10a4a36c5f93",
+    "工程/IFOV_Controller/IFOV_PLC/IFOV_PLC.plcproj": "2f8eaa185f4005259b1263ceb6e8c52a330b9f37b01ce35aba05048d882b6d08",
+    "工程/IFOV_Controller/IFOV_PLC/PlcTask.TcTTO": "ac7da52358194bad47e75904d5a43029e7e83eb116a965c5eb40ebca713fbd38",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/MAIN.TcPOU": "c5193203854041a73c5f302b05a74288edf2fa34447731fcdcf0f572432f7b64",
+    "工程/IFOV_Controller/IFOV_PLC/IFOV_PLC.tmc": "26400e4812da0b4b66a15d6cd276fed17385e33596507bbee92b72f8a87aaf86",
+    "工程/IFOV_Controller/_Boot/TwinCAT RT (x64)/Plc/Port_851.app": "68eb5f0db69e63da8b43ee356a832cf1c656272c8c2df27794518a9aa649b31c",
+    "工程/IFOV_Controller/IFOV_PLC/DUTs/ST_IFOV_Config.TcDUT": "2b4aa0c81e57c60a7cb891da9f9a4e744e7e73622382ea4028d55102fc58ac7a",
+    "工程/IFOV_Controller/IFOV_PLC/DUTs/ST_IFOV_Header.TcDUT": "47045c0cef2d8f093964433133bc909ce24c219409a13eb29364214f0b29163f",
+    "工程/IFOV_Controller/IFOV_PLC/DUTs/ST_IFOV_Point.TcDUT": "f8748efea55e9b349b3f95d05bbb7db6e4b44c34ce8b5d718e746dce9b40b7a6",
+    "工程/IFOV_Controller/IFOV_PLC/GVLs/GVL_IFOV.TcGVL": "819eb88a96b21c9c5850bf1d30e8c24ed84e101f83abbddad1492fedb9a83fb5",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/F_IFOV_Crc32Byte.TcPOU": "1fab6c2642528ab08988af2371b5d9cdfa1d4328fdddfcb9320740340807ca4d",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_Coordinator.TcPOU": "3cccedf9c0167c89dd444f741f7012252c6c20c46ea77c0d0917c74a84c78453",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_FileLoader.TcPOU": "5888f38d7fcbe10605b35ed6ba6f826eabb0e6b814e45a06b55b78207b3980ae",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_GalvoLink.TcPOU": "66b421bb95a8d95fbdc4689d7392e674cc41ddd54f6979512d380b15f91f6eff",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_LaserStream.TcPOU": "b247737c34e718b797ff74fff418b207cd7f44664620b4c4b9247256e5a7eadd",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_NcAdapter.TcPOU": "fa9ac0211c5fd1cc19f7d2ed16737b71d9626a08dee0ea031c20a1546def9b7e",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_Player.TcPOU": "6cca802e04e2d3a85b876e354dde184e416194c60ff97af1868cd3e944b882f6",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_Preflight.TcPOU": "6ea9c883c192341cbfd3084db6875e8c30621ef0b381ff1115dd6067a8683655",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/MAIN_IFOV.TcPOU": "0ebe46849dbe3398be817cff5b1c7c31d11aaac3412be92b798cc3a1380571b3"
+  },
+  "pending": [
+    "Bind GVL_IFOV.Axis to Axis_X and select/commission the actual drive.",
+    "Import firmware-matched ESI and bind physical galvo/laser PDOs and diagnostics.",
+    "Verify scaling, hardware permit, independent heartbeat protection and physical timing.",
+    "Verify native runtime file loading, NC external-setpoint/stop handover and device synchronization."
+  ]
+}

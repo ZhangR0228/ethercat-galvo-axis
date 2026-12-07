@@ -1,0 +1,4 @@
+connect
+mem16 0x1FFF7A22 1
+mem32 0xE0042000 1
+exit

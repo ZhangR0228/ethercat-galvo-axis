@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><GVL Name="BenchIO" Id="{DF735364-ABA9-4964-9DD5-6A8F372154F5}"><Declaration><![CDATA[VAR_GLOBAL
+    wMasterDevState AT %I* : WORD;
+    xGalvoWcInvalid AT %I* : BOOL;
+    xLaserWcInvalid AT %I* : BOOL;
+    xAxisWcInvalid AT %I* : BOOL;
+    xAxisYWcInvalid AT %I* : BOOL;
+    uiGalvoEcState AT %I* : UINT;
+    uiLaserEcState AT %I* : UINT;
+    uiAxisEcState AT %I* : UINT;
+    uiAxisYEcState AT %I* : UINT;
+    uiDriveXStatusWord AT %I* : UINT;
+    uiDriveYStatusWord AT %I* : UINT;
+    iGalvoStatus AT %I* : UINT;
+    iGalvoAck AT %I* : UINT;
+    iGalvoFrames AT %I* : UINT;
+    iLaserStatus AT %I* : UINT;
+    iLaserAck AT %I* : UINT;
+    iLaserFrames AT %I* : UINT;
+    diPositionX AT %I* : DINT;
+    diPositionY AT %I* : DINT;
+    qGalvoX AT %Q* : INT;
+    qGalvoY AT %Q* : INT;
+    qGalvoSequence AT %Q* : UINT;
+    qGalvoFlags AT %Q* : UINT;
+    qLaserDuty AT %Q* : UINT;
+    qLaserSegment AT %Q* : UINT;
+    qLaserSequence AT %Q* : UINT;
+    qLaserFlags AT %Q* : UINT;
+    wControlX AT %Q* : WORD;
+    wControlY AT %Q* : WORD;
+END_VAR
+]]></Declaration></GVL></TcPlcObject>

@@ -1,0 +1,8 @@
+connect
+r
+h
+savebin E:\IFOV\agent\build\laser_jlink_20261117\pre_flash.bin, 0x08000000, 0x80000
+savebin E:\IFOV\agent\build\laser_jlink_20261117\uid.bin, 0x1FFF7A10, 0xC
+savebin E:\IFOV\agent\build\laser_jlink_20261117\device_id.bin, 0xE0042000, 0x4
+savebin E:\IFOV\agent\build\laser_jlink_20261117\flash_size.bin, 0x1FFF7A22, 0x2
+exit

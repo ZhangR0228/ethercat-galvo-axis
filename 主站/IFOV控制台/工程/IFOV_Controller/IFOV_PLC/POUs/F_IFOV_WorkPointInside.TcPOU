@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="F_IFOV_WorkPointInside" Id="{305194A5-9170-5D64-BEA1-CD3FF1323D88}" SpecialFunc="None"><Declaration><![CDATA[FUNCTION F_IFOV_WorkPointInside : BOOL
+VAR_INPUT
+    lrX, lrY, lrXMin, lrYMin, lrXMax, lrYMax : LREAL;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[F_IFOV_WorkPointInside := F_IFOV_HmiNumberOk(lrX) AND F_IFOV_HmiNumberOk(lrY)
+    AND (lrXMax > lrXMin) AND (lrYMax > lrYMin)
+    AND (lrX >= lrXMin - LREAL#0.001) AND (lrX <= lrXMax + LREAL#0.001)
+    AND (lrY >= lrYMin - LREAL#0.001) AND (lrY <= lrYMax + LREAL#0.001);
+]]></ST></Implementation></POU></TcPlcObject>

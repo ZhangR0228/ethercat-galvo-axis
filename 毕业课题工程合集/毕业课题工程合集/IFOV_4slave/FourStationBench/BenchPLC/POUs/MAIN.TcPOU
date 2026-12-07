@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="MAIN" Id="{A29D3E64-8D3E-4D66-A3A1-5EF5C625D34A}"><Declaration><![CDATA[PROGRAM MAIN
+VAR
+    xXOnline, xYOnline, xGalvoOnline, xLaserOnline : BOOL;
+    xTestX, xTestY : BOOL;
+    fbX, fbY : FB_DriveCheck;
+    fbGalvo, fbLaser : FB_BoardEcho;
+    xFourCommunicating, xBothDriveTestsPassed : BOOL;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[// Per-station observations remain visible even when a different station drops out.
+xXOnline := BenchIO.uiAxisEcState = 8 AND NOT BenchIO.xAxisWcInvalid;
+xYOnline := BenchIO.uiAxisYEcState = 8 AND NOT BenchIO.xAxisYWcInvalid;
+xGalvoOnline := BenchIO.uiGalvoEcState = 8 AND NOT BenchIO.xGalvoWcInvalid;
+xLaserOnline := BenchIO.uiLaserEcState = 8 AND NOT BenchIO.xLaserWcInvalid;
+fbX(Online := xXOnline AND BenchIO.wMasterDevState = 0, Request := xTestX, Status := BenchIO.uiDriveXStatusWord);
+fbY(Online := xYOnline AND BenchIO.wMasterDevState = 0, Request := xTestY, Status := BenchIO.uiDriveYStatusWord);
+BenchIO.wControlX := fbX.Control;
+BenchIO.wControlY := fbY.Control;
+fbGalvo(Online := xGalvoOnline, Ack := BenchIO.iGalvoAck);
+fbLaser(Online := xLaserOnline, Ack := BenchIO.iLaserAck);
+BenchIO.qGalvoSequence := fbGalvo.Sequence;
+BenchIO.qGalvoFlags := 0;
+BenchIO.qGalvoX := 0;
+BenchIO.qGalvoY := 0;
+BenchIO.qLaserSequence := fbLaser.Sequence;
+BenchIO.qLaserFlags := 0;
+BenchIO.qLaserDuty := 0;
+BenchIO.qLaserSegment := 0;
+xFourCommunicating := BenchIO.wMasterDevState = 0 AND xXOnline AND xYOnline
+    AND fbGalvo.Responding AND fbLaser.Responding;
+xBothDriveTestsPassed := fbX.Step = 3 AND fbY.Step = 3;
+]]></ST></Implementation></POU></TcPlcObject>

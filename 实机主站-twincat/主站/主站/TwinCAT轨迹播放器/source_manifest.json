@@ -1,0 +1,43 @@
+{
+  "format": "TwinCAT-import-objects",
+  "objects": 13,
+  "twincat_compiled": true,
+  "native_evidence": {
+    "verified": true,
+    "twincat_version": "3.1.4024.79",
+    "platform": "TwinCAT RT (x64)",
+    "runtime_executed": false,
+    "solution": "工程/IFOV_Controller.sln",
+    "nc_axis_ref_bound": false
+  },
+  "hardware_activated": false,
+  "validation_scope": "XML roundtrip, wire format and scalar ST execution; separate native XAE evidence when source/artifact hashes match. Native runtime and hardware commissioning remain untested.",
+  "sha256": {
+    "plc/DUT/ST_IFOV_Config.st": "06b30929cca727c68918160ad2335964c3dccb46e77bdebae810fae5cbe73137",
+    "plc/DUT/ST_IFOV_Header.st": "1ac7d1f9fcbf9639c532075d1caa1583999beb5928f9292265003a34a7bf64d2",
+    "plc/DUT/ST_IFOV_Point.st": "c2ca45aa16154b83e869460825f43ac3674ce48b6902d04a1d48f6cc3e1f50da",
+    "plc/GVL/GVL_IFOV.st": "e1b3f42617ee61b1b61d7f5bed54ac1bce8aa65503b79c8aca3a3d6113eeb580",
+    "plc/POU/F_IFOV_Crc32Byte.st": "b6319af15061e932e5a86ad4e7f0b3c8aeece7fc6a675bb19d75a42dd150a163",
+    "plc/POU/FB_IFOV_Coordinator.st": "d048f777a9a12fd919040d90ca9cd05aeb16353e66a96af9f220dc957db8ba46",
+    "plc/POU/FB_IFOV_FileLoader.st": "24f7cb3c490cccf0083b1ae3009aa4f0041b84aaf7bb29eabab229b74154a5f4",
+    "plc/POU/FB_IFOV_GalvoLink.st": "06814b542983a5923d343f177d9e09f287fc0e4a82514d1c47e437d891167883",
+    "plc/POU/FB_IFOV_LaserStream.st": "56199786512a5bf6e34af70683701acd6733d1c9cacdd7cf73c4a87f770025f9",
+    "plc/POU/FB_IFOV_NcAdapter.st": "4b27bd1fcbcc84af25e70449f000f7ed38d1239107fecd68b61a39218d7b12df",
+    "plc/POU/FB_IFOV_Player.st": "ff676556d0f7d8642f2409b0b04dbda05bb968c68f44fccf991ea201d47e0751",
+    "plc/POU/FB_IFOV_Preflight.st": "4037ea7baffaccd0a5b619643c44ffc9f38ab91789acaba442e3308e0424a14d",
+    "plc/POU/MAIN_IFOV.st": "92058267241414f8a57ec18f1978cccbd8acd292d01d11fb5f00e6b0b68e6b59",
+    "import/DUT/ST_IFOV_Config.TcDUT": "2b4aa0c81e57c60a7cb891da9f9a4e744e7e73622382ea4028d55102fc58ac7a",
+    "import/DUT/ST_IFOV_Header.TcDUT": "47045c0cef2d8f093964433133bc909ce24c219409a13eb29364214f0b29163f",
+    "import/DUT/ST_IFOV_Point.TcDUT": "f8748efea55e9b349b3f95d05bbb7db6e4b44c34ce8b5d718e746dce9b40b7a6",
+    "import/GVL/GVL_IFOV.TcGVL": "819eb88a96b21c9c5850bf1d30e8c24ed84e101f83abbddad1492fedb9a83fb5",
+    "import/POU/F_IFOV_Crc32Byte.TcPOU": "1fab6c2642528ab08988af2371b5d9cdfa1d4328fdddfcb9320740340807ca4d",
+    "import/POU/FB_IFOV_Coordinator.TcPOU": "3cccedf9c0167c89dd444f741f7012252c6c20c46ea77c0d0917c74a84c78453",
+    "import/POU/FB_IFOV_FileLoader.TcPOU": "5888f38d7fcbe10605b35ed6ba6f826eabb0e6b814e45a06b55b78207b3980ae",
+    "import/POU/FB_IFOV_GalvoLink.TcPOU": "66b421bb95a8d95fbdc4689d7392e674cc41ddd54f6979512d380b15f91f6eff",
+    "import/POU/FB_IFOV_LaserStream.TcPOU": "b247737c34e718b797ff74fff418b207cd7f44664620b4c4b9247256e5a7eadd",
+    "import/POU/FB_IFOV_NcAdapter.TcPOU": "fa9ac0211c5fd1cc19f7d2ed16737b71d9626a08dee0ea031c20a1546def9b7e",
+    "import/POU/FB_IFOV_Player.TcPOU": "6cca802e04e2d3a85b876e354dde184e416194c60ff97af1868cd3e944b882f6",
+    "import/POU/FB_IFOV_Preflight.TcPOU": "6ea9c883c192341cbfd3084db6875e8c30621ef0b381ff1115dd6067a8683655",
+    "import/POU/MAIN_IFOV.TcPOU": "0ebe46849dbe3398be817cff5b1c7c31d11aaac3412be92b798cc3a1380571b3"
+  }
+}

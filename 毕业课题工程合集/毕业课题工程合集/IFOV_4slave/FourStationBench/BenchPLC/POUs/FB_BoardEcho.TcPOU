@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><POU Name="FB_BoardEcho" Id="{EA021BCB-FA7C-41B7-ADE2-4F73356DFB20}"><Declaration><![CDATA[FUNCTION_BLOCK FB_BoardEcho
+VAR_INPUT
+    Online : BOOL;
+    Ack : UINT;
+END_VAR
+VAR_OUTPUT
+    Sequence : UINT;
+    Responding : BOOL;
+    StaleCycles : UINT;
+END_VAR
+VAR
+    WasOnline : BOOL;
+    LastAck, Lag : UINT;
+END_VAR
+]]></Declaration><Implementation><ST><![CDATA[IF Online THEN
+    IF NOT WasOnline THEN
+        Sequence := Ack;
+        StaleCycles := 100;
+    ELSE
+        Lag := Sequence - Ack;
+        IF Ack <> LastAck AND Lag <= 8 THEN
+            StaleCycles := 0;
+        ELSIF StaleCycles < 100 THEN
+            StaleCycles := StaleCycles + 1;
+        END_IF;
+    END_IF;
+    Sequence := Sequence + UINT#1;
+ELSE
+    StaleCycles := 100;
+END_IF;
+Responding := Online AND StaleCycles < 100;
+LastAck := Ack;
+WasOnline := Online;
+]]></ST></Implementation></POU></TcPlcObject>

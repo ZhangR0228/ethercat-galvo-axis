@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>毕业论文实验大纲 · IFOV 长轴—振镜协同控制</title>
+  <style>
+    :root { color-scheme: light; --ink: #192f38; --muted: #455c65; --accent: #0b655d; --line: #cddcdb; --wash: #eef6f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eaf1f0; color: var(--ink); font: 16px/1.68 "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; }
+    main { width: min(100%, 1120px); margin: auto; padding: 37px clamp(16px, 4vw, 52px) 45px; background: white; }
+    header { border-bottom: 3px solid var(--accent); padding-bottom: 19px; }
+    h1, h2, h3 { line-height: 1.35; }
+    h1 { margin: 9px 0; font-size: clamp(28px, 4.7vw, 40px); }
+    h2 { margin: 0 0 10px; font-size: 23px; }
+    h3 { margin: 18px 0 6px; font-size: 17px; }
+    section { margin-top: 27px; }
+    p { margin: 8px 0; }
+    .meta, caption { color: var(--muted); font-size: 14px; }
+    .lead { max-width: 52em; }
+    nav { display: flex; flex-wrap: wrap; gap: 5px 16px; margin-top: 13px; font-size: 14px; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead { display: table-header-group; }
+    th, td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--wash); }
+    tr { break-inside: avoid; }
+    caption { caption-side: bottom; text-align: left; margin-top: 5px; }
+    .callout { padding: 9px 14px; border-left: 4px solid var(--accent); background: var(--wash); }
+    .metrics { padding: 10px 15px; background: var(--wash); border-radius: 4px; }
+    ol, ul { margin: 9px 0; padding-left: 1.55em; }
+    li { margin: 6px 0; }
+    code { font-family: Consolas, monospace; font-size: 0.95em; overflow-wrap: anywhere; }
+    @media (max-width: 640px) { table { min-width: 630px; } }
+    @page { size: A4; margin: 14mm 15mm; }
+    @media print {
+      body { background: #fff; font-size: 10pt; }
+      main { width: auto; padding: 0; }
+      h1 { font-size: 23pt; }
+      h2 { font-size: 15pt; }
+      h1, h2, h3 { break-after: avoid; }
+      nav { display: none; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; font-size: 9pt; }
+      th, td { padding: 4px 6px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="meta">试验方案 · 2026-11-20 · 指标与分组为拟定，结果待采集</p>
+    <h1>毕业论文实验大纲</h1>
+    <p class="lead">长轴—振镜协同轨迹分解与 EtherCAT 实时执行。以现有 SVG 规划工作台、TwinCAT 联合控制台和一根有位置反馈的 Axis_X 为试验平台。</p>
+    <nav aria-label="实验目录">
+      <a href="#questions">研究问题</a>
+      <a href="#offline">P1 轨迹分解</a>
+      <a href="#realtime">P2 实时执行</a>
+      <a href="#machining">P3 跨视场加工</a>
+      <a href="#extensions">扩展实验</a>
+      <a href="#matrix">采集与论文写法</a>
+    </nav>
+  </header>
+
+  <section id="questions">
+    <h2>论文需要回答的三个问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">实验</th><th scope="col">问题</th><th scope="col">准备用来回答问题的证据</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">P1 轨迹分解</th><td>在相同目标轨迹和设备约束下，位置—速度联合分解对振镜视场占用、速度及长轴运动有什么影响？</td><td>基线与现有 MPC 使用同一输入的离线对照，逐周期记录运动限值、门控和末端收敛。</td></tr>
+          <tr><th scope="row">P2 实时执行</th><td>规划的 1 ms 序列能否在 TwinCAT 上连续播放？长轴、振镜和激光电气输出之间的时间差有多大？</td><td>实际运行的 PLC/NC 周期记录、从站序号和回执，以及带公共时间基准的电气波形。</td></tr>
+          <tr><th scope="row">P3 跨视场加工</th><td>同一条路径超出单振镜实测视场时，连续联动相比停台分区加工，耗时、接续偏差和轮廓误差如何变化？</td><td>同件型、同工况的配对样片，比较接续处、角点/圆弧及全过程耗时。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="callout">供电、接线、PDO、方向示教、回零、整块工件幅面和独立禁光先按工程大纲完成。论文正文保留平台结构、标定方法、关键参数和对应实测结果，逐项验收记录可放附录。见 <a href="多从站联合调试测试大纲.html">工程验收大纲</a>和<a href="../../../主站/IFOV控制台/正方向示教与工件坐标建立流程.html">工件坐标建立流程</a>。</p>
+    <p>基线平台现有一根长轴承担 X 向扩展，Y 向由振镜完成。论文里的可加工宽度使用同一场镜、工作距离和误差阈值实测，结论限定在本台架、样件尺寸和速度范围。</p>
+  </section>
+
+  <section id="offline">
+    <h2>P1 · 离线轨迹分解对照</h2>
+    <ol>
+      <li><strong>选轨迹。</strong>短直线用于检查坐标、稳速和首末点。长条折角圆弧用于检查减速、曲率变化和跨幅运动。两个分离轮廓用于检查关光空移与有效加工段。给每条路径固定尺寸和 SVG 版本。</li>
+      <li><strong>设对照。</strong>基线采用预先定义的简单平滑分配，例如用固定窗口对目标 X 作平滑得到长轴分量，振镜承担剩余 X 和全部 Y。试验组使用当前的位置—速度联合 MPC。两组共用已规划的目标时序、采样周期、坐标约定、视场和动态限值。基线参数在预试验中确定，在正式样本中固定，记录其预瞄、边界处理和任何限幅。</li>
+      <li><strong>记录失败周期。</strong>比较长轴速度/加速度、振镜位移/速度、最大视场占用、限幅与超限周期、末端收敛和门控丢失。按原因分别计数，并保存同一周期的目标、分量和有效性标记。若某组在相同目标时序下不可行，保留失败结果。另做降速可行性对比时，单独报告各组完成时间。</li>
+      <li><strong>补做消融可选。</strong>如果论文要单独论证速度代价的作用，可在同一 MPC 上只关闭振镜速度代价，保持其余权重和限制，比较振镜速度峰值、视场占用和限速触发的变化。</li>
+    </ol>
+    <div class="metrics">
+      <div>位置重构误差取 ‖(x<sub>轴</sub> + x<sub>镜</sub>, y<sub>镜</sub>) − (x<sub>目标</sub>, y<sub>目标</sub>)‖，报告 RMS 和最大值。</div>
+      <div>有效加工覆盖率 = 通过门控的计划加工点数 ÷ 计划加工点数。分母统计 <code>laser_request=1</code> 的周期，分子统计同时满足 <code>laser_request=1</code> 和 <code>laser_on=1</code> 的周期。该指标按周期统计，另可按弧长统计。</div>
+    </div>
+    <p><strong>本组出图。</strong>目标轨迹与两设备分量叠加图、长轴速度/加速度与振镜视场限值图、门控时间轴、不同分配法汇总表。分量相加所得的数值重构误差用于检查算法与数据一致性。即使重构误差接近浮点精度，仍要比较约束利用、门控和实际轮廓。</p>
+    <p class="meta">可直接复用的实验入口与字段见 <a href="../../../上位机前处理/轨迹规划软件/README.md">规划工作台</a>、<a href="../../../上位机前处理/轨迹分解算法/README.md">联合分解源码和离线结果</a>及<a href="../../../上位机前处理/输入轨迹SVG图/07_纯线_折角圆弧测试.svg">折角圆弧 SVG</a>。平滑对照组需补做，现有离线结果可作为复现起点。</p>
+  </section>
+
+  <section id="realtime">
+    <h2>P2 · TwinCAT 周期与联动时序</h2>
+    <ol>
+      <li><strong>正常播放。</strong>用同一合法 <code>.ifov</code> 作业做关光空跑，采集空闲、短直线和含拐角/圆弧的轨迹段。按计划周期索引核对首末点、样本数、有效采样间隔以及是否存在丢点、重放、超周期或通信异常。以实际扫描和采样记录计算 1 ms 执行性能。</li>
+      <li><strong>轴与振镜同步。</strong>采集 NC 位置指令和实际位置、振镜输出 X/Y 码、发送序号与 ACK，逐周期对齐。记录轴跟随误差，分别汇总匀速、加减速和换向。示波器或逻辑分析仪测量有明确边沿的振镜 XY2 输出，区分 PDO 回执时刻与端口实际出帧时刻。</li>
+      <li><strong>激光门控同步。</strong>在物理禁光的电气测试台上，用两段加工加空移的样本对齐计划段号、PLC 出光请求、从站状态和 PA 电气边沿。实际光学起止在 P3 用独立测量验证。不同仪器使用公共触发或经校验的时基。有同步证据时，分别给出 PLC→振镜和 PLC→PA 延时。</li>
+    </ol>
+    <div class="metrics">
+      <div>周期偏差 j<sub>k</sub> = 实际相邻采样时间差 − 1 ms。报告 |j| 的 P95/P99、最大值、样本量和超周期次数，同时列出任务执行耗时与 WKC 异常数。</div>
+      <div>轴跟随误差 = 同一记录时标的 NC 位置指令 − NC 实际位置。若另做固定延迟辨识，分别报告原始跟随误差和辨识后的残差，并公开对齐方法。</div>
+    </div>
+    <p><strong>本组出图。</strong>周期偏差分布、长轴跟随误差曲线、同一触发下的周期索引—振镜—激光门控图。若只有长轴实际值和振镜指令，可计算同步指令下的推算光斑，用于指令域分析。实际光斑精度取自 P3 的实物测量。</p>
+    <p class="meta">真实周期用目标 TwinCAT 运行记录采集。任务超周期可结合 TwinCAT 计数检查。参见 <a href="https://infosys.beckhoff.com/content/1033/te1010_tc3_realtime_monitor/6828869003.html">Beckhoff 实时任务说明</a>。</p>
+  </section>
+
+  <section id="machining">
+    <h2>P3 · 跨视场加工、精度与效率对照</h2>
+    <ol>
+      <li><strong>先量视场与标尺。</strong>使用同一场镜和工作距离，在工件平面测振镜的有效 X/Y 范围。按论文将采用的允许误差确定可用视场，记录本次标定比例、工件原点和重复定位误差。试样 X 跨度须大于单振镜实测有效宽度，Y 在校正后的可用视场内。</li>
+      <li><strong>两组加工同一图样。</strong>对照组做停台分区，每次长轴定位并稳定后，由振镜完成该区。事先定好分区与接续位置。试验组用长轴与振镜连续联动。两组使用同版几何和校正、同批材料、同焦平面、同工艺参数及同一标称加工速度。记录实际速度和分区停顿。</li>
+      <li><strong>试样与重复。</strong>至少选一个跨视场长直线或连续折线样，便于检查接续与长度。再选一个含圆弧、转角和空移的长条样，便于检查轮廓与关光。预试验可用每个样式 3 对配对样片，交错先做哪一组。若增加速度水平，按相同设计另成一组；正式重复次数按预试验离散度和论文要求确定。</li>
+      <li><strong>测同一位置、同一计时边界。</strong>用标定过的成像或量具，按独立工件基准对齐样片。按图样段号测中心线、起终点、转角/圆弧、两组相同接续位置及空移区域。总执行时间统一从准备好的作业接受启动到完成，均计入该作业内的换区位移、等待与空移。规划和预检耗时另列。</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">指标</th><th scope="col">测量与统计方法</th><th scope="col">对应论文图表</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">有效加工幅面</th><td>单视场实测宽度、实际样件 X 跨度及两者比值，另报 Y 跨度与工作距离。</td><td>单视场边界、长轴扫场示意和样片全景</td></tr>
+          <tr><th scope="row">实际轮廓误差</th><td>按对应段匹配实测中心线与参考，沿弧长等距取样算轮廓偏差。报告 RMS、P95、最大值和测量分辨率。端点误差、接续缺口/重叠单独量，避免全局最近点匹配掩盖跨段错误。</td><td>试样叠图、轮廓误差随弧长分布、接续局部放大</td></tr>
+          <tr><th scope="row">工艺过程</th><td>记录总执行时间、空移/换区等待时间、实际加工速度、空移痕迹。能取得同步光学波形时再报告真实出光延时。</td><td>两组时间对比、段首/段末局部、空移照片</td></tr>
+          <tr><th scope="row">重复性</th><td>每件先得到一组指标，再以独立样件为重复，列出每对的差值、均值和标准差。</td><td>按试样和组别的结果表、配对散点图</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="callout">先完成轨迹空跑、独立禁光与故障关断验证，再在现场允许的条件下制作试片。若本阶段只有关光运动和电气记录，论文可给出实时执行实测结果，实际加工精度、光学响应和跨场加工质量待样片测量后填写。</p>
+  </section>
+
+  <section id="extensions">
+    <h2>可单列的扩展实验</h2>
+    <ul>
+      <li><strong>故障响应。</strong>选择总线失效、ADS 心跳中断和重复旧激光 PDO 等代表性工况，在物理禁光下记录触发、控制状态、禁光请求和输出下降沿。把实际关断延时作为系统可靠性的小节，详细用例按工程大纲留档。</li>
+      <li><strong>长轴反馈补偿。</strong>若论文把实时反馈补偿列为主要贡献，先确认补偿链路、反馈对齐及相应固件/主站确实实现。然后在同一系统上比较关闭补偿、固定时间提前量、实时位置反馈补偿三组。至少包含匀速直线和加减速/换向工况，评价轮廓、视场余量和饱和率。固定提前量在独立预试验上选定，再锁定参数做正式对比。</li>
+    </ul>
+    <p>目前联合控制台采用原版 8 字节振镜 RxPDO，12 字节补偿版仍需匹配固件、ESI/SII 与主站后独立验证。基础联动结果与补偿实验分别登记。已拟好的补偿专项见 <a href="毕业课题试验设计方案_振镜实时补偿.md">振镜实时补偿实验设计</a>及<a href="../../../从站/振镜/固件/最新固件/README.md">振镜固件状态</a>。</p>
+  </section>
+
+  <section id="matrix">
+    <h2>最小实验矩阵与论文落稿</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">实验</th><th scope="col">第一轮建议工况</th><th scope="col">收齐哪些原始数据</th><th scope="col">写入位置</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">P1</th><td>3 条路径 × 2 种分配方法，共 6 组离线结果。</td><td>SVG、规划参数、目标序列、分解 CSV、约束/门控汇总和算法版本。</td><td>轨迹规划与分解章节</td></tr>
+          <tr><th scope="row">P2</th><td>空闲基线，再做直线与折角圆弧空跑。每条先连续记录 3 次完整执行，另记录一次双段电气门控。</td><td>作业及版本、实时采样、NC 与 PDO 数据、原始示波器波形和对齐标记。</td><td>实时控制与设备执行章节</td></tr>
+          <tr><th scope="row">P3</th><td>2 种试样 × 2 种执行方式 × 3 次，预试验共 12 件。</td><td>编号样片、测量标定、原始图像/坐标、定点误差和计时记录。</td><td>综合加工实验与讨论章节</td></tr>
+        </tbody>
+        <caption>矩阵用于安排第一轮实验。正式门限、速度、功率、标定参数和样本数在试验前登记。</caption>
+      </table>
+    </div>
+    <p><strong>数据分开归档。</strong>每个运行编号关联输入文件、工程及固件版本、工件配置、条件、原始记录和测量方法。离线计算、TwinCAT 实机采集、电气波形、样片和光学测量分别标明来源。现有示例作业记录和历史仿真 CSV 可用于校验数据格式。见 <a href="../../../主站/IFOV控制台/examples/sample.json">样例作业元数据</a>及<a href="../README.md">已有联合调试日志说明</a>。</p>
+    <p><strong>按结果写结论。</strong>算法比较同时报告误差、约束触发和有效加工覆盖率；实时部分同时报告周期分布与异常计数；加工部分同时报告耗时和精度。若一组更快但误差增大，给出速度和误差的实测权衡。未执行项目保留为待验证，先按已取得的证据确定论文结论范围。</p>
+  </section>
+</main>
+</body>
+</html>

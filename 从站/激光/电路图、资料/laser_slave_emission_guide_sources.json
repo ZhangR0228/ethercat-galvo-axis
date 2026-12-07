@@ -1,0 +1,67 @@
+{
+  "source_audit_date": "2026-11-11",
+  "note": "Source snapshot only. No proof of source-to-HEX build equivalence or target-board contents.",
+  "manual_reference": "User-provided JPT DB25 screenshots in conversation, including Notes 1 and 2; exact laser model unverified.",
+  "files": [
+    {
+      "path": "E:/IFOV/从站/激光/STM32源代码/control-test/STM32F407 Ethercat/Core/Src/laser_control.c",
+      "bytes": 5163,
+      "sha256": "2e87c2611112df275d6daf04b7acb0db39a963ebb23dcfc84fd9f10dc4070ea4"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/STM32源代码/control-test/STM32F407 Ethercat/Core/Inc/laser_control.h",
+      "bytes": 307,
+      "sha256": "096a79e208a176fe054d32fecd5cc211d3fad56f1a06e58d143087a0605d055b"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/STM32源代码/control-test/STM32F407 Ethercat/Core/Src/trajectory_laser.c",
+      "bytes": 4313,
+      "sha256": "b9a38176a36c9a1bb01e0b8dc2814f27358d856aadf99addbd1cb0cf582f7f51"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/STM32源代码/control-test/STM32F407 Ethercat/Core/Inc/trajectory_laser.h",
+      "bytes": 1415,
+      "sha256": "915c891a056224a0f41d5b9331c61bebff12fa509749f8c4b3923f8d9c178622"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/STM32源代码/control-test/STM32F407 Ethercat/SSC/Src/SSC-Device.c",
+      "bytes": 14387,
+      "sha256": "62b21b7020399cb09b97296dc7a9dcb7be9c64db65337d4eafe4ff9581e63b54"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/STM32源代码/control-test/STM32F407 Ethercat/Core/Src/main.c",
+      "bytes": 5888,
+      "sha256": "1203af8a6ca02b5de4a7098790f7d87a193aaf894d765e0a25b6e39f8df3d43e"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/STM32源代码/control-test/STM32F407 Ethercat/Core/Src/stm32f4xx_it.c",
+      "bytes": 6991,
+      "sha256": "108d88d49a3c0a2cfa4a63756431624f201239a793724d907f56427a5798fc26"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/STM32源代码/control-test/STM32F407 Ethercat/ESC/FSMCDriver.c",
+      "bytes": 16296,
+      "sha256": "46259b342dd00456e0fcd297e0db6cb2321894afa4f0da018f4e6ccbf9d2225b"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/STM32源代码/control-test/STM32F407 Ethercat/MDK-ARM/test1.uvprojx",
+      "bytes": 27320,
+      "sha256": "6a57af907b94bfa2381d45592cd2d410aaf9f73dce80593081a598479ebb73f1"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/ESI文件、EEPROM烧录/IFOV_TrajectoryLaser.xml",
+      "bytes": 2669,
+      "sha256": "2d8217a3ffcf481480ebe1b4b1892c12cd28d24444180417fe1b9aa7a0c25010"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/固件/历史固件/2026-11-12_pre_jp4/trajectory_laser_db25.hex",
+      "bytes": 178592,
+      "sha256": "f16ec63b66a0935b6b173f6c82e043cd0ce996d181abada3a77e1723658203fb"
+    },
+    {
+      "path": "E:/IFOV/从站/激光/电路图、资料/LAN9252+STM32F407原理图.pdf",
+      "bytes": 970229,
+      "sha256": "5388b3f2684be281bc86d1b088279156c0f71442754d19f24de4ebeae2af5f08"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-14",
+  "successful": true,
+  "unit_tests": 23,
+  "native_compiled": true,
+  "native_messages": [],
+  "request_bytes": 324,
+  "status_bytes": 144,
+  "frozen_exe_selftest": {
+    "successful": true,
+    "checks": 21,
+    "tests": [
+      "axis ownership",
+      "disabled axis rejects positioning",
+      "axis enable",
+      "axis bounded movement",
+      "axis out-of-range rejection",
+      "exclusive mode ownership",
+      "galvo target required before enable",
+      "galvo target and enable",
+      "galvo out-of-range rejection",
+      "zero power rejected",
+      "hold before ready does not fire",
+      "explicit new hold produces test request",
+      "test request limited to 100 ms",
+      "continued hold cannot retrigger",
+      "lost heartbeat removes ownership and request",
+      "invalid numeric rejection nan",
+      "invalid numeric rejection inf",
+      "invalid numeric rejection 1e+20",
+      "runtime path encoding checked",
+      "request wire length",
+      "status wire length"
+    ],
+    "request_bytes": 324,
+    "status_bytes": 144,
+    "hardware_accessed": false
+  },
+  "frozen_exe_ui": {
+    "successful": true,
+    "mode": "demo",
+    "hardware_accessed": false,
+    "axis_button_workflow": true,
+    "page_count": 6,
+    "requested_width": 888,
+    "requested_height": 721,
+    "error": null
+  },
+  "runtime_probe": {
+    "hardware_activated": false,
+    "request_mailbox_written": false,
+    "reachable": false,
+    "error": "ADS Router 未能打开客户端端口"
+  },
+  "physical_pdo_verified": false,
+  "hardware_activated": false,
+  "original_player_unchanged": true,
+  "exe_sha256": "180cda554dc2a7d26c0962bf1ec99b9e495cd1fdfda7f9c2944244254c544a68",
+  "unittest_log": "test_acquire_requires_live_heartbeat (test_console.GateSourceTests.test_acquire_requires_live_heartbeat) ... ok\ntest_busy_ownership_rejected (test_console.GateSourceTests.test_busy_ownership_rejected) ... ok\ntest_clock_freeze_gap_and_rollback_revoke_owner (test_console.GateSourceTests.test_clock_freeze_gap_and_rollback_revoke_owner) ... ok\ntest_counter_wrap_is_accepted_once (test_console.GateSourceTests.test_counter_wrap_is_accepted_once) ... ok\ntest_foreign_session_does_not_refresh_owner_lease (test_console.GateSourceTests.test_foreign_session_does_not_refresh_owner_lease) ... ok\ntest_heartbeat_loss_while_scans_continue (test_console.GateSourceTests.test_heartbeat_loss_while_scans_continue) ... ok\ntest_initial_saved_request_cannot_autostart (test_console.GateSourceTests.test_initial_saved_request_cannot_autostart) ... ok\ntest_mode_exclusivity_and_parameter_commands (test_console.GateSourceTests.test_mode_exclusivity_and_parameter_commands) ... ok\ntest_release_and_global_stop_revoke_owner (test_console.GateSourceTests.test_release_and_global_stop_revoke_owner) ... ok\ntest_stale_command_and_duplicate_are_not_replayed (test_console.GateSourceTests.test_stale_command_and_duplicate_are_not_replayed) ... ok\ntest_torn_snapshot_cannot_execute (test_console.GateSourceTests.test_torn_snapshot_cannot_execute) ... ok\ntest_7155_point_demo_job_load_validate_play_and_finish (test_console.ProtocolTests.test_7155_point_demo_job_load_validate_play_and_finish) ... ok\ntest_demo_executable_smoke (test_console.ProtocolTests.test_demo_executable_smoke) ... ok\ntest_fixed_wire_layout_and_roundtrip (test_console.ProtocolTests.test_fixed_wire_layout_and_roundtrip) ... ok\ntest_framed_commit_order (test_console.ProtocolTests.test_framed_commit_order) ... ok\ntest_invalid_numbers_and_paths_rejected (test_console.ProtocolTests.test_invalid_numbers_and_paths_rejected) ... ok\ntest_no_raw_pdo_or_commissioning_flag_writes (test_console.ProtocolTests.test_no_raw_pdo_or_commissioning_flag_writes) ... ok\ntest_stable_snapshot_and_version_check (test_console.ProtocolTests.test_stable_snapshot_and_version_check) ... ok\ntest_hold_before_ready_cannot_fire (test_console.PulseSourceTests.test_hold_before_ready_cannot_fire) ... ok\ntest_pulse_is_exactly_at_most_100ms_and_cannot_repeat_held (test_console.PulseSourceTests.test_pulse_is_exactly_at_most_100ms_and_cannot_repeat_held) ... ok\ntest_stop_readiness_loss_and_clock_gap_do_not_auto_rearm (test_console.PulseSourceTests.test_stop_readiness_loss_and_clock_gap_do_not_auto_rearm) ... ok\ntest_acknowledged_axis_command_and_reconnect_drops_ownership (test_console.WorkerTests.test_acknowledged_axis_command_and_reconnect_drops_ownership) ... ok\ntest_foreign_owner_connection_does_not_write_any_mailbox (test_console.WorkerTests.test_foreign_owner_connection_does_not_write_any_mailbox) ... ok\n\n----------------------------------------------------------------------\nRan 23 tests in 0.815s\n\nOK\n"
+}

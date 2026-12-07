@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VET6 振镜从站烧录与 SOEM 实机验收</title>
+  <style>
+    :root{color-scheme:light;color:#172b36;font:16px/1.62 "Microsoft YaHei",system-ui,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:#edf3f4}
+    main{max-width:62rem;background:#fff;margin:1.5rem auto;padding:clamp(1rem,4vw,3rem);border-top:5px solid #08766b}
+    h1,h2{line-height:1.25}h1{font-size:clamp(1.6rem,4vw,2.35rem);margin:0 0 .4em}
+    h2{font-size:1.35rem;margin:1.3em 0 .5em}p{margin:.45em 0}
+    .muted,figcaption{color:#4a626c;font-size:.9em}.note{border-left:4px solid #08766b;background:#e9f5f2;padding:.55em .8em}
+    a{color:#086557;text-underline-offset:.17em}code{font:.92em Consolas,monospace;overflow-wrap:anywhere}
+    .wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}thead{background:#e9f5f2}
+    th,td{padding:.4em .55em;border-bottom:1px solid #c9d8dc;text-align:left;vertical-align:top}tbody th{min-width:7em}
+    figure{margin:.8em 0}img{width:100%;height:auto;border:1px solid #c9d8dc}
+    @media screen and (max-width:40rem){main{margin:0}}
+    @media print{main{margin:0;padding:0;border:0}body{background:white}tr,figure{break-inside:avoid}h2{break-after:avoid}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>VET6 振镜从站烧录与 SOEM 实机验收</h1>
+  <p class="muted">2026 年 11 月 26 日 · HL-EC-A / STM32F407VET6 · 单站 SOEM · H3 Saleae 16 MS/s</p>
+  <p class="note"><strong>波形验收通过。</strong> 最终固件连续发出 320 个不同的目标，各组末帧 X/Y 顺序和码值一致。每组 100 帧、2,000 个 CLK 上升沿，组首和组尾均无额外 CLK。SOEM 的目标间隔为 2 ms，主机实测仍有调度波动。</p>
+
+  <h2>烧录与设备状态</h2>
+  <p>J-Link 确认目标板 UID，备份了原先的 512 KiB Flash。最终固件校验区共 39,872 字节，烧录后另读回整片 Flash，比对一致。测试完成后从站输出已禁用，EtherCAT 回到 PREOP。 <a href="../../../../agent/build/vet6-galvo-accept-20261126/program.log">J-Link 烧录记录</a> · <a href="../../../../agent/build/vet6-galvo-fix-20261126/hil/before-fix-flash.bin">原 Flash 备份</a></p>
+  <p class="muted">最终 HEX SHA-256 <code>e6b4ec77f497efae07b825d65fa83f4dd76a56aff8e9e48e928dbf77235c68b5</code>。 <a href="../../../../agent/build/vet6-galvo-accept-20261126/HL_EC_A_VET6_SPI3.hex">已烧录 HEX</a></p>
+
+  <h2>最终版本的实测结果</h2>
+  <div class="wrap">
+    <table>
+      <thead><tr><th scope="col">项目</th><th scope="col">结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">EtherCAT / CoE</th><td>单站进入 OP，8 字节 RxPDO、6 字节 TxPDO。连续组的 320 条发送记录均为 <code>WKC=3</code>。完成序号 <code>0x6000:04=13120</code>，有效位 <code>0x6000:05=1</code>。 <a href="../../../../agent/build/vet6-galvo-accept-20261126/stream/soem.log">SOEM 日志</a></td></tr>
+        <tr><th scope="row">独立发点</th><td>两轮各 24 点，共 4,800 个帧解码通过。每组恰好 2,000 个 CLK 上升沿，首尾额外 CLK 均为 0。 <a href="单组波形.sal">单组 Saleae 采集</a> · <a href="../../../../agent/build/vet6-galvo-accept-20261126/single-repeat/analysis.log">第二轮解码日志</a></td></tr>
+        <tr><th scope="row">连续发点</th><td>320 点、32,000 个帧解码通过，所有末帧目标按序出现。每组首末 CLK 上升沿跨度为 999.500–999.625 µs。 <a href="连续2ms_PDO.csv">PDO 明细</a> · <a href="连续2ms_波形解码.csv">波形解码 CSV</a> · <a href="连续2ms.sal">连续 Saleae 采集</a></td></tr>
+        <tr><th scope="row">周期统计</th><td>SOEM 相邻发包间隔为 1.892–4.204 ms，中位数 2.000 ms。H3 相邻组首沿间隔为 1.564–4.214 ms，中位数 1.985 ms。两个时间区间在各自时基内计算。 <a href="../../../../agent/build/vet6-galvo-accept-20261126/stream/analysis.log">连续解码日志</a></td></tr>
+        <tr><th scope="row">撤销与旧 PDO</th><td>重复使能旧命令后转为 <code>STALE</code>，清故障前拒绝新的使能命令。禁用和退 OP 都取消待发输出。完成计数与实际完整波形逐组核对。较晚退 OP 的复测中，末组已发完并正确登记完成序号 17430。 <a href="../../../../agent/build/vet6-galvo-accept-20261126/guards/soem.log">保护测试日志</a> · <a href="../../../../agent/build/vet6-galvo-accept-20261126/guards/analysis.log">保护波形解码</a> · <a href="../../../../agent/build/vet6-galvo-accept-20261126/guards-inflight/analysis.log">较晚退 OP 的复测</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>按 Logic 2 导出的零基通道编号，本次实测为 <strong>D5=CLK、D6=SYNC、D4=X DATA、D7=Y DATA</strong>。以 2 MHz CLK、20 位帧边界和正负坐标码值交叉核对。</p>
+
+  <figure>
+    <img src="2ms发点与末帧波形.png" alt="320 点间隔曲线、连续三点的发帧时间，以及第120点末帧后停钟的实测波形">
+    <figcaption>第 120 点末帧以及 CLK 停止后的低电平。 <a href="2ms发点与末帧波形.png">查看原图</a></figcaption>
+  </figure>
+
+  <h2>实机复测中补上的改动</h2>
+  <ul>
+    <li>第一版在第 38 次 PDO 交换读到 <code>STALE</code>，H3 输出到第 35 点。OLED 改为每次主循环最多写 8 列，让 EtherCAT 和振镜发送服务能持续运行。 <a href="../../../../agent/build/vet6-galvo-fix-20261126/hil/stream-01/soem.log">首次连续测试</a> · <a href="../../../../agent/build/vet6-galvo-accept-20261126/keil/Core/Src/oled_status.c">OLED 代码</a></li>
+    <li>实际波形刚完成时收到禁用或退 OP，先登记完整发送和完成序号，再撤销待发。寄存器模拟和实机波形均验证了已经发完的组可正确计数。 <a href="../../../../agent/build/vet6-galvo-verified-20261126/guards/analysis.log">完成边界复测</a></li>
+    <li>独立发点曾出现 OP、AL 正常且 LAN9252 有待处理事件，ACK 停止更新。去除回调中的重复 EXTI3 清除，并在 IRQ 持续为低时每 tick 最多触发一次恢复。修改后两轮独立发点通过。 <a href="../../../../agent/build/vet6-galvo-verified-20261126/single/soem.log">故障现场</a> · <a href="../../STM32源代码/F407VET6-SPI3/SSC/Src/el9800hw.c">恢复代码</a></li>
+  </ul>
+  <p class="note">这次验证覆盖 SOEM 单站与 H3 数字波形。TwinCAT 固定周期及轴间实际同步仍需在联合台架验收。</p>
+</main>
+</body>
+</html>

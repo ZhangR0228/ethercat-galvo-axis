@@ -1,0 +1,67 @@
+{
+  "version": "1.0.0",
+  "date": "2026-11-14",
+  "file": "IFOV设备控制台.exe",
+  "bytes": 13108646,
+  "sha256": "180cda554dc2a7d26c0962bf1ec99b9e495cd1fdfda7f9c2944244254c544a68",
+  "platform": "Windows x64",
+  "onefile": true,
+  "python_required": false,
+  "twincat_ads_installation_required_for_live_connection": true,
+  "native_plc_compiled": true,
+  "plc_runtime_executed": false,
+  "hardware_activated": false,
+  "checks": {
+    "self-test": {
+      "successful": true,
+      "checks": 21,
+      "tests": [
+        "axis ownership",
+        "disabled axis rejects positioning",
+        "axis enable",
+        "axis bounded movement",
+        "axis out-of-range rejection",
+        "exclusive mode ownership",
+        "galvo target required before enable",
+        "galvo target and enable",
+        "galvo out-of-range rejection",
+        "zero power rejected",
+        "hold before ready does not fire",
+        "explicit new hold produces test request",
+        "test request limited to 100 ms",
+        "continued hold cannot retrigger",
+        "lost heartbeat removes ownership and request",
+        "invalid numeric rejection nan",
+        "invalid numeric rejection inf",
+        "invalid numeric rejection 1e+20",
+        "runtime path encoding checked",
+        "request wire length",
+        "status wire length"
+      ],
+      "request_bytes": 324,
+      "status_bytes": 144,
+      "hardware_accessed": false
+    },
+    "ui-test": {
+      "successful": true,
+      "mode": "demo",
+      "hardware_accessed": false,
+      "axis_button_workflow": true,
+      "page_count": 6,
+      "requested_width": 888,
+      "requested_height": 721,
+      "error": null
+    }
+  },
+  "source_sha256": {
+    "console.py": "6bf6ea502a3bb475e2b15bd088f93502ebe613ca2a7b73eb19e226bf201046c1",
+    "ifov_console/__init__.py": "05f9aa607b022813f4ae021ad2e4f9f4bb21d775e17c83023cc5ca823d948add",
+    "ifov_console/ads.py": "57cb39f853642b6937dd3ee22fd586bda771b5e360ada6e52353f1457e140806",
+    "ifov_console/app.py": "30090a1840b692491b8ebedfb8a05caa48135d19826eb5b8bedde07fad746752",
+    "ifov_console/controller.py": "03fd6d582d0971e87d8ff1d9ad4aad9b8fe71bc48efd754f5cea5c871889af53",
+    "ifov_console/demo.py": "339c0ecc06c6c5070e8ec9232a2bffa0fb5a571faa278835ed769297df5a744c",
+    "ifov_console/job_format.py": "5e596412b14a77f02779ba961a4e908edc24ae290231d85e49d3ca6cac8169cc",
+    "ifov_console/protocol.py": "975584f2a3e42b1724d3a42e0beacd41863c4047fa798d357bf85112418fe701",
+    "ifov_console/selftest.py": "e48185a33c4e421a6522b963d369bf5918f423e56af123750c772e5b552521fc"
+  }
+}

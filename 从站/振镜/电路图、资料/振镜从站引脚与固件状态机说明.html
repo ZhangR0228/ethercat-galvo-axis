@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>振镜从站状态机指南</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182a34;
+      --muted: #4c6069;
+      --accent: #075e58;
+      --line: #c9d8d8;
+      --wash: #ebf5f3;
+      --warn: #775316;
+      --warn-wash: #f9f3e7;
+      font: 16px/1.58 "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #edf2f3; }
+    main {
+      max-width: 61rem;
+      margin: 1.5rem auto;
+      background: white;
+      border-top: 5px solid var(--accent);
+      padding: clamp(1rem, 4vw, 3rem);
+    }
+    header { border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { font-size: clamp(1.65rem, 4vw, 2.4rem); margin: 0 0 .5rem; }
+    h2 { font-size: 1.46rem; margin: 1.3em 0 .55em; }
+    h3 { font-size: 1.03rem; margin: .95em 0 .38em; }
+    p, ol, figure { margin: .5em 0; }
+    ol { padding-left: 1.6em; }
+    li + li { margin-top: .22em; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    code { font: .94em/1.28 Consolas, "SFMono-Regular", monospace; overflow-wrap: anywhere; }
+    .meta, .sources, figcaption { color: var(--muted); font-size: .88em; }
+    .meta { margin-bottom: 0; }
+    .sources { margin-top: .6em; }
+    nav { display: flex; flex-wrap: wrap; gap: .2em 1em; margin: .65em 0; font-size: .93em; }
+    .note { padding: .5em .75em; border-left: 3px solid var(--accent); background: var(--wash); }
+    .warning { border-color: var(--warn); background: var(--warn-wash); }
+    .table-wrap { overflow-x: auto; margin: .5em 0; }
+    table { border-collapse: collapse; width: 100%; font-size: .93em; }
+    caption { text-align: left; font-weight: 700; padding: .2em 0; }
+    th, td { padding: .34em .5em; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { background: var(--wash); }
+    tbody th { font-weight: 600; }
+    .keep { white-space: nowrap; }
+    .pdo td:nth-child(2) { min-width: 13em; }
+    .link-checks th:first-child { width: 7em; white-space: nowrap; }
+    .strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: .4em;
+      color: var(--accent);
+      padding: 0;
+      list-style: none;
+    }
+    .strip > li { display: flex; flex: 1 1 auto; align-items: center; gap: .4em; margin: 0; }
+    .strip > li + li::before { content: "→"; }
+    .strip b {
+      width: 100%;
+      padding: .36em .5em;
+      background: var(--wash);
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+    .flow { padding: 0; list-style: none; text-align: center; }
+    .flow > li { padding: .35em .65em; background: var(--wash); border: 1px solid var(--line); }
+    .flow > li + li { position: relative; margin-top: 1.15em; }
+    .flow > li + li::before {
+      content: "↓"; position: absolute; top: -1.22em; left: calc(50% - .25em); color: var(--accent);
+    }
+    .flow p, .branches p { margin: .14em 0 0; }
+    .branches { display: grid; grid-template-columns: 1fr 1fr; gap: .65em; margin-top: .5em; }
+    .branches > div { border: 1px solid var(--line); padding: .37em .65em; }
+    @media screen and (max-width: 38rem) {
+      main { margin: 0; }
+      .strip > li { flex: 1 0 100%; flex-direction: column; }
+      .strip > li + li::before { content: "↓"; }
+    }
+    @media screen and (max-width: 28rem) {
+      .branches { grid-template-columns: 1fr; }
+    }
+    @page { size: A4; margin: 13mm 14mm; }
+    @media print {
+      :root { font-size: 10.4pt; line-height: 1.42; print-color-adjust: exact; }
+      body { background: white; }
+      main { max-width: none; margin: 0; padding: 0; border: 0; }
+      h1 { font-size: 22pt; }
+      h2 { font-size: 15pt; margin-top: 0; }
+      h1, h2, h3, caption { break-after: avoid; }
+      thead { display: table-header-group; }
+      tr, .note, .strip, .flow, .branches { break-inside: avoid; }
+      .chapter + .chapter { break-before: page; }
+      header + .chapter { margin-top: 1.15em; }
+      .table-wrap { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>振镜从站状态机指南</h1>
+    <p>HL-EC-A · STM32F407VET6 · LAN9252 SPI3 · XY2-100</p>
+    <p class="meta">2026 年 11 月 26 日 · 上一版 VET6 固件说明</p>
+    <nav aria-label="目录">
+      <a href="#bus">总线与 PDO</a>
+      <a href="#firmware">固件状态</a>
+      <a href="#twincat">TwinCAT 判定</a>
+      <a href="#diagnosis">H3 接线与排查</a>
+    </nav>
+  </header>
+
+  <p class="note">当前固件的状态机和 CoE 回传字段见 <a href="振镜从站固件修改指南.html">固件修改指南</a>。此页可继续查 H3 接线及原 PDO 字段。</p>
+
+  <section class="chapter" aria-labelledby="bus">
+    <h2 id="bus">1. EtherCAT 状态与 PDO</h2>
+    <p class="note">先看 <strong>OP</strong> 确认总线状态，再看 <strong>ACK</strong> 确认命令已被固件接收，最后看<strong>帧计数和 H3 波形</strong>判断本地发送情况。振镜实际位置需另行测量。</p>
+    <ol class="strip" aria-label="EtherCAT 正常启动顺序">
+      <li><b>INIT · 0x01</b></li>
+      <li><b>PREOP · 0x02</b></li>
+      <li><b>SAFEOP · 0x04</b></li>
+      <li><b>OP · 0x08</b></li>
+    </ol>
+    <p>PREOP 可读 CoE 对象。SAFEOP 可更新从站回读数据，主站输出尚未按 OP 流程交给应用。进入 OP 后，振镜应用接收主站的周期命令。切换失败时，在从站 <strong>Online</strong> 页查看当前状态和 AL 状态码。 <a href="https://infosys.beckhoff.com/content/1033/el2535/1036980875.html">Beckhoff 的 EtherCAT 状态说明</a></p>
+    <p>Product Code 为 <code>0x26483052</code>，Revision 为 <code>0x00010000</code>。下表变量都在 <code>GVL_IFOV</code> 下，偏移单位为字节。 <a href="../ESI文件、EEPROM烧录/galvo.xml">设备描述文件 galvo.xml</a></p>
+
+    <div class="table-wrap">
+      <table class="pdo">
+        <caption>主站 → 从站 · Outputs / RxPDO 0x1601 · 8 字节</caption>
+        <thead><tr><th scope="col">偏移 / 对象</th><th scope="col">TwinCAT 变量</th><th scope="col">含义</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="keep">0 · <code>0x7010:01</code></th><td><code>qGalvoX</code> · INT</td><td>X 目标码值</td></tr>
+          <tr><th scope="row" class="keep">2 · <code>0x7010:02</code></th><td><code>qGalvoY</code> · INT</td><td>Y 目标码值</td></tr>
+          <tr><th scope="row" class="keep">4 · <code>0x7010:03</code></th><td><code>qGalvoSequence</code> · UINT</td><td>命令序号。PLC 每扫描递增，65535 后回到 0。</td></tr>
+          <tr><th scope="row" class="keep">6 · <code>0x7010:04</code></th><td><code>qGalvoFlags</code> · UINT</td><td><code>control_flags</code> 的 bit 0 为使能。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table class="pdo">
+        <caption>从站 → 主站 · Inputs / TxPDO 0x1A00 · 6 字节</caption>
+        <thead><tr><th scope="col">偏移 / 对象</th><th scope="col">TwinCAT 变量</th><th scope="col">含义</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="keep">0 · <code>0x6000:01</code></th><td><code>iGalvoStatus</code> · UINT</td><td>bit 0 为 <code>ENABLED</code>，bit 1 为 <code>STALE</code>。</td></tr>
+          <tr><th scope="row" class="keep">2 · <code>0x6000:02</code></th><td><code>iGalvoAck</code> · UINT</td><td><code>last_sequence</code>，最近缓存的命令序号。</td></tr>
+          <tr><th scope="row" class="keep">4 · <code>0x6000:03</code></th><td><code>iGalvoFrames</code> · UINT</td><td><code>frame_counter</code>，每次成功突发加 100，16 位回绕。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sources"><a href="../STM32源代码/F407VET6-SPI3/SSC/Src/SSC-Device.c">PDO 编解码回调</a> · <a href="../../../主站/TwinCAT轨迹播放器/工程/IFOV_Controller/IFOV_PLC/GVLs/GVL_IFOV.TcGVL">TwinCAT 变量声明</a></p>
+  </section>
+
+  <section class="chapter" aria-labelledby="firmware">
+    <h2 id="firmware">2. 从站如何接收与发送</h2>
+    <p>图中状态按 <code>galvo_xy2_100.c</code> 的处理分支归纳。TwinCAT 只能通过 PDO 观察使能、异常标志、ACK 和帧计数。</p>
+
+    <figure aria-label="从命令缓存到 XY2-100 突发结束的状态流程">
+      <ol class="flow">
+        <li><strong>初始化后等待命令</strong><p>四路 GPIO 拉低，控制字、ACK、帧计数清零，<code>status = 0x0002</code>。</p></li>
+        <li><strong>接收并缓存目标</strong><p><code>APPL_OutputMapping</code> → <code>GalvoXY2_SetTarget</code>。X、Y、序号或控制字任一变化即更新目标和 ACK，清零插补进度。四项相同则保留当前状态。</p></li>
+        <li><strong>检查是否有待发送目标</strong><p><code>GalvoXY2_Service</code> 按 HAL tick 节流。使能关闭时等待新命令，使能开启但上次已发完时也等待。使能且有待发送目标时开始突发。</p></li>
+        <li><strong>发送一组 XY2-100 帧</strong><p>从软件保存的上次输出码值到目标做 10 点线性插补，每点重复 10 帧。TIM1 提供 2 MHz 名义时钟，两路 DMA 写数据和帧末 SYNC。100 帧 × 20 位，名义突发约 1 ms。</p></li>
+      </ol>
+      <div class="branches">
+        <div><strong>成功 → 等待下一条命令</strong><p>更新软件输出码值，帧计数加 100，本次待发送标记结束。</p></div>
+        <div><strong>DMA 异常或超时 → 标记 STALE</strong><p>帧计数保持。使能且目标仍待处理时，后续主循环可重试。</p></div>
+      </div>
+      <figcaption>突发结束时停 TIM1，CLK、SYNC、X、Y 回到低电平。缓存只有一个目标，较新的命令可能覆盖旧目标，ACK 与帧计数不能逐条对应。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col" class="keep">status</th><th scope="col">如何判读</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>0x0002</code></th><td>上电初值，禁用且 STALE 置位。即使总线已 OP，四项一直等于初值时也可能保留。</td></tr>
+          <tr><th scope="row"><code>0x0000</code></th><td>接收了变化后的禁用命令。ACK 可以更新，帧计数保持。</td></tr>
+          <tr><th scope="row"><code>0x0001</code></th><td>当前命令已使能。可出现在波形开始前，也可出现在突发完成后的等待阶段。</td></tr>
+          <tr><th scope="row"><code>0x0003</code></th><td>使能且 STALE。检查 DMA 失败，也可从源码核对累计到 500 帧的分支。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note warning"><strong>旧 PDO 与断链。</strong> 固件在每次命令变化时重置累计帧数，正常单次突发只推进 100 帧。重复相同 PDO 不会重新启动突发，也不会按经过的时间将 <code>STALE</code> 置位。退出 OP 的应用回调不清除本地缓存和使能，缓存中的待发目标仍可能被主循环处理。判断断链应结合 EtherCAT 状态和 WKC。</p>
+    <p class="sources"><a href="../STM32源代码/F407VET6-SPI3/Core/Src/galvo_xy2_100.c">命令缓存、插补与 DMA</a> · <a href="../STM32源代码/F407VET6-SPI3/SSC/Src/SSC-Device.c">状态切换回调</a></p>
+  </section>
+
+  <section class="chapter" aria-labelledby="twincat">
+    <h2 id="twincat">3. TwinCAT 如何判断振镜链路</h2>
+    <p><code>PlcTask</code> 的配置周期为 1 ms。每次扫描由 <code>MAIN_IFOV</code> 读取总线诊断和振镜 TxPDO，将上一扫描发出的 <code>qGalvoSequence</code> 交给 <code>FB_IFOV_GalvoLink</code> 比对，再由协调器决定是否允许本次振镜输出。</p>
+    <ol class="strip" aria-label="TwinCAT 振镜命令处理顺序">
+      <li><b>读取总线与 TxPDO</b></li>
+      <li><b>检查 ACK 与帧计数</b></li>
+      <li><b>协调器下发 RxPDO</b></li>
+    </ol>
+
+    <div class="table-wrap">
+      <table class="link-checks">
+        <caption><code>FB_IFOV_GalvoLink</code> 的判定条件</caption>
+        <thead><tr><th scope="col">检查项</th><th scope="col">工程中的判断</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">总线诊断</th><td><code>xIoValid</code> 来自联合工程的 <code>xBus</code>。要求诊断已链接、8/6 字节协议已确认、主站状态字为 0，且振镜、激光、轴都在 OP，三站 WcInvalid 均为 FALSE。</td></tr>
+          <tr><th scope="row">扫描间隔</th><td>从第二次调用起，DC 时间必须向前且相邻调用间隔 ≤ 2 ms。</td></tr>
+          <tr><th scope="row">序号滞后</th><td>按 16 位回绕计算「上一扫描发送的序号 − ACK」。超过 4 个序号判为故障。</td></tr>
+          <tr><th scope="row">ACK 更新</th><td>ACK 超过 5 ms 未变化判为故障，禁用时也检查此项。</td></tr>
+          <tr><th scope="row">发送进展</th><td>使能期间，<code>STALE</code> 置位或帧计数超过 250 ms 未变化判为故障。</td></tr>
+          <tr><th scope="row">链路合格</th><td>全部条件连续满足至少 50 ms，<code>xGalvoQualified</code> 才为 TRUE。检测到故障即清零。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>为什么 OP、ACK 都正常，<code>qGalvoFlags</code> 还是 0</h3>
+    <p><code>MAIN_IFOV</code> 每扫描先写 <code>qGalvoFlags = 0</code>。只有协调器处于允许输出的 20–60 状态范围、总线与振镜链路合格、当前点通过检查且 NC 无故障，才更新 X/Y 并将 Flags 写成 1。坐标换算按每轴 <code>码值 = 轨迹坐标 × Scale + Zero</code> 执行。</p>
+    <p class="note"><strong>单站和整机可分别判读。</strong> 只接振镜时，可用从站 OP、ACK 和 PDO 验证单站通信。当前联合工程要求振镜、激光、长轴三站都满足总线条件，<code>xBusQualified</code> 才可能为 TRUE。现场 I/O 链接需在工程树中核对，变量声明本身只定义类型与方向。</p>
+    <p class="sources"><a href="../../../主站/TwinCAT轨迹播放器/工程/IFOV_Controller.sln">现场工程</a> · <a href="../../../主站/TwinCAT轨迹播放器/工程/IFOV_Controller/IFOV_PLC/POUs/MAIN_IFOV.TcPOU">MAIN_IFOV</a> · <a href="../../../主站/TwinCAT轨迹播放器/工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_GalvoLink.TcPOU">FB_IFOV_GalvoLink</a> · <a href="../../../主站/TwinCAT轨迹播放器/工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_Coordinator.TcPOU">协调器</a></p>
+  </section>
+
+  <section class="chapter" aria-labelledby="diagnosis">
+    <h2 id="diagnosis">4. H3 接线与现场排查</h2>
+    <p>从站板先输出四路 3.3 V 单端信号，经四路差分转换板送到振镜的 CLK±、SYNC±、X±、Y±。在 H3 测量时，以 H3-3 或 H3-4 为参考地，按 1 脚标记确认针序。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">信号</th><th scope="col">GPIO / 芯片脚</th><th scope="col">H3 针号</th><th scope="col">原理图网络</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">CLK</th><td><code>PA8</code> / 67</td><td>14</td><td><code>IIC3_SCL</code></td></tr>
+          <tr><th scope="row">SYNC</th><td><code>PC6</code> / 63</td><td>11</td><td><code>US6_TX</code></td></tr>
+          <tr><th scope="row">X DATA</th><td><code>PC7</code> / 64</td><td>12</td><td><code>US6_RX</code></td></tr>
+          <tr><th scope="row">Y DATA</th><td><code>PC9</code> / 66</td><td>13</td><td><code>IIC3_SDA</code></td></tr>
+          <tr><th scope="row">GND</th><td>—</td><td>3 或 4</td><td>GND</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">H3-1 标为 +5 V，H3-2 标为 3.3 V。差分板供电和振镜端针脚按各自接口资料核对。 <a href="SCH_HL-EC-A%20SCH原理图.pdf">HL-EC-A 原理图第 1 页</a></p>
+
+    <h3>按信号传递顺序定位</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">在线现象</th><th scope="col">检查位置</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">扫描到从站，无法进入 OP</th><td>从站 Online 页查 AL 状态码。卡 INIT 查 VET6/SPI3 固件和 PDI，卡 PREOP 或 SAFEOP 查 CoE、8/6 字节映射及主站是否已送出有效过程数据。</td></tr>
+          <tr><th scope="row">OP 正常，ACK 不变</th><td>先看实际 Outputs 的 <code>qGalvoSequence</code> 是否持续变化，再核对输入链接和 <code>xGalvoWcInvalid</code>。</td></tr>
+          <tr><th scope="row">ACK 跟随，Flags 为 0，帧计数不变</th><td>这是禁用过程中的正常现象。若处于预期运动阶段，再查 <code>xBusQualified</code>、<code>xGalvoQualified</code> 和协调器的 <code>uiState</code>、<code>uiFault</code>。</td></tr>
+          <tr><th scope="row">Flags 为 1，帧计数不变</th><td>对照 <code>iGalvoStatus</code> 和命令字段有没有更新。若是新目标，查 TIM1/DMA2；若四项未变，检查是否已经完成当前突发。</td></tr>
+          <tr><th scope="row">帧计数增加，振镜无响应</th><td>先在 H3 捕获 CLK、SYNC、X、Y。核对每帧 20 个时钟及帧末 SYNC 拉低，再查差分板供电、输入参考地和四对差分极性。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>本次验收记录</h3>
+    <p>VET6 固件已烧录并回读。SOEM 在 OP 下禁用输出的两轮测试分别收到 1,000 和 601 个有效响应，WKC 均为 3，ACK 最多滞后一个周期。H3 实际波形、振镜到位及 TwinCAT 1 ms 运行仍待实测。</p>
+    <p class="sources"><a href="../固件/最新固件/README.md">固件版本与烧录校验</a> · <a href="../../../agent/build/vet6-op-recovery-20261125/pdo_extended.log">SOEM 实测日志</a></p>
+  </section>
+</main>
+</body>
+</html>

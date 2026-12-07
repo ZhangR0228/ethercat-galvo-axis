@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><DUT Name="ST_IFOV_HmiRequest" Id="{A83F8A9E-E5B7-596A-85B5-09A158E12423}"><Declaration><![CDATA[{attribute 'pack_mode' := '1'}
+TYPE ST_IFOV_HmiRequest :
+STRUCT
+    udiMagic : UDINT;
+    uiVersion : UINT;
+    uiMode : UINT; // 10 axis,20 galvo,30 laser,40 trajectory
+    udiSession : UDINT;
+    udiHeartbeat : UDINT;
+    udiCommandId : UDINT;
+    uiCommand : UINT;
+    uiFlags : UINT; // bit0 hold-to-mark; bit1 trajectory laser mode; bit2 laser permit
+    lrPosition : LREAL;
+    lrVelocity : LREAL;
+    lrStep : LREAL;
+    lrGalvoX : LREAL;
+    lrGalvoY : LREAL;
+    uiPower : UINT;
+    uiSegment : UINT;
+    sJobFile : STRING(255);
+END_STRUCT
+END_TYPE
+]]></Declaration></DUT></TcPlcObject>

@@ -1,0 +1,368 @@
+% !TeX program = xelatex
+% Source baseline: 2026-11-11, DB25 version. Compile twice with XeLaTeX.
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=22mm,right=22mm,top=22mm,bottom=22mm,headheight=16pt]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,xcolor,listings,enumitem,fancyhdr,lastpage,tikz,needspace,etoolbox}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{navy}{HTML}{173B5B}
+\definecolor{teal}{HTML}{176B70}
+\definecolor{pale}{HTML}{F1F5F8}
+\definecolor{amber}{HTML}{8A540D}
+\usepackage[unicode,colorlinks=true,linkcolor=navy,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={IFOV激光从站出光逻辑与调试指南},pdfauthor={IFOV项目}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\BeforeBeginEnvironment{tabularx}{\par\noindent}
+\linespread{1.10}
+\setlist{nosep,leftmargin=2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small IFOV / 激光从站出光逻辑与调试指南}
+\fancyhead[R]{\small DB25 版 / 2026-11-11}
+\fancyfoot[C]{\small\thepage\ / \pageref*{LastPage}}
+\ctexset{section={format=\Large\bfseries\color{navy}},subsection={format=\large\bfseries\color{teal}}}
+\lstset{basicstyle=\ttfamily\fontsize{8.3}{10.5}\selectfont,backgroundcolor=\color{pale},frame=single,rulecolor=\color{navy!25},columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,tabsize=4}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\point}[1]{\par\textbf{\color{navy}#1}\par}
+\newcommand{\newsec}[1]{\clearpage\section{#1}}
+\newcommand{\notice}[1]{\par\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small #1}}\par}
+\begin{document}
+\begin{titlepage}
+\vspace*{12mm}
+{\large\color{teal}IFOV 项目 / 控制原理与台架调试}\par\vspace{12mm}
+{\Huge\bfseries\color{navy}激光从站\\[4mm]出光逻辑与调试指南}\par
+\vspace{8mm}{\Large STM32F407ZET6 + LAN9252 + DB25}\par
+\vspace{5mm}{\large 从主站命令到功率总线、MO、PA 与频率信号}\par
+\vspace{12mm}
+\begin{tabularx}{\linewidth}{@{}p{27mm}Y@{}}\toprule
+适用版本 & 当前 \code{从站/激光/STM32源代码/control-test/STM32F407 Ethercat} 源码，13 路 DB25 输出版本\\
+核对日期 & 2026 年 11 月 11 日\\
+读者 & 主站程序开发、从站固件开发、接线与示波器调试人员\\
+核心问题 & 何时允许出光、如何下发命令、如何停光，以及为什么没有出光\\
+交付内容 & 本文、可编辑 LaTeX 源码、TwinCAT ST 台架逻辑示例\\\bottomrule
+\end{tabularx}
+\vspace{8mm}
+\point{先掌握三个独立控制量}
+功率由 DB25 的 8 位并行数据和锁存沿设置；重复频率由 PC6 输出；是否允许出光由 MO 与 PA 配合控制。PDO 中保留名称 \code{duty_permille}，但当前版本把它换算为功率码，\textbf{不用于改变 PC6 的 PWM 占空比}。
+
+\point{本文的证据边界}
+内容依据当前源码、工程配置、用户提供的开发板原理图及 JPT DB25 接口截图。接线关系和代码行为已做静态核对；时序图为源码推导，并非示波器测量结果。
+\vfill
+\notice{截至本次会话，ST-LINK 尚未被电脑识别，未完成本次烧录或板上校验。因此，本文描述的是当前源码应有行为，不能据此认定目标板已运行该版本或真实激光已通过验收。}
+\end{titlepage}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\vspace{7mm}
+\point{使用顺序}
+首次接线先读第 2 节；主站实现先读第 3、8、9 节；不出光或异常停光先查第 10 节；准备联调时按第 11 节记录验收证据。
+
+\newsec{系统分工：从一行轨迹数据到控制信号}
+\subsection{从站不读取 CSV，也不判断加工位置是否正确}
+轨迹分解、CSV 解析、点位调度及两从站的协调由主站完成。激光从站接收四个 16 位字段：功率、段号、序号、标志；它没有 CSV 文件系统、轨迹点队列或位置闭环。
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,b/.style={draw=navy!55,fill=pale,rounded corners,text width=137mm,minimum height=10mm,align=center,font=\small},a/.style={-{Latex},thick,navy}]
+\node[b](a){轨迹分解 / CSV：主站确定当前段、功率与出光请求};
+\node[b,below=of a](b){TwinCAT 或其他主站：按周期发送 8 字节 RxPDO};
+\node[b,below=of b](c){LAN9252 → FSMC/HBI → SSC → APPL\_OutputMapping};
+\node[b,below=of c](d){TrajectoryLaser：OP、命令时效、序号、RUN、MARK 检查};
+\node[b,below=of d](e){LaserControl：功率码锁存、MO 先行、PA 门控、TIM3 频率};
+\node[b,below=of e](f){GPIO → 电平转换 / 隔离接口 → 激光器 DB25};
+\node[b,below=of f](g){TxPDO 返回软件状态、最近序号、接收计数};
+\foreach \u/\v in {a/b,b/c,c/d,d/e,e/f,f/g}{\draw[a](\u)--(\v);}
+\end{tikzpicture}
+\end{center}
+\subsection{两个业务模块的职责}
+\begin{tabularx}{\linewidth}{@{}p{40mm}Y@{}}\toprule
+模块 & 主要职责\\\midrule
+\code{trajectory_laser.c} & 解读段类型和控制位；判定命令是否新鲜；维护序号与超时故障；调用输出模块。\\
+\code{laser_control.c} & 生成 8 位功率码、PC9 锁存沿、PC8 MO、PC7 PA 和 PC6 频率信号；执行关闭顺序。\\
+\code{SSC-Device.c} & PDO 拆装；进入输出运行状态时置 Operational；停止输出时撤销 Operational。\\\bottomrule
+\end{tabularx}
+\notice{主站给出 MARK 且段号非零，只表示一条合法的软件出光命令。从站没有检查振镜是否到位、平台是否稳定、两从站段号是否一致，也没有真实光功率反馈。}
+
+\newsec{接线：当前 13 路 DB25 输出}
+\small
+\begin{tabularx}{\linewidth}{@{}p{14mm}Yp{19mm}p{18mm}p{29mm}@{}}\toprule
+DB25 & 功能 & MCU & 排针 & 实现\\\midrule
+1 & IP0，功率最低位 & PG2 & P2-38 & 数字输出\\
+2 & IP1 & PG3 & P2-37 & 数字输出\\
+3 & IP2 & PG4 & P2-36 & 数字输出\\
+4 & IP3 & PG5 & P2-35 & 数字输出\\
+5 & IP4 & PG6 & P2-34 & 数字输出\\
+6 & IP5 & PG7 & P2-33 & 数字输出\\
+7 & IP6 & PD13 & P2-39 & 数字输出\\
+8 & IP7，功率最高位 & PD12 & P2-40 & 数字输出\\
+9 & 功率锁存 & PC9 & P2-28 & 上升沿有效\\
+18 & MO & PC8 & P2-29 & 高有效\\
+19 & PA，出光门控 & PC7 & P2-30 & 高有效\\
+20 & 重复频率输入 & PC6 & P2-31 & TIM3\_CH1\\
+22 & 红光 / 脉宽使能 & PD11 & P2-41 & 固定低\\\bottomrule
+\end{tabularx}
+\normalsize
+\point{电平与信号地}
+用户提供的接口截图规定：高电平 4.6--5.4 V，低电平 0--0.5 V。开发板 GPIO 为 3.3 V 输出，因此应经匹配的转换或隔离接口连接，不能把 MCU 排针直接视作合格的激光器 5 V 控制口。提供的开发板原理图没有这 13 路专用 5 V 输出转换电路。
+
+DB25-10 至 15 内部共地，选一脚接激光侧信号地。非隔离接口需要与 MCU 共地，可用 P2-44；隔离接口应分别按 MCU 侧和激光器侧供电、接地，不能为了共地跨接掉隔离屏障。
+\point{其余引脚}
+\begin{itemize}
+\item DB25-23：低电平急停、高电平正常，需核对 GUI 是否启用该功能。当前固件没有分配读取引脚，应由独立硬件回路处理。
+\item DB25-16、21：激光器报警输出，当前未接入固件；不能按 MCU 输出接线。
+\item DB25-17、24、25：按截图留空。
+\end{itemize}
+\notice{Pin22 高电平的红光功能会优先抑制 MO/PA；恢复低电平后，截图要求重新启动 MO/PA。当前固件始终将 Pin22 置低，没有实现红光切换或可编程脉宽流程。排针号与 DB25 号是两套编号，接线时按连接器正反面和实际导通关系核对。}
+
+\newsec{PDO 协议与控制位速查}
+\subsection{主站发给从站：8 字节 RxPDO}
+映射 \code{0x1601}，对象 \code{0x7010:01..04}，各字段 16 位无符号。TwinCAT 中应逐项链接到 ESI 对应字段；自行打包时按 EtherCAT 小端序。
+\begin{tabularx}{\linewidth}{@{}p{15mm}p{35mm}Y@{}}\toprule
+字节偏移 & 字段 & 含义\\\midrule
+0--1 & \code{duty_permille} & 0--1000，收到大于 1000 的值时限幅为 1000；映射到 0--255。\\
+2--3 & \code{segment_id} & MARK 出光时必须非零；固件不检查段号连续性。\\
+4--5 & \code{sequence} & 主站周期序号；建议每次周期发送加 1，16 位回绕。\\
+6--7 & \code{control_flags} & 段类型、出光请求、RUN、故障复位。\\\bottomrule
+\end{tabularx}
+\begin{tabularx}{\linewidth}{@{}p{19mm}p{36mm}Y@{}}\toprule
+位 / 掩码 & 名称 & 当前解释\\\midrule
+0--2 / 0007 & 段类型 & 0=RAPID；1=MARK；2=DWELL。只有值 1 允许出光。\\
+8 / 0100 & LASER\_REQUEST & 请求出光，不代表实际已经出光。\\
+9 / 0200 & RUN\_ACTIVE & 允许进入准备状态，启动 MO 与频率。\\
+15 / 8000 & FAULT\_RESET & 仅在 LASER\_REQUEST=0 时清序号和超时故障。\\\bottomrule
+\end{tabularx}
+\small 表中掩码均为十六进制；未使用位建议置零。\normalsize
+\subsection{从站返回主站：6 字节 TxPDO}
+映射 \code{0x1A00}，对象 \code{0x6000:01..03}，顺序为 \code{status}、\code{last_sequence}、\code{frame_counter}，各 16 位。
+\begin{tabularx}{\linewidth}{@{}p{19mm}p{47mm}Y@{}}\toprule
+掩码 & 状态名 & 解释\\\midrule
+0001 & OPERATIONAL & 应用输出处理器已启动。\\
+0002 & FRAME\_FRESH & 已收命令，且接收时间差不超过 10 个 HAL 毫秒 tick。\\
+0004 & RUN\_ACTIVE & 最近命令 RUN 位为 1。\\
+0008 & MARK\_SEGMENT & 最近命令段类型为 MARK。\\
+0010 & EMITTING & 软件记录 PA 已置高；不是光功率反馈。\\
+0100 & SEQUENCE\_FAULT & 序号异常故障已锁存。\\
+0200 & TIMEOUT\_FAULT & 命令超时故障已锁存。\\\bottomrule
+\end{tabularx}
+\notice{状态位逐项报告各条件，可能同时存在 RUN、MARK 与故障位；不要把 RUN 或 MARK 单独当成出光结果。接收计数包括重复序号和故障帧，并按 16 位回绕。}
+
+\newsec{出光判定：哪些条件必须同时成立}
+令 \(O\) 为 Operational，\(F\) 为命令新鲜，\(S,T\) 为序号、超时故障，\(R\) 为 RUN，\(L\) 为出光请求，\(M\) 为 MARK，\(I\) 为非零段号。则源码的两个判定量为：
+\begin{align*}
+\mathrm{prepare} &= O\land F\land\neg S\land\neg T\land R,\\
+\mathrm{emit} &= L\land M\land I.
+\end{align*}
+功率输入 \(d\) 先限幅到 0--1000，再按整数运算换算：
+\[
+q=\left\lfloor\frac{255d+500}{1000}\right\rfloor,
+\qquad q_{\mathrm{cmd}}=\begin{cases}q,&\mathrm{emit}=1,\\0,&\mathrm{emit}=0.\end{cases}
+\]
+\textbf{PA 置高还要求 prepare=1、MO 已就绪、\(q_{\mathrm{cmd}}>0\)。} MO 就绪要求当前 HAL tick 与启动 tick 的差值严格大于 8；实际 PA 置高发生在条件满足后的下一次输出更新。
+\begin{tabularx}{\linewidth}{@{}YYp{34mm}@{}}\toprule
+命令 / 状态 & 输出行为 & 软件出光状态\\\midrule
+非 OP、过期、故障或 RUN=0 & 先 PA 低，再 MO 低，停频率，清功率 & 关闭\\
+RUN=1，RAPID 或 DWELL & MO 高、频率运行；功率码 0，PA 低 & 关闭\\
+MARK、请求=1、段号非零，但 MO 未就绪 & 可预先锁存功率，MO 高，PA 低 & 等待\\
+以上满足，MO 就绪且功率码非零 & PA 高，按设定功率与频率控制 & 允许\\
+MARK 但请求=0、段号=0 或功率码=0 & PA 低，功率码归零或保持为零；RUN 有效时 MO 保持 & 关闭\\\bottomrule
+\end{tabularx}
+\point{四个常见误解}
+\begin{enumerate}
+\item 仅置 \code{0x0100} 没有 RUN 和 MARK，不会出光。常用完整组合为 \code{0x0301}。
+\item DWELL=2 当前被禁止出光；要停留打点，需要另外设计协议和逻辑。
+\item \(d=1\) 换算为 0，\(d=2\) 才换算为 1。非零输入不一定产生非零功率码。
+\item \code{0x0301}、非零段号与非零功率也不能越过 MO 先行、通信故障和 OP 条件。
+\end{enumerate}
+\notice{“MO 就绪”是软件计时结果，没有读取激光器就绪反馈；“允许出光”不等于已经检测到真实激光。}
+
+\newsec{启动、切段与停止时序}
+\subsection{建议先准备，再进入 MARK}
+先周期发送 \code{flags=0x0200}、\code{duty=0}，让 MO 和频率先运行；给主站预留 15 ms 准备阶段作为台架示例，再切到 MARK。15 ms 是示例余量，不是具体激光器型号的上电或预热规格。
+\begin{center}
+\begin{tikzpicture}[x=0.92cm,y=0.72cm,font=\small]
+\draw[-{Latex},navy] (0,0)--(15,0) node[right]{时间};
+\foreach \x/\t in {2/准备,7/MARK,11/RAPID,13/停止}{\draw[dashed,gray](\x,0.2)--(\x,7);\node[above,align=center]at(\x,7){\t};}
+\node[left]at(0,5.6){RUN};\draw[thick,navy](0,5.3)--(2,5.3)--(2,5.9)--(13,5.9)--(13,5.3)--(14.7,5.3);
+\node[left]at(0,4.2){MO};\draw[thick,teal](0,3.9)--(2,3.9)--(2,4.5)--(13,4.5)--(13,3.9)--(14.7,3.9);
+\node[left]at(0,2.8){功率码};\draw[thick,navy](0,2.5)--(7,2.5)--(7,3.1)--(11,3.1)--(11,2.5)--(14.7,2.5);
+\node[left]at(0,1.4){PA};\draw[thick,teal](0,1.1)--(7,1.1)--(7,1.7)--(11,1.7)--(11,1.1)--(14.7,1.1);
+\draw[<->,amber](2,6.5)--(7,6.5) node[midway,below]{MO 先行完成后再 MARK};
+\end{tikzpicture}
+\end{center}
+\small 示意图不按比例；PC6 频率在 MO 启动前紧邻启动，在停止时撤销。切段包含锁存操作，图中省略微秒级细节。\normalsize
+\subsection{第一次直接发送 MARK 会发生什么}
+有效 MARK 可先写入功率码并锁存，然后启动频率和 MO；只有 MO 计时就绪后才拉高 PA。若该 MARK 段在就绪前已经结束，整段可能没有出光。因此主站不应把首次 MARK 的起点直接当作实际光学起点。
+\subsection{RAPID、下一段 MARK 与最终停止}
+MARK 切到 RAPID 时，PA 先拉低，功率码清零；只要 prepare 持续有效，MO 和频率继续运行，MO 就绪状态保留。之后进入下一段 MARK 不必重新等待 MO 先行时间，但会更新功率与锁存。
+
+RUN=0 或 prepare 失效时，\code{ForceOff} 的顺序是：\textbf{PA 低 → MO 低 → 停 TIM3 输出 → 清 MO 就绪 → 必要时锁存功率 0}。下一次启动必须重新经历 MO 先行过程。
+\notice{初始化会设置低电平并锁存功率 0；但 MCU 复位期间尚未执行这些代码。复位和接口掉电时能否维持禁光，取决于外部电路的默认状态。}
+
+\newsec{功率锁存、频率与微秒级门控}
+\subsection{功率由 8 位总线设置}
+\begin{tabularx}{\linewidth}{@{}p{31mm}p{30mm}Y@{}}\toprule
+输入 d & 功率码 q & 含义\\\midrule
+0 / 1 & 0 / 0 & 软件不允许 PA 置高。\\
+2 & 1 & 最小非零数字码，不保证达到实际起振阈值。\\
+100 & 26 & 约 10\% 数字设定。\\
+500 & 128 & 约 50\% 数字设定。\\
+1000 及以上 & 255 & 100\% 数字设定；输入先限幅。\\\bottomrule
+\end{tabularx}
+数字百分比与实际瓦数、脉冲能量的关系需要具体激光器标定，不能仅由代码换算认定线性。
+\subsection{功率码改变时，PA 会短暂关闭}
+\begin{lstlisting}
+if command power is zero or differs from previous code:
+    PA = 0
+if power code differs:
+    write IP0..IP7
+    wait at least 5 us by DWT cycle counter
+    latch PC9 = 1
+    wait at least 5 us by DWT cycle counter
+    latch PC9 = 0
+if MO_ready and nonzero power code:
+    PA = 1
+\end{lstlisting}
+PG2--PG7 与 PD13/PD12 分两次写入，但锁存上升沿发生在数据写完并等待之后。功率码不变时，不重复锁存；上层输入变化但量化结果不变，也不会产生更新间隙。
+
+每次实际码值更新，PA 关闭持续时间至少包含两段各 5 $\mu$s 等待和执行开销。20 kHz 周期为 50 $\mu$s，约 10 $\mu$s 的间隙已经占一个周期的约 20\%；PA 不与 PC6 边沿同步，可能截断或抑制某个频率脉冲。\textbf{这不等于平均光功率下降 20\%}，实际影响取决于更新节奏和激光器输入解释。
+\subsection{PC6 的 50\% PWM 表示频率信号}
+当前 SYSCLK=168 MHz，APB1=42 MHz，TIM3 时钟为 84 MHz；分频到 1 MHz，PSC=83，ARR=49，CCR1=25。由此得到 20 kHz、50\% 占空比。\code{duty_permille} 不改变这些参数，也没有 PDO 可调频率或脉宽字段。
+\notice{20 kHz、MO 先行至少 8 ms、锁存前等待及高电平各 5 $\mu$s 都是当前固件参数。用户截图没有给出它们的允许范围；接真实激光器前仍须核对准确型号、频率范围、Pin9Lock 设置和完整时序规格。}
+
+\newsec{通信故障、复位与实时性边界}
+\subsection{序号判定不是严格的“每帧必须加一”}
+收到下一条命令时计算 \(\Delta=\mathrm{uint16}(seq_{new}-seq_{old})\)。
+\begin{tabularx}{\linewidth}{@{}p{28mm}Y@{}}\toprule
+情况 & 当前行为\\\midrule
+第一条命令 & 建立序号基准，不比较历史值。\\
+\(\Delta=1\) & 接受，65535 到 0 的正常回绕也属于此情况。\\
+\(\Delta=0\) & 接受重复序号，刷新接收时间并增加帧计数。\\
+\(\Delta>1\) & 锁存序号故障；跳号和一般倒退都会触发。\\\bottomrule
+\end{tabularx}
+\textbf{只要重复 PDO 仍在进入接收函数，冻结的序号不会自行造成超时。} 例如 PLC 计算停止，而 I/O 仍周期重发旧命令时，本应用的序号与时间检查可能继续通过。主站必须另有任务健康判断；若需要从站检测这种情况，应修改活性判定策略。
+\subsection{10 ms 是软件阈值，不能直接等同最坏关断时间}
+命令新鲜定义为已接收命令且 HAL tick 时间差 \(\leq10\)。\code{Service} 在 OP 且已经收过命令时发现过期，会锁存超时故障。输出更新也会根据新鲜条件直接撤销 prepare。
+
+更新入口包括 \code{AcceptCommand}、\code{APPL_Application} 和主循环的 \code{TrajectoryLaser_Service}。阈值采用毫秒 tick，并受调用延迟影响；仅靠“10 ms”常量无法证明从断线到 PA 低的严格时限。若在 Service 执行前旧时间戳被一条新命令刷新，未必保留一次已经跨过阈值的历史间隔。
+\subsection{故障复位和恢复建议}
+主站先发 \code{flags=0x8000}、功率 0、段号 0，确认状态故障位清除；随后发 \code{0x0000} 撤销复位，再等待新的人工启动。固件的复位条件只要求请求位为 0，\textbf{不会额外强制 RUN=0}；因此指南采用 RUN 同时清零的复位命令。
+
+退出 OP 会关闭输出并清当前 flags、功率，但不主动清除序号历史和故障锁存。重新进入 OP 后，主站应以无出光请求的复位流程重新建立基准。
+\notice{TIM3 频率由硬件产生，PA/MO 则由软件更新。DWT 锁存等待发生在关中断的业务路径中，会形成约 10 $\mu$s 加开销的临界区。HardFault 等异常处理目前是死循环，没有统一强制关光；CPU 卡死时软件超时逻辑也可能不再执行。硬件急停和独立禁光链路不能由该软件计时替代。}
+
+\newsec{主站命令流程与具体数据示例}
+\subsection{按周期发送完整命令，避免手工零散改字段}
+台架起步可用 1 ms 周期，给 10 ms 新鲜阈值留出余量；1 ms 是主站配置示例，并不是已测得的实时性保证。一次周期构造完整的四字段命令，序号在每次发送时加一；段号按加工段变化，不应每点都作为新段随意重置。
+\begin{tabularx}{\linewidth}{@{}p{27mm}p{19mm}p{19mm}p{22mm}Y@{}}\toprule
+阶段 & duty & segment & flags & 说明\\\midrule
+清故障 & 0 & 0 & 8000 & 请求=0、RUN=0；检查故障位清除。\\
+待机 & 0 & 0 & 0000 & 撤销复位，等待明确启动。\\
+准备 & 0 & 0 & 0200 & MO 与频率运行，PA 低；示例保持 15 ms。\\
+加工 & 100 & 1 & 0301 & MARK + RUN + 请求；100 仅作数字示例。\\
+空移 & 0 & 0 & 0200 & PA 低，MO 与频率保持。\\
+下一加工段 & 100 & 2 & 0301 & 不重新等待 MO，但会锁存功率。\\
+最终停止 & 0 & 0 & 0000 & 全部输出按 ForceOff 顺序关闭。\\\bottomrule
+\end{tabularx}
+\small flags 为十六进制，其余数值为十进制；每行代表一个阶段，保持期间仍每周期发送且推进 sequence。\normalsize
+\subsection{与轨迹分解结果的绑定}
+对每个调度点，主站用加工标记选择 MARK 或 RAPID；有效加工段使用非零 \code{segment_id}。只有加工许可、任务运行和位置协调条件都成立时，才下发请求位。激光从站不会自行核验这些上游条件。
+
+MO 准备应安排在首个加工点之前；准备阶段到达后续 MARK 的过程必须持续发送命令。若暂停超过允许时间又停止 PDO 更新，固件可能锁存超时；若保持 RUN=1 且持续发送 RAPID，则 MO 保持开启。两种暂停方式应由主站明确选择。
+\subsection{急停释放后不能只恢复 Pin23}
+截图要求 Pin23 从低恢复高后，先检测到新的 MO 上升沿才可恢复出光。当前固件没有读取 Pin23，因此可能仍认为 MO 已经开启。主站应保持无出光请求，撤销 RUN 使 MO 确实为低，再在外部急停状态确认恢复后重新执行准备阶段；时间要求应以完整型号手册为准。
+\notice{本节是主站流程建议，并非当前从站已内置的自动状态机。当前从站只保存最新命令，不能缓存未来加工点，也不保证振镜与激光两个从站在同一个物理时刻动作。}
+
+\newsec{TwinCAT ST 台架示例的使用方法}
+随文提供 \code{laser_slave_emission_bench.st}，包含一个功能块和 MAIN 接线示例。\textbf{仅用于断开真实激光器后的逻辑波形测试}：一次人工启动，准备 15 ms，再保持 MARK 命令 100 ms，最后回待机；连续任务仍需主站轨迹调度器。
+\subsection{接入步骤}
+\begin{enumerate}
+\item 使用当前 ESI：\path{SSC/IFOV_TrajectoryLaser.xml}，确认 RxPDO=8 字节、TxPDO=6 字节，字段类型都是 UINT。
+\item 将示例的 \code{FB_LaserEmissionBench} 建为功能块，MAIN 部分建为程序；声明区和实现区按 TwinCAT 编辑器分别粘贴，并确保工程可使用标准的 R\_TRIG、TON 功能块。
+\item 建议将 MAIN 放入 1 ms 周期任务。把 \code{qDuty/qSegment/qSequence/qFlags} 链接到四项从站输出，把三个 \code{iStatus/iSequence/iCounter} 链接到返回字段。
+\item \code{xLinkReady} 必须来自主站 I/O 的 OP、工作计数和过程数据有效性判断。示例初值为 FALSE，\textbf{不得在现场用常量 TRUE 代替通信健康判定}。
+\item 保持 \code{xBenchPermit=FALSE} 完成链接。断开真实激光器、接好仪器后再给台架许可；先按一次 Reset，确认故障消除，再按 Start。
+\item 示波器测 PA、MO、PC6 及锁存。Stop、许可撤销或链路无效都会撤销命令；主站程序不运行时，仍须依靠从站和外部硬件的停光机制。
+\end{enumerate}
+\subsection{示例状态和输出}
+\begin{tabularx}{\linewidth}{@{}p{24mm}p{28mm}Y@{}}\toprule
+状态值 & 状态 & 输出 / 转移\\\midrule
+0 & 待机 & 全零控制位，等待新的 Start 上升沿。\\
+10 & 复位握手 & flags=8000；故障位清除后回待机；超过 1 s 未完成则停在故障。\\
+20 & 准备 & flags=0200；15 ms 后进入测试 MARK。\\
+30 & 测试 MARK & flags=0301；segment=1；100 ms 后回待机。\\
+40 & 故障锁存 & flags=0000；需要链路恢复和人工 Reset。\\\bottomrule
+\end{tabularx}
+\notice{示例默认功率设定为 100\textperthousand，存在真实出光能力；台架许可不是硬件互锁。15 ms 和 100 ms 均为示例定时，实际 PA 持续时间还受采样、通信和从站条件影响。代码未在本机 TwinCAT 工程中编译，也未做硬件验证，不能作为已验收生产程序。}
+
+\newsec{排障：按证据逐层定位}
+\small
+\begin{tabularx}{\linewidth}{@{}p{30mm}YY@{}}\toprule
+现象 & 优先检查 & 判断方法\\\midrule
+完全没有输出 & 固件版本、供电、OP、PDO 映射 & 本次烧录尚未完成，先确认板上版本。检查三个返回字段是否变化及字段长度。\\
+有频率、MO 高，PA 低 & MARK、请求、段号、功率、MO 先行 & flags 通常应为 0301，段号非零，量化功率非零；等待 MO 准备完成。\\
+PA 高但没有实际激光 & 5 V 转换、接线、Pin22、急停、报警、型号设置 & EMITTING 只反映软件 PA 状态；用仪器测激光器侧电平，核对完整型号说明书。\\
+第一段缺光 & 首段前没有 MO 准备 & 首次直接 MARK 时可能被先行等待吞掉。记录首段、MO 和 PA 的相对时刻。\\
+功率变化时有短缺口 & 锁存前 PA 被关闭 & 对齐观察功率位、PC9 和 PA；确认缺口与码值变化相关。\\
+输入功率变化但无新锁存 & 8 位量化结果未变化 & 计算 q；相同 q 不重复锁存，属于当前设计。\\
+状态有 0100 & 主站跳号、倒退或重新从零开始 & 检查最近序号与主站发送记录；以无请求复位命令重新建基准。\\
+状态有 0200 & 接收间隔或服务延迟 & 同步记录 PLC 任务周期、网络、接收计数与 PA 下降沿；检查故障是否锁存。\\
+主站停算但仍持续出光 & I/O 重复发送旧 MARK & 重复序号会被接受；必须处理主站计算活性，不能只看网络仍在交换数据。\\
+急停释放后不能恢复 & 缺少新的 MO 上升沿 & 先撤销请求和 RUN，使 MO 低；核实急停解除后重新准备。\\
+重进 OP 仍有故障 & 退出 OP 不清故障历史 & 先无请求复位，再撤销复位，再人工启动。\\\bottomrule
+\end{tabularx}
+\normalsize
+\point{可参考的状态组合}
+无故障、OP、命令新鲜且 RUN 准备时，常见 \code{status=0x0007}；MARK 且 PA 已置高时，常见 \code{0x001F}；MARK 等待 MO 时可能为 \code{0x000F}。这些是字段组合示例，回传可能滞后于输出变化，不应当成每一周期必然出现的固定值。
+\point{接收计数与最近序号的正确用途}
+计数增加表明应用接收函数被调用，最近序号表示最近接收值；二者均不表示有多少轨迹点已经完成加工。尤其 \code{last_sequence} 不是与振镜同点同步完成的确认信号。
+
+\newsec{断开激光器的台架验收流程}
+\subsection{先区分测量位置}
+MCU 侧用于核对逻辑关系，激光器侧用于核对电平和接口质量。隔离接口两侧分别使用适当参考地，不得用普通示波器地夹无意跨接隔离屏障。下表所有结果均应实测记录，当前不预填“通过”。
+\small
+\begin{tabularx}{\linewidth}{@{}p{10mm}p{35mm}Yp{15mm}@{}}\toprule
+项 & 操作 & 预期 / 需记录证据 & 结果\\\midrule
+01 & 上电、复位、未进 OP & PA/MO 禁光；记录初始化前后的瞬态。 & 待测\\
+02 & OP，持续全零命令 & PA/MO 低，无运行频率；接收计数增加。 & 待测\\
+03 & RUN + RAPID & MO 高，频率约 20 kHz、50\%，PA 低。 & 待测\\
+04 & 直接 MARK 启动 & 记录 MO 上升到 PA 上升间隔及首段缺失风险。 & 待测\\
+05 & 准备后 MARK & 段号非零、功率有效后 PA 高；返回 EMITTING。 & 待测\\
+06 & 功率码测试 & 选择 d=4,8,16,31,63,125,251,502,1000，分别对应 q=1,2,4,8,16,32,64,128,255；核对位序和 PC9。 & 待测\\
+07 & 相同码 / 改变码 & 相同 q 无新锁存；改变 q 时 PA 短暂低、数据稳定后锁存上升沿。 & 待测\\
+08 & 清请求、RAPID、零功率、零段号、DWELL & 分别测试，每种情况均禁止 PA；RUN 有效时可保留 MO。 & 待测\\
+09 & 清 RUN / 退出 OP & PA 先低，再撤销 MO、频率并清功率。 & 待测\\
+10 & 中断 PDO / 断网 & 记录最后命令至 PA 低的实测最大值，以及故障状态；不能只写“10 ms”。 & 待测\\
+11 & 重复序号 / 跳号 & 重复序号继续被接受；跳号锁存故障。 & 待测\\
+12 & 故障复位 / 重进 OP & 无请求复位后故障清除；停止命令下不意外恢复。 & 待测\\
+13 & 急停与接口掉电 & 按独立硬件回路验证禁光；检查恢复后的 MO 重启流程。 & 待测\\\bottomrule
+\end{tabularx}
+\normalsize
+\point{验收记录至少保留什么}
+源码与 HEX 指纹、目标板标识、烧录校验日志、主站周期和 ESI 版本、接口转换电路、示波器接线及波形截图、故障注入步骤。真实光学验收另需实际激光型号、工艺条件和测量结果，不能以逻辑波形验收代替。
+
+\newsec{实现边界、后续完善与来源索引}
+\subsection{已存在的能力与尚缺的条件}
+\begin{tabularx}{\linewidth}{@{}p{36mm}Y@{}}\toprule
+当前源码已有 & OP/RUN/段类型门控，功率限幅与 8 位锁存，MO 先行，固定频率，序号及超时故障，无请求复位，状态回传。\\\midrule
+外部硬件需落实 & 3.3 V 至合格激光器输入电平的接口、复位默认禁光、急停和互锁、正确接地。\\\midrule
+当前没有实现 & 报警输入、急停输入回读、真实出光反馈、严格活性序号检测、硬件独立关断看门狗、逐点时间戳队列、跨从站同步完成确认。\\\bottomrule
+\end{tabularx}
+\point{建议的修改优先级}
+先落实输出电平与默认禁光；再补硬件互锁和报警回读、统一异常关断；随后处理重复序号的主站活性检测与可测的关断时限；最后按光学测量结果优化锁存间隙、功率连续性及与轨迹的同步。以上是后续建议，本文没有修改固件。
+\subsection{源码和接口依据}
+下列相对路径从 \path{从站/激光/STM32源代码/control-test/STM32F407 Ethercat} 开始：
+\begin{tabularx}{\linewidth}{@{}p{73mm}Y@{}}\toprule
+来源 & 本文核对内容\\\midrule
+\path{Core/Src/laser_control.c} & GPIO、功率换算、锁存等待、MO/PA、TIM3 参数。\\
+\path{Core/Src/trajectory_laser.c} & prepare / emit 条件、接收时间、序号、故障与复位。\\
+\path{Core/Inc/trajectory_laser.h} & 控制位、状态位、10 ms 阈值。\\
+\path{SSC/Src/SSC-Device.c} & PDO 解码、状态回传、OP 启停回调。\\
+\path{SSC/IFOV_TrajectoryLaser.xml} & 8/6 字节映射、UINT 类型、设备身份。\\
+\path{Core/Src/main.c} 与同目录 \path{stm32f4xx_it.c} & 初始化、服务入口、时钟、异常处理边界。\\
+\path{ESC/FSMCDriver.c} & LAN9252 HBI 引脚占用关系。\\\bottomrule
+\end{tabularx}
+开发板原理图：\path{从站/激光/电路图、资料/} 下的 \texttt{LAN9252+STM32F407原理图.pdf}，P2 排针区域。激光器接口依据为本会话用户提供的 JPT DB25 表格及 Note 1、Note 2；没有将本地其他型号激光器手册视为该型号规范。
+
+随文 ST 示例：\path{output/pdf/laser_slave_emission_bench.st}。本文由 XeLaTeX 编译；所有“应有波形”均需实机复核。
+
+源码与待烧录 HEX 的 SHA-256 见同目录 \path{laser_slave_emission_guide_sources.json}，用于追溯本次阅读版本；指纹不证明 HEX 与源码构建对应关系或板上版本一致。
+\end{document}

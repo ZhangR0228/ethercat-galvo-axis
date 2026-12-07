@@ -1,0 +1,68 @@
+{
+  "version": "1.0.3",
+  "date": "2026-11-18",
+  "file": "IFOV设备控制台.exe",
+  "bytes": 11803219,
+  "sha256": "855f2b84bfadf622992adcce83323980966c9db4587e39c2a403ae4dda97c564",
+  "platform": "Windows x64",
+  "onefile": true,
+  "python_required": false,
+  "twincat_ads_installation_required_for_live_connection": true,
+  "fix": "Hold-to-fire with automatic claim/prepare, release cancellation and 100 ms PLC limit; strict ADS snapshot checks retained",
+  "checks": {
+    "self-test": {
+      "successful": true,
+      "checks": 21,
+      "tests": [
+        "axis ownership",
+        "disabled axis rejects positioning",
+        "axis enable",
+        "axis bounded movement",
+        "axis out-of-range rejection",
+        "exclusive mode ownership",
+        "galvo target required before enable",
+        "galvo target and enable",
+        "galvo out-of-range rejection",
+        "zero power rejected",
+        "hold before ready does not fire",
+        "explicit new hold produces test request",
+        "test request limited to 100 ms",
+        "continued hold cannot retrigger",
+        "lost heartbeat removes ownership and request",
+        "invalid numeric rejection nan",
+        "invalid numeric rejection inf",
+        "invalid numeric rejection 1e+20",
+        "runtime path encoding checked",
+        "request wire length",
+        "status wire length"
+      ],
+      "request_bytes": 324,
+      "status_bytes": 144,
+      "hardware_accessed": false
+    },
+    "ui-test": {
+      "successful": true,
+      "mode": "demo",
+      "hardware_accessed": false,
+      "axis_button_workflow": true,
+      "laser_hold_button_workflow": true,
+      "page_count": 6,
+      "requested_width": 887,
+      "requested_height": 721,
+      "error": null
+    }
+  },
+  "source_sha256": {
+    "console.py": "c57ddc3c4fd35e123d6ff3441b7d8f838ca94eea4b54dceea21f4842f833ffd9",
+    "ifov_console/__init__.py": "05f9aa607b022813f4ae021ad2e4f9f4bb21d775e17c83023cc5ca823d948add",
+    "ifov_console/ads.py": "5e194e11231a443f440d8471850c8aea1f4b69414de3d4e3841005c80583963e",
+    "ifov_console/app.py": "3a504d559b08e1bb45b5eb9abd0bcf3a70f133566bfcab22d12eb4943d5b35d2",
+    "ifov_console/controller.py": "8aaa49c69400a19c85f1e52198ed76ee7ca4d285ff8174cab381388433ffeb0b",
+    "ifov_console/demo.py": "339c0ecc06c6c5070e8ec9232a2bffa0fb5a571faa278835ed769297df5a744c",
+    "ifov_console/hold_to_fire.py": "1bbb1d01c583ec8359084e71a2b2295314c129c27e0dda630d5421d5b49d6fb8",
+    "ifov_console/job_format.py": "5e596412b14a77f02779ba961a4e908edc24ae290231d85e49d3ca6cac8169cc",
+    "ifov_console/laser_diagnostics.py": "c2173d5b11a04fcf43d2445ab32b5c78360eaa86d5a65daf0837adf2f0108d9f",
+    "ifov_console/protocol.py": "975584f2a3e42b1724d3a42e0beacd41863c4047fa798d357bf85112418fe701",
+    "ifov_console/selftest.py": "6d5b313674b23ca332e2966c2abbc30111dd8090e16a8c5ef01f72798275210c"
+  }
+}

@@ -1,0 +1,11 @@
+{
+    "folders": [
+        {
+            "path": ".."
+        }
+    ],
+    "settings": {
+        "cmake.sourceDirectory": "${workspaceFolder}/主站/主站开源工具/联合调试主站/commissioning-tests",
+        "cmake.buildDirectory": "${workspaceFolder}/agent/build/commissioning-tests"
+    }
+}

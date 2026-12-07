@@ -1,0 +1,313 @@
+% !TeX program = xelatex
+% UTF-8. Compile twice with XeLaTeX. No external images are required.
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=16pt,headsep=7mm]{geometry}
+\usepackage{booktabs,tabularx,array,xcolor,enumitem,fancyhdr,lastpage,setspace,listings}
+\usepackage[unicode,colorlinks=true,linkcolor=navy,urlcolor=navy]{hyperref}
+
+\definecolor{navy}{HTML}{173B5B}
+\definecolor{teal}{HTML}{176B70}
+\definecolor{muted}{HTML}{526675}
+\definecolor{pale}{HTML}{EDF3F7}
+\definecolor{rulegray}{HTML}{CAD6DF}
+\definecolor{codebg}{HTML}{F6F8FA}
+\hypersetup{pdftitle={TwinCAT 自定义振镜从站测试流程},pdfauthor={IFOV 项目},pdfsubject={STM32F407 + LAN9252，原版 8 字节 RxPDO / 6 字节 TxPDO}}
+\setstretch{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=4pt,topsep=4pt,parsep=0pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.35}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\ctexset{
+  section={format=\Large\sffamily\bfseries\color{navy},beforeskip=10pt,afterskip=8pt},
+  subsection={format=\normalsize\sffamily\bfseries\color{teal},beforeskip=8pt,afterskip=4pt}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}IFOV / EtherCAT 调试手册}
+\fancyhead[R]{\small\sffamily\color{muted}原版振镜从站 · V1.0}
+\fancyfoot[L]{\footnotesize\color{muted}2026-11-06}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\note}[2]{\par\medskip\begingroup\setlength{\fboxsep}{9pt}\noindent
+  \colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-18pt\relax}
+  \textbf{\color{navy}#1}\par\small #2
+  \end{minipage}}\par\endgroup\medskip}
+\lstdefinelanguage{IECST}{
+  morekeywords={PROGRAM,VAR,END_VAR,AT,INT,UINT,BOOL,FALSE,TRUE,IF,THEN,ELSE,END_IF,LIMIT},
+  sensitive=false,morecomment=[s]{(*}{*)}
+}
+\lstset{
+  language=IECST,basicstyle=\ttfamily\fontsize{9.4}{12.3}\selectfont,
+  keywordstyle=\bfseries\color{navy},commentstyle=\color{muted},
+  backgroundcolor=\color{codebg},frame=single,rulecolor=\color{rulegray},
+  xleftmargin=3pt,xrightmargin=3pt,framesep=7pt,
+  columns=fullflexible,keepspaces=true,showstringspaces=false,
+  breaklines=true,tabsize=4,aboveskip=7pt,belowskip=7pt
+}
+
+\begin{document}
+
+{\small\sffamily\color{teal}COMMISSIONING GUIDE \quad / \quad 操作流程与验收记录}\par
+\vspace{4mm}
+{\LARGE\sffamily\bfseries\color{navy}TwinCAT 自定义振镜从站测试流程}\par
+\vspace{2mm}
+{\large STM32F407 + LAN9252 \quad / \quad XY2-100 输出验证}\par
+{\small\color{muted}文档版本：V1.0 \qquad 编制日期：2026 年 11 月 6 日}\par
+
+\note{适用范围}{本流程面向原版 8 字节 RxPDO、6 字节 TxPDO 振镜固件，操作在安装 TwinCAT 3 的电脑上进行。目标依次为：发现设备、进入 OP、验证 PDO 回传、验证 XY2-100 输出。本文不代表已经完成 TwinCAT 实机验收。}
+
+\section{测试基线与准备}
+\subsection{版本与已知证据}
+\begin{tabularx}{\linewidth}{@{}P{36mm}Y@{}}
+\toprule
+核对项目 & 本流程采用的基线 \\
+\midrule
+设备描述文件 & \code{ESI模板.xml}（原版振镜 PDO） \\
+ESI 中的身份 & Vendor：\code{0xE0000002}；Product：\code{0x26483052}；Revision：\code{0x00010000} \\
+过程数据 & RxPDO：\code{0x1601}，8 字节；TxPDO：\code{0x1A00}，6 字节 \\
+原版固件文件 & \nolinkurl{galvo_oled_laser_driver_original.hex} \\
+配套 EEPROM & \nolinkurl{lan9252_eeprom_original.bin} \\
+\bottomrule
+\end{tabularx}
+
+此前 SOEM 曾报告 1 个从站，名称为 \code{HL-IO 5.12 Beckhoff}，产品码为
+\code{0x26483052}，输出 64 bit、输入 48 bit；该次尝试最终停在
+\code{INIT}，AL 状态码为 \code{0x0000}。这说明当时链路能够发现设备，
+但尚未证明板上固件版本、TwinCAT 中的状态转换或波形输出正确。
+Vendor ID 和 Revision 还应通过实际设备信息核对。
+
+\subsection{接线与文件准备}
+\begin{enumerate}
+  \item 首次测试采用“TwinCAT 电脑 EtherCAT 网口 $\rightarrow$ 板卡 EtherCAT IN”直连；激光保持禁止出光，振镜测试位置留出安全余量。
+  \item 将原版 \code{ESI模板.xml} 复制到 TwinCAT XAE 电脑的 ESI 目录。TwinCAT 3 常用目录为 \path{C:\TwinCAT\3.1\Config\Io\EtherCAT\}；非默认安装以实际目录为准。
+  \item 检查是否存在相同 Vendor/Product/Revision、但 PDO 不同的本项目旧 XML。发现冲突时先备份，再将冲突副本移出扫描目录，保留正确版本。
+  \item 重启 XAE，或执行 \code{TwinCAT > EtherCAT Devices > Reload Device Descriptions}。本次测试使用原版描述，不混用 12 字节补偿版 ESI。
+\end{enumerate}
+
+\clearpage
+\section{扫描设备并检查 EtherCAT 状态}
+\subsection{TwinCAT 中的操作顺序}
+\begin{enumerate}
+  \item 打开或新建 TwinCAT 工程，选择实际连接板子的目标系统。进入 \code{TwinCAT > Restart TwinCAT (Config Mode)}。
+  \item 右击 \code{I/O > Devices}，选择 \code{Scan}，勾选实际连接板卡的 EtherCAT 网卡；若主站已存在，可在对应 \code{Device (EtherCAT)} 上执行扫描。
+  \item 确认 \code{Find new boxes}。出现 \code{Activate Free Run} 提示时选择 Yes，以便在 Config Mode 下交换 I/O 数据。扫描与 Free Run 操作参见资料 [1]。
+  \item 选中板子的 Box，核对产品码及 PDO 内容。名称可能来自 ESI 或 EEPROM，不能只凭名称判断版本；关键是实际身份及映射一致。
+  \item 在从站的同步配置中选择 ESI 提供的 \code{Synchron / SM-Synchron}，初测不启用 \code{DC-Synchron}。该 ESI 的 SM-Synchron 模式对应 \code{AssignActivate=0x0000}。
+  \item 展开 Outputs，确认 \code{control\_flags=0}。进入板子的 \code{Online} 页，检查 \code{Current State}；必要时依次请求 \code{Pre-Op}、\code{Safe-Op}、\code{Op}。
+\end{enumerate}
+
+\note{本阶段通过条件}{板子已出现在扫描结果中，\code{Current State=OP}，并且没有状态转换错误。\code{Requested State=OP} 只表示主站的请求，不代表从站已成功进入 OP。手工添加 Box 也不等于实际设备在线。}
+
+\subsection{按停留状态确定下一步}
+\begin{tabularx}{\linewidth}{@{}P{24mm}P{44mm}Y@{}}
+\toprule
+观察结果 & 当前能证明的内容 & 下一步检查 \\
+\midrule
+没有发现 Box & 尚未完成发现设备 & 检查所选网卡、板卡 IN 口、供电、Link 指示及网线；记录扫描错误。 \\
+Unknown Box & 已发现设备，描述未正确匹配 & 核对实际 Vendor/Product/Revision、ESI 是否加载及重复描述。 \\
+INIT & 状态初始化阶段 & 检查 AL 状态码、邮箱配置以及 STM32/SSC/HBI 响应；不能直接归因为某一项硬件故障。 \\
+PRE-OP & 可开展邮箱/SDO 诊断 & 核对 SM、PDO 分配和长度、Startup 配置以及同步模式。 \\
+SAFE-OP & 尚未确认输出运行 & 检查周期任务、有效输出数据、看门狗及 OP 请求失败信息。 \\
+OP & 已进入运行状态 & 继续核对 WcState 和应用层序号回传。 \\
+\bottomrule
+\end{tabularx}
+
+状态切换失败时，记录 \code{Current State}、\code{Requested State}、AL 状态码
+及 TwinCAT Error List 原文。\code{Clear Error} 用于清除错误标志，不能替代故障原因排查；状态页的字段和按钮说明参见资料 [2]。
+
+\clearpage
+\section{核对 PDO 并手动验证序号回传}
+\subsection{固定映射与数据方向}
+方向以 TwinCAT 为准：Outputs 是主站发往板卡的数据，Inputs 是板卡返回主站的数据。
+RxPDO 的“接收”和 TxPDO 的“发送”则以从站为参考。
+
+\begingroup\small
+\begin{tabularx}{\linewidth}{@{}P{17mm}P{24mm}Y P{13mm}P{21mm}@{}}
+\toprule
+方向 & 对象 & PDO 名称 & 类型 & PLC 变量 \\
+\midrule
+Outputs & \code{0x7010:01} & \code{galvo\_x\_code} & INT & \code{nX} \\
+Outputs & \code{0x7010:02} & \code{galvo\_y\_code} & INT & \code{nY} \\
+Outputs & \code{0x7010:03} & \code{sequence} & UINT & \code{nSeq} \\
+Outputs & \code{0x7010:04} & \code{control\_flags} & UINT & \code{nControl} \\
+\midrule
+Inputs & \code{0x6000:01} & \code{status} & UINT & \code{nStatus} \\
+Inputs & \code{0x6000:02} & \code{last\_sequence} & UINT & \code{nAck} \\
+Inputs & \code{0x6000:03} & \code{frame\_counter} & UINT & \code{nFrames} \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+每项均为 16 bit。四个输出合计 8 字节，三个输入合计 6 字节；X/Y 是有符号码值，
+不是毫米或角度。ESI 声明的 SM2 为 \code{0x1100}/8 字节，SM3 为
+\code{0x1400}/6 字节。若出现 \code{led1/led2} 或 \code{axis\_comp\_x/y}，
+应重新检查描述文件及版本，不按本流程继续使能输出。
+
+\subsection{先验证完整的应用层收发链路}
+保持 Free Run，确认从站为 OP；此时尚未由 PLC 程序周期覆盖输出。
+在相应输出变量的 \code{Online} 页使用 \code{Write...} 写入以下值：
+\begin{lstlisting}[language={}]
+galvo_x_code = 0
+galvo_y_code = 0
+control_flags = 0
+sequence = 1
+\end{lstlisting}
+
+\begin{enumerate}
+  \item 观察输入 \code{last\_sequence} 是否变为 1。
+  \item 再将输出 \code{sequence} 写为 2，观察 \code{last\_sequence} 是否跟随变为 2。
+  \item 检查诊断项 \code{WcState}（若显示）是否为 0；其含义为相应周期工作计数有效。WcState 的详细解释参见资料 [3]。
+\end{enumerate}
+
+\note{判定与限制}{序号能够回传，才表明“TwinCAT 输出、LAN9252、STM32 应用、TwinCAT 输入”这条链路完成了本项测试。此时 \code{control\_flags=0}，\code{frame\_counter} 不增加可以是正常现象。WcState 为 0 也不等于 XY2 波形已经正确。}
+
+原版程序仅在序号、目标值或控制位发生变化时接收一条新命令并启动后续输出处理。
+手动写一次适合验证回传；持续观察波形时，应使用下一页 PLC 程序周期递增序号。
+
+\clearpage
+\section{最小 PLC 测试程序}
+\begingroup
+\setstretch{1.0}
+在 \code{PLC > Add New Item} 中创建 \code{Standard PLC Project}，打开
+\code{POUs > MAIN}。以下两段分别放入声明区和程序实现区。
+代码为调试示例，需在目标 TwinCAT 环境编译、链接并完成实机验证。
+
+\subsection{MAIN 声明区}
+\begin{lstlisting}
+PROGRAM MAIN
+VAR
+    (* Outputs: link to slave RxPDO *)
+    nX       AT %Q* : INT;
+    nY       AT %Q* : INT;
+    nSeq     AT %Q* : UINT;
+    nControl AT %Q* : UINT;
+
+    (* Inputs: link to slave TxPDO *)
+    nStatus  AT %I* : UINT;
+    nAck     AT %I* : UINT;
+    nFrames  AT %I* : UINT;
+
+    (* Online test parameters *)
+    bEnable : BOOL := FALSE;
+    nXSet   : INT := 0;
+    nYSet   : INT := 0;
+END_VAR
+\end{lstlisting}
+
+\subsection{MAIN 程序实现区}
+\begin{lstlisting}
+(* Update the sequence every PLC cycle. *)
+IF nSeq = UINT#65535 THEN
+    nSeq := UINT#0;
+ELSE
+    nSeq := nSeq + UINT#1;
+END_IF;
+
+IF bEnable THEN
+    (* Initial test range: signed code units. *)
+    nX := LIMIT(INT#-100, nXSet, INT#100);
+    nY := LIMIT(INT#-100, nYSet, INT#100);
+    nControl := UINT#1;
+ELSE
+    nX := INT#0;
+    nY := INT#0;
+    nControl := UINT#0;
+END_IF;
+\end{lstlisting}
+
+\textbf{使用要点：}在线修改 \code{bEnable}、\code{nXSet}、\code{nYSet}。
+\code{nX/nY/nControl} 由程序每周期计算，不在运行时另外强制这些 PDO 输出。
+此示例的初测限幅不是设备安全限位，也不替代正式系统的通信监控和联锁。
+\endgroup
+
+\clearpage
+\section{链接、运行与 XY2-100 输出测试}
+\subsection{建立周期任务和 I/O 链接}
+\begin{enumerate}
+  \item 编译 PLC 工程，确保 \code{MAIN} 被 PLC 任务调用。通过 \code{Change Link...} 将第 3 节表中的七个 PLC 变量逐项链接到对应 PDO，检查 INT/UINT 类型及方向。
+  \item 将调用 MAIN 的 PLC 任务周期设为 \textbf{1 ms}，确认 EtherCAT 过程数据与该任务关联。该周期是主站命令更新周期，不是 XY2 串行位时钟周期。
+  \item 执行 \code{Activate Configuration}，按提示切换 TwinCAT 到 Run；然后执行 PLC \code{Login}、必要的下载和 \code{Start}。
+  \item 初始保持 \code{bEnable=FALSE}。确认 Box 为 OP、WcState 为 0，并观察 \code{nAck} 持续跟随 \code{nSeq}。界面刷新与总线不同步，不要求屏幕显示每一刻完全相等。
+\end{enumerate}
+
+\subsection{依次完成以下测试}
+\begingroup\small
+\begin{tabularx}{\linewidth}{@{}P{8mm}P{58mm}Y@{}}
+\toprule
+项 & 在线写入/操作 & 观察内容与通过条件 \\
+\midrule
+T1 & \code{bEnable=FALSE} & OP 稳定、WcState 为 0、序号持续回传；无须帧计数增长。 \\
+T2 & \code{nXSet=0}、\code{nYSet=0}；\code{bEnable=TRUE} & 检查 \code{nStatus} 的 bit0 为 1，\code{nFrames} 持续变化；示波器观察 CLK/SYNC/X/Y。 \\
+T3 & Y 保持 0；X 依次为 \code{50}、\code{0}、\code{-50}、\code{0} & 检查 X 数据或振镜响应与命令一致，并返回零码值位置。 \\
+T4 & X 保持 0；Y 依次为 \code{50}、\code{0}、\code{-50}、\code{0} & 检查 Y 通道响应，并确认没有把 X/Y 变量链接反。 \\
+T5 & 保持使能，X/Y 回零；确认后写 \code{bEnable=FALSE} & 检查控制位归零、使能状态清除及后续输出停止情况；记录实际行为。 \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\subsection{读数与波形的解释}
+\begin{itemize}
+  \item \code{control\_flags} 的 bit0（\code{0x0001}）为自定义输出使能。这里不使用 CiA402 驱动器的控制字流程（\code{0x06}、\code{0x07}、\code{0x0F}）。
+  \item \code{status} 的 bit0 为使能标志，bit1 为原版程序定义的 STALE 标志。单看状态字不能确认引脚波形或执行机构已正确动作。
+  \item \code{frame\_counter} 为 16 位计数，回绕属于正常现象；不要求每个 PLC 周期恰好加 1，也不能把计数变化当作波形验收。
+  \item 原版源码采用分批发送策略。连续命令用于触发后续输出批次；不能仅凭本流程认定输出为严格无间隙连续波形，需实测批次间隔与时序。
+\end{itemize}
+
+\textbf{停止顺序：}先在使能状态下发送零目标并确认返回，再清除使能。
+直接清除使能并不保证振镜已经物理回中。发生异常时按试验台既定方式停止。
+
+\clearpage
+\section{故障判断、记录与参考资料}
+\subsection{按证据定位}
+\begingroup\small
+\begin{tabularx}{\linewidth}{@{}P{42mm}Y@{}}
+\toprule
+现象 & 建议检查 \\
+\midrule
+能识别驱动器，板子未出现 & 在同一 TwinCAT 网口直连板子复测；检查连接端口、供电、Link 和扫描信息。驱动器正常不能证明板子链路正常。 \\
+Box 名称或 PDO 不符合预期 & 核对 EEPROM 实际身份与 ESI，检查重复描述及 8/12 字节版本混用。 \\
+停在 INIT/PRE-OP/SAFE-OP & 按第 2 节检查并记录 AL 错误；不要仅凭某个状态推断唯一故障原因。 \\
+OP 正常，序号不回传 & 检查 PLC 是否运行、PDO 变量是否链接、WcState、SM 配置和从站输出映射回调。 \\
+序号回传，帧计数不变 & 检查使能位、序号更新、XY2 服务函数及 DMA 返回；禁用时帧计数不变可为正常。 \\
+帧计数变化，波形/运动异常 & 检查实际测试点、引脚复用、差分接口、线缆和振镜输入；用示波器验证时序与数据。 \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\subsection{建议保存的测试记录}
+\begin{tabularx}{\linewidth}{@{}P{41mm}Y@{}}
+\toprule
+记录项 & 填写内容 \\
+\midrule
+环境与版本 & TwinCAT Build、目标电脑/网卡、接线、固件和 ESI 文件名/哈希。 \\
+设备与通信 & 实际 Vendor/Product/Revision，PDO 长度，Current State，AL 错误及 WcState。 \\
+功能结果 & T1--T5 的结果，序号跟随、使能状态、帧计数及异常描述。 \\
+波形证据 & CLK/SYNC/X/Y 截图，测量点、时基、位时钟及批次间隔。 \\
+\bottomrule
+\end{tabularx}
+
+\subsection{资料来源与编译方式}
+\begingroup\small
+[1] Beckhoff：\href{https://infosys.beckhoff.com/content/1033/ethercatsystem/2584719371.html}{TwinCAT 3：扫描、Free Run 与 PLC 工程配置}。\par
+[2] Beckhoff：\href{https://infosys.beckhoff.com/content/1033/tc3_io_intro/1345269771.html}{Online：EtherCAT 从站状态页}。\par
+[3] Beckhoff：\href{https://infosys.beckhoff.com/content/1033/tcsystemmanager/1089009035.html}{Additional Diagnostic information：WcState 与状态诊断}。\par
+项目依据：原版 \code{ESI模板.xml}、原版工程的 \nolinkurl{galvo_xy2_100.c/.h}、
+\nolinkurl{SSC-Device.c} 以及固件备份目录的 \code{README.md}。
+ESI 文件在工作区中的位置为：\par
+\path{从站/振镜/STM32源代码/galvo-control-system/commissioning/slave/}\par
+\code{lan9252-stm32f407vet6} （successdemo）\code{/ESI}模板\code{.xml}\par
+\endgroup
+
+本文件使用 UTF-8 编码，采用 \code{ctexart} 和 Fandol 字体，无外部图片依赖。
+用 XeLaTeX 编译两次以更新页码引用；Overleaf 中选择 XeLaTeX：
+\begin{lstlisting}[language={},basicstyle=\ttfamily\fontsize{8.5}{11}\selectfont]
+xelatex twincat_custom_galvo_slave_test_guide.tex
+xelatex twincat_custom_galvo_slave_test_guide.tex
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,80 @@
+IFOV 联动控制工程 · 开始使用
+
+正式解决方案：工程\IFOV_Controller.sln
+在 TwinCAT XAE 的“文件 → 打开 → 项目/解决方案”中打开它。
+本机已通过 TwinCAT 3.1.4024.79 / Release / TwinCAT RT (x64) 编译。
+PLC 和 NC SAF 都是 1 ms；实际网卡、从站与长轴驱动器尚未接入。
+
+如果切换/关闭工程时出现“是否保存对以下各项的更改”，选择“保存”或“是/全部保存”。
+这是工程修改的保存确认。正式解决方案以本文件上面的“工程”目录为准。
+
+一、先准备作业文件
+
+在本目录打开 PowerShell，执行：
+  python -X utf8 tools/prepare_job.py --output E:\IFOV\agent\jobs\sample.ifov
+
+已为本机生成上述文件。它来自轨迹规划软件的最新 CSV，含 7155 点、5143 个
+计划出光点、11 个连续加工区间。首尾关光，文件总长 343472 字节。
+换电脑或其他盘符时，重新指定本地英文路径，并修改 GVL_IFOV.sJobFile。
+
+二、TwinCAT 中怎样装载和查看数据
+
+PLC 程序运行后，在 GVL_IFOV 中用“写入值”操作以下变量；BOOL 命令均按
+FALSE → TRUE → FALSE 给一次脉冲。当前工程尚未由本次工作激活或下载。
+装载/预览可在没有从站就绪信号的情况下进行；启动运动的条件另行检查。
+
+  sJobFile = 'E:\IFOV\agent\jobs\sample.ifov'
+  xLoadAllowed = TRUE 时，对 xLoad 给脉冲。
+  等待 xLoadBusy = FALSE、xJobReady = TRUE、udiLoadError = 0。
+  示例 udiPointCount = 7155、udiLaserPointCount = 5143。
+  udiFirstLaserIndex = 251、udiLastLaserIndex = 5403。
+  udiPreviewIndex = 3000 时，stPreview.udiIndex = 3000、stPreview.usLaser = 1。
+
+stPreview 仅供查看；改变预览索引不会移动轴、振镜或请求出光。
+首点及开始的准备点计划请求为 0，这是正常的空走/保持区间。
+xCommandedLaser 表示实际输出请求，与离线的 stPreview.usLaser 分别显示。
+
+三、接入实际设备后怎样运行
+
+1. 在 MOTION → NC_IFOV SAF → Axes → Axis_X 的设置中，使用“Link To PLC”
+   选择 IFOV_PLC 的 GVL_IFOV.Axis；再把 Axis_X 连接实际长轴驱动器。
+   本工程只实现一根长轴。现场确定哪台驱动器对应长轴，完成回零、行程、
+   方向、丝杠/编码器比例和 CSP 调试，以 mm、mm/s、mm/s² 为单位。
+2. 按 README.txt 表格绑定振镜、激光 PDO 和主站/从站诊断。振镜选择原版
+   8 字节 RxPDO；仓库 12 字节补偿开发版不能直接使用此映射。
+3. 初次联动保持 xLaserMode=FALSE、xLaserPermit=FALSE，确认实际禁止出光。
+   填写 stConfig 中的轴范围、跟随误差、振镜代码/mm、零点、码范围和动态参数。
+   Verified/Linked 变量只在对应实际条件核实后设置。
+4. 对 xValidate 给脉冲，等待 xPreflightOk=TRUE。
+   若失败，看 uiPreflightError、udiBadPoint；更改 stConfig 后须重新 Validate。
+5. 总线 OP 且回执持续更新后，对 xReset 给脉冲，等待 xLaserOffConfirmed=TRUE。
+   确认 xBusQualified、xGalvoQualified 正常后，人工设置 xAxisEnable、xMotionPermit。
+6. 对 xStart 给脉冲。状态顺序：
+   0 空闲 → 20 首点预定位 → 30 准备 → 40 播放 → 50 尾点/关光确认 → 60 释放 → 0。
+   结束后 xDone=TRUE。按 xStop 会中止，完成后 xAborted=TRUE；下一次从首点开始。
+7. 故障显示 uiFault、uiLaserFault、udiNcError、uiPlayerError。消除原因、确认
+   停稳和关光后复位，再人工 Start。若激光和协调器同时故障，先复位激光并
+   等待关光确认，再给一次 Reset 清协调器锁存。
+
+出光模式需要另外核实硬件允许、独立心跳关断保护和实际光学时序，再设置
+xLaserMode、xLaserPermit 及 uiPowerSet（2..1000，启动时锁存）。当前激光固件
+重复序号仍刷新超时，不能凭这个超时证明 PLC 冻结时会关光，因此
+xLaserHeartbeatProtectionVerified 默认 FALSE。原振镜的突发 DMA 也尚未证明
+每 1 ms 物理执行一点。相关限制和待测项详见 README.txt。
+
+四、已验证和未验证的范围
+
+已验证：正式工程原生 Build 通过；13 个对象与 ST 源码一致；编译后的数据
+布局匹配 32/48 字节文件格式；24 个离线回归用例通过，包括 7155 点完整播放。
+未验证：真实 PLC 文件读写执行、轴停止交接、实际 PDO、运动、出光与物理同步。
+
+复现离线检查：python -X utf8 tools/verify_offline.py
+检查现有编译证据：python -X utf8 tools/verify_native_artifacts.py
+重新原生编译（同一已安装环境，建立独立 XAE 实例，不激活运行时）：
+  powershell -STA -File tools/xae_strong.ps1 -Action IsolatedBuild -SolutionPath "正式解决方案绝对路径"
+
+需要在新的可见 XAE 窗口中打开本工程并构建时，在本目录执行：
+  powershell -STA -File tools/xae_strong.ps1 -Action NewWindow
+该操作保留新窗口供人工查看编译提示。
+
+详细入口：README.txt、工程验收报告.html、离线验证报告.html。

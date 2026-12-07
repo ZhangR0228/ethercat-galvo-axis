@@ -1,0 +1,7 @@
+优先打开 工程/IFOV_Controller.sln，完整工程已通过本机 XAE 编译。
+以下仅供导入其他工程时使用：
+1. 新建空的 TwinCAT PLC 工程。
+2. 添加 Tc2_Standard、Tc2_System、Tc2_EtherCAT、Tc2_MC2、Tc3_Module。
+3. Add Existing Item 导入 DUT、GVL、POU 目录中的对象。
+4. MAIN_IFOV 只调用一次，放入 1 ms 且与 NC SAF 同步的任务。
+5. Build 后再按 README.txt 链接 Axis 和 PDO；不要直接激活未配置的工程。

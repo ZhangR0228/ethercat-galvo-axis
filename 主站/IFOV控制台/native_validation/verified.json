@@ -1,0 +1,410 @@
+{
+  "native_compiled": true,
+  "last_build_info": 0,
+  "messages": [],
+  "cycle_us": 1000,
+  "axis_count": 1,
+  "layouts": {
+    "ST_IFOV_HmiRequest": {
+      "bytes": 368,
+      "fields": {
+        "udiMagic": {
+          "offset": 0,
+          "bytes": 4
+        },
+        "uiVersion": {
+          "offset": 4,
+          "bytes": 2
+        },
+        "uiMode": {
+          "offset": 6,
+          "bytes": 2
+        },
+        "udiSession": {
+          "offset": 8,
+          "bytes": 4
+        },
+        "udiHeartbeat": {
+          "offset": 12,
+          "bytes": 4
+        },
+        "udiCommandId": {
+          "offset": 16,
+          "bytes": 4
+        },
+        "uiCommand": {
+          "offset": 20,
+          "bytes": 2
+        },
+        "uiFlags": {
+          "offset": 22,
+          "bytes": 2
+        },
+        "lrPosition": {
+          "offset": 24,
+          "bytes": 8
+        },
+        "lrVelocity": {
+          "offset": 32,
+          "bytes": 8
+        },
+        "lrStep": {
+          "offset": 40,
+          "bytes": 8
+        },
+        "lrGalvoX": {
+          "offset": 48,
+          "bytes": 8
+        },
+        "lrGalvoY": {
+          "offset": 56,
+          "bytes": 8
+        },
+        "uiPower": {
+          "offset": 64,
+          "bytes": 2
+        },
+        "uiSegment": {
+          "offset": 66,
+          "bytes": 2
+        },
+        "udiLaserOnMs": {
+          "offset": 68,
+          "bytes": 4
+        },
+        "sJobFile": {
+          "offset": 72,
+          "bytes": 256
+        },
+        "uiCoordinateFrame": {
+          "offset": 328,
+          "bytes": 2
+        },
+        "lrWorkXMin": {
+          "offset": 330,
+          "bytes": 8
+        },
+        "lrWorkYMin": {
+          "offset": 338,
+          "bytes": 8
+        },
+        "lrWorkXMax": {
+          "offset": 346,
+          "bytes": 8
+        },
+        "lrWorkYMax": {
+          "offset": 354,
+          "bytes": 8
+        },
+        "iAxisDirection": {
+          "offset": 362,
+          "bytes": 2
+        },
+        "iGalvoDirectionX": {
+          "offset": 364,
+          "bytes": 2
+        },
+        "iGalvoDirectionY": {
+          "offset": 366,
+          "bytes": 2
+        }
+      }
+    },
+    "ST_IFOV_HmiStatus": {
+      "bytes": 270,
+      "fields": {
+        "udiMagic": {
+          "offset": 0,
+          "bytes": 4
+        },
+        "uiVersion": {
+          "offset": 4,
+          "bytes": 2
+        },
+        "uiMode": {
+          "offset": 6,
+          "bytes": 2
+        },
+        "udiOwnerSession": {
+          "offset": 8,
+          "bytes": 4
+        },
+        "udiAckSession": {
+          "offset": 12,
+          "bytes": 4
+        },
+        "udiAckCommand": {
+          "offset": 16,
+          "bytes": 4
+        },
+        "uiResult": {
+          "offset": 20,
+          "bytes": 2
+        },
+        "uiGateReject": {
+          "offset": 22,
+          "bytes": 2
+        },
+        "udiFlags": {
+          "offset": 24,
+          "bytes": 4
+        },
+        "udiScan": {
+          "offset": 28,
+          "bytes": 4
+        },
+        "uiCoordinatorState": {
+          "offset": 32,
+          "bytes": 2
+        },
+        "uiCoordinatorFault": {
+          "offset": 34,
+          "bytes": 2
+        },
+        "uiLaserState": {
+          "offset": 36,
+          "bytes": 2
+        },
+        "uiLaserFault": {
+          "offset": 38,
+          "bytes": 2
+        },
+        "udiNcError": {
+          "offset": 40,
+          "bytes": 4
+        },
+        "udiPointCount": {
+          "offset": 44,
+          "bytes": 4
+        },
+        "udiPointIndex": {
+          "offset": 48,
+          "bytes": 4
+        },
+        "udiLoadError": {
+          "offset": 52,
+          "bytes": 4
+        },
+        "uiPreflightError": {
+          "offset": 56,
+          "bytes": 2
+        },
+        "uiAxisEcState": {
+          "offset": 58,
+          "bytes": 2
+        },
+        "uiGalvoEcState": {
+          "offset": 60,
+          "bytes": 2
+        },
+        "uiLaserEcState": {
+          "offset": 62,
+          "bytes": 2
+        },
+        "uiGalvoStatus": {
+          "offset": 64,
+          "bytes": 2
+        },
+        "uiGalvoAck": {
+          "offset": 66,
+          "bytes": 2
+        },
+        "uiGalvoFrames": {
+          "offset": 68,
+          "bytes": 2
+        },
+        "uiLaserStatus": {
+          "offset": 70,
+          "bytes": 2
+        },
+        "uiLaserAck": {
+          "offset": 72,
+          "bytes": 2
+        },
+        "uiLaserFrames": {
+          "offset": 74,
+          "bytes": 2
+        },
+        "lrAxisPos": {
+          "offset": 76,
+          "bytes": 8
+        },
+        "lrAxisVel": {
+          "offset": 84,
+          "bytes": 8
+        },
+        "lrGalvoX": {
+          "offset": 92,
+          "bytes": 8
+        },
+        "lrGalvoY": {
+          "offset": 100,
+          "bytes": 8
+        },
+        "lrAxisMin": {
+          "offset": 108,
+          "bytes": 8
+        },
+        "lrAxisMax": {
+          "offset": 116,
+          "bytes": 8
+        },
+        "lrAxisVmax": {
+          "offset": 124,
+          "bytes": 8
+        },
+        "uiPower": {
+          "offset": 132,
+          "bytes": 2
+        },
+        "uiPulseRemainingMs": {
+          "offset": 134,
+          "bytes": 2
+        },
+        "udiLaserPointCount": {
+          "offset": 136,
+          "bytes": 4
+        },
+        "udiCapabilities": {
+          "offset": 140,
+          "bytes": 4
+        },
+        "udiLaserInhibit": {
+          "offset": 144,
+          "bytes": 4
+        },
+        "uiPulseState": {
+          "offset": 148,
+          "bytes": 2
+        },
+        "uiPulseDurationMs": {
+          "offset": 150,
+          "bytes": 2
+        },
+        "udiWorkspaceFlags": {
+          "offset": 152,
+          "bytes": 4
+        },
+        "udiWorkspaceRevision": {
+          "offset": 156,
+          "bytes": 4
+        },
+        "lrAxisOrigin": {
+          "offset": 160,
+          "bytes": 8
+        },
+        "lrGalvoOriginX": {
+          "offset": 168,
+          "bytes": 8
+        },
+        "lrGalvoOriginY": {
+          "offset": 176,
+          "bytes": 8
+        },
+        "lrWorkXMin": {
+          "offset": 184,
+          "bytes": 8
+        },
+        "lrWorkYMin": {
+          "offset": 192,
+          "bytes": 8
+        },
+        "lrWorkXMax": {
+          "offset": 200,
+          "bytes": 8
+        },
+        "lrWorkYMax": {
+          "offset": 208,
+          "bytes": 8
+        },
+        "lrWorkX": {
+          "offset": 216,
+          "bytes": 8
+        },
+        "lrWorkY": {
+          "offset": 224,
+          "bytes": 8
+        },
+        "lrGalvoMinX": {
+          "offset": 232,
+          "bytes": 8
+        },
+        "lrGalvoMaxX": {
+          "offset": 240,
+          "bytes": 8
+        },
+        "lrGalvoMinY": {
+          "offset": 248,
+          "bytes": 8
+        },
+        "lrGalvoMaxY": {
+          "offset": 256,
+          "bytes": 8
+        },
+        "iAxisDirection": {
+          "offset": 264,
+          "bytes": 2
+        },
+        "iGalvoDirectionX": {
+          "offset": 266,
+          "bytes": 2
+        },
+        "iGalvoDirectionY": {
+          "offset": 268,
+          "bytes": 2
+        }
+      }
+    }
+  },
+  "original_player_unchanged": true,
+  "plc_runtime_executed": false,
+  "physical_io_bound": false,
+  "hardware_activated": false,
+  "source_sha256": {
+    "plc/DUT/ST_IFOV_Config.st": "105451016e3dd6d5c98adaa1f544a05d25be898195ed6d036298e2ce443e749f",
+    "plc/DUT/ST_IFOV_HmiRequest.st": "b314ad532476afa0386dfd4a0170ce3d94807bc6244cfde068fc06010d633140",
+    "plc/DUT/ST_IFOV_HmiStatus.st": "eec84583d7ccbfd22fd3f944d705b2a222920b55570d84bc5dd5fd34f4ebfa57",
+    "plc/GVL/GVL_IFOV_HMI.st": "4989dbbbcf0db712e65f9083ff644e648c036629b7a0bbc3e1e9091f655f375d",
+    "plc/POU/F_IFOV_HmiNumberOk.st": "643caa45e8e410b9b3545a2924d37d6254a683deb0f2a8b96f80646bc3569c87",
+    "plc/POU/F_IFOV_WorkPointInside.st": "f9142bcbd142e65e8d5584f44802f7db0ceacca649c6d03164d005a9bf430ea4",
+    "plc/POU/FB_IFOV_HmiGate.st": "afcaa05cd47e75f1179c14efbb9ce40d8cc8dc525064a0fd5b310313ef044faf",
+    "plc/POU/FB_IFOV_LaserStream.st": "74af59ecc3841b34b498d4cf05b0e9bdde650dadbb4c1e530936dca5b03517ac",
+    "plc/POU/FB_IFOV_ManualAxis.st": "4c7c90633ad41b5dcb799bfaed89e1d199d2c6fe62cf1d646dd4c898c74b889a",
+    "plc/POU/FB_IFOV_Preflight.st": "f7324292362607a229a0d736ec918fbf64fdc01654302295c863902554d1d272",
+    "plc/POU/FB_IFOV_TestPulse.st": "474bc2c99abe132bffe2d8d83e6ba432666a06724040b710eb09189c0f08f89f",
+    "plc/POU/FB_IFOV_Workspace.st": "d22d9c390ffaf9cbed183da987fb8dfeb8f7ed99b4ee9ee2979d4773808b5275",
+    "plc/POU/MAIN_IFOV.st": "1595d6cbbf5c4df752d792179fc7381d8ce67745d5763694afcb4b79c87ef296",
+    "plc/POU/MAIN_IFOV_CONSOLE.st": "07d038c3b3b1e1997883f96687b0cfb979a22ed0b1e6dcf1648a2a047cb0c017"
+  },
+  "artifact_sha256": {
+    "工程/IFOV_Console.sln": "8cc892dd6716d2c901684d53f75066ae5a0b42229f44c2a7f831cf33ee73d37c",
+    "工程/IFOV_Controller/_Boot/TwinCAT RT (x64)/Plc/Port_851.app": "d1a007d1f7450c5d7ee71a813fbba2462f6db1394158ae273e6d03b347ca9961",
+    "工程/IFOV_Controller/IFOV_Controller.tsproj": "0cb3a5eea33e7e699005dfdd8eac61b28c3d4be886df6d34119c10a4a36c5f93",
+    "工程/IFOV_Controller/IFOV_PLC/DUTs/ST_IFOV_Config.TcDUT": "98eb7a2bd5000b6aed0467f8ab44d851184c087102df5c369a50e05d34b6e6a0",
+    "工程/IFOV_Controller/IFOV_PLC/DUTs/ST_IFOV_Header.TcDUT": "47045c0cef2d8f093964433133bc909ce24c219409a13eb29364214f0b29163f",
+    "工程/IFOV_Controller/IFOV_PLC/DUTs/ST_IFOV_HmiRequest.TcDUT": "ec22c7a48401341af83beda176c16f4b701e5364b9694641419d9b73687852cd",
+    "工程/IFOV_Controller/IFOV_PLC/DUTs/ST_IFOV_HmiStatus.TcDUT": "bd551c3c39c183c8ce073428a92d0daf97d5472676d026cae87a6d7f094a3589",
+    "工程/IFOV_Controller/IFOV_PLC/DUTs/ST_IFOV_Point.TcDUT": "f8748efea55e9b349b3f95d05bbb7db6e4b44c34ce8b5d718e746dce9b40b7a6",
+    "工程/IFOV_Controller/IFOV_PLC/GVLs/GVL_IFOV.TcGVL": "819eb88a96b21c9c5850bf1d30e8c24ed84e101f83abbddad1492fedb9a83fb5",
+    "工程/IFOV_Controller/IFOV_PLC/GVLs/GVL_IFOV_HMI.TcGVL": "09136f3ca860339cc1a73c799605ee2965e8999487c0a8531d164ff74e87b203",
+    "工程/IFOV_Controller/IFOV_PLC/IFOV_PLC.plcproj": "4c208ea720f773efc706afd8fb359df9037f14ff6eb935ac575deb4c0090170f",
+    "工程/IFOV_Controller/IFOV_PLC/IFOV_PLC.tmc": "1bf9cfebb6a8c742ee59d896b99a62630627c1f57fca3b6a9a2dc961f04ba0b0",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/F_IFOV_Crc32Byte.TcPOU": "1fab6c2642528ab08988af2371b5d9cdfa1d4328fdddfcb9320740340807ca4d",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/F_IFOV_HmiNumberOk.TcPOU": "18887f9425c90396eb03a5173c9ecc2acd8db77f59f64f023506e6792675d82a",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/F_IFOV_WorkPointInside.TcPOU": "cd49526e75c598c20f77d988cf2efd203c11d6fe2caf3d50521bbe77190057bd",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_Coordinator.TcPOU": "3cccedf9c0167c89dd444f741f7012252c6c20c46ea77c0d0917c74a84c78453",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_FileLoader.TcPOU": "5888f38d7fcbe10605b35ed6ba6f826eabb0e6b814e45a06b55b78207b3980ae",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_GalvoLink.TcPOU": "66b421bb95a8d95fbdc4689d7392e674cc41ddd54f6979512d380b15f91f6eff",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_HmiGate.TcPOU": "9030a713e77ab2dab8a29dfbd1540614cc1c6bb429e07fbcd651d635df9470d5",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_LaserStream.TcPOU": "4a0fff0abab0561c936b11cefab5f392c9fbd27da9d14681afc5f1602ca86e3f",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_ManualAxis.TcPOU": "ab977c157df2304a4f5bd8f700264195428c31e7015c6e4f1fe7b14e16df2d2c",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_NcAdapter.TcPOU": "fa9ac0211c5fd1cc19f7d2ed16737b71d9626a08dee0ea031c20a1546def9b7e",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_Player.TcPOU": "6cca802e04e2d3a85b876e354dde184e416194c60ff97af1868cd3e944b882f6",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_Preflight.TcPOU": "7624244d6d40cf5f15622d418bb6a6eaf524764be7aa5227cd6d13d752f1c00b",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_TestPulse.TcPOU": "8be57e55b9cffd627bf9fe94a81b605d528ac6014a7675439fe4be4f3289ba6e",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/FB_IFOV_Workspace.TcPOU": "1b08500324480135f55b75cb1ad2f2fb7f4cfb3ec3bcac7d6cf8d08ea5d62a8e",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/MAIN.TcPOU": "f68427552a28d3faa35ab25a98b5de8eec36229aabaf8e72cc0a07eae9ba157d",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/MAIN_IFOV.TcPOU": "0de62e1359487ecb05f2691e35d0e12124b49885d2acadcb3e38c94fd03acf49",
+    "工程/IFOV_Controller/IFOV_PLC/POUs/MAIN_IFOV_CONSOLE.TcPOU": "eba275591314f810df942f4cf454eea12f556659ff85ad7df9f1c88db7829ba2"
+  }
+}

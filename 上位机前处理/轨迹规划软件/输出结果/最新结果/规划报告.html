@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>SVG 轨迹规划结果</title>
+<style>body{max-width:1200px;margin:32px auto;padding:0 24px;color:#20364c;background:#f4f7fa;font:15px/1.7 "Microsoft YaHei",sans-serif}
+h1{font-size:28px}a{color:#087c85}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards div,section{background:white;border:1px solid #dfe6ed;border-radius:8px;padding:18px}
+.cards span{display:block;color:#63758a}strong{font-size:22px}img{width:100%;height:auto}section{margin:18px 0}table{border-collapse:collapse;width:100%}td{padding:8px;border-bottom:1px solid #e3e9ee}.state{color:#087e68}
+</style><body><h1>SVG 轨迹规划与分解结果</h1>
+<p>输入：07_纯线_折角圆弧测试.svg · 宽度 112 mm · 生成时间 2026-11-13T20:49:04+08:00</p>
+<p class="state">离线约束检查通过</p><div class="cards"><div><span>采样周期</span><strong>1000 μs</strong></div><div><span>周期点数</span><strong>7,155</strong></div><div><span>总时长</span><strong>7.154 s</strong></div><div><span>最高目标速度</span><strong>39.980 mm/s</strong></div><div><span>最大离散加速度</span><strong>475.484 mm/s²</strong></div><div><span>出光被约束抑制</span><strong>0 周期</strong></div></div>
+<section><h2>轨迹与速度</h2><img src="规划图.png" alt="轨迹、速度和分解结果"></section>
+<section><h2>检查结果</h2><table><tr><td>振镜视场不满足</td><td>0</td></tr><tr><td>振镜速度不满足</td><td>0</td></tr><tr><td>长轴约束/限幅</td><td>0</td></tr><tr><td>最大位置重构误差 / mm</td><td>0.000e+00</td></tr><tr><td>最大速度重构误差 / mm/s</td><td>3.553e-15</td></tr><tr><td>末端收敛检查</td><td>通过</td></tr><tr><td>末端长轴速度 / mm/s</td><td>-0.005073</td></tr><tr><td>额外末端保持周期</td><td>1500</td></tr><tr><td>离散校验的额外时间缩放倍数</td><td>1.0000</td></tr></table></section>
+<section><h2>输出文件</h2><p><a href="周期序列.csv">每周期分解序列 CSV</a> · <a href="目标采样.csv">目标采样 CSV</a> · <a href="规划信息.json">参数与校验记录</a> · <a href="轨迹数据.npz">完整数值数组</a></p>
+<p>每行对应一个周期。位置单位 mm，速度 mm/s，加速度 mm/s²；time_us 为整数微秒时间戳。laser_request 是规划指令，laser_on 是 MPC 约束门控后的结果。</p></section>
+<section><h2>计算范围</h2><p>采用曲率限速、前后向加减速和尖角精确停止；未限制加加速度（jerk）。已检查离散位置二阶差分和速度一阶差分的加速度。静止点与子路径间空移不请求出光。末端会按需延长关光保持，检查长轴速度与振镜 X 偏移是否在阈值内收敛。</p>
+<p>结果为离线运动序列，未发送 EtherCAT 报文。主站需匹配周期、坐标、驱动器计数与振镜标定，再实现文件回放。代数重构误差不代表实机跟随精度，离线门控不替代硬件联锁。</p><ul></ul></section></body></html>

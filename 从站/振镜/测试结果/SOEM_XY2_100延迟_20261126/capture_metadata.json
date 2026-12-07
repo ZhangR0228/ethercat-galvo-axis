@@ -1,0 +1,7 @@
+{
+  "device_type": "LOGIC",
+  "digital_sample_rate_hz": 16000000,
+  "start_request_before_utc_ns": 1795662309464009500,
+  "start_request_return_utc_ns": 1795662309547792800,
+  "probe_gate_utc_ns": 1795662309998170900
+}

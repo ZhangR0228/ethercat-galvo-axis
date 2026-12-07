@@ -1,0 +1,9 @@
+connect
+r
+h
+loadfile E:\IFOV\从站\激光\固件\最新固件\JP4\trajectory_laser_db25_jp4.hex
+verifybin E:\IFOV\从站\激光\测试结果\2026-11-12_jp4_jlink\expected_0.bin, 0x08000000
+savebin E:\IFOV\从站\激光\测试结果\2026-11-12_jp4_jlink\post_flash.bin, 0x08000000, 0x80000
+r
+g
+exit

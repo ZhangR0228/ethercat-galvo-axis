@@ -1,0 +1,4 @@
+TINC^NC_IFOV SAF^Axes^Axis_X
+TINC^NC_IFOV SAF^Axes^Axis_X^Enc
+TINC^NC_IFOV SAF^Axes^Axis_X^Drive
+TINC^NC_IFOV SAF^Axes^Axis_X^Ctrl

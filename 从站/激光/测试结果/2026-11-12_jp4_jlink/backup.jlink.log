@@ -1,0 +1,197 @@
+T7FA8 000:000.486   SEGGER J-Link V8.96 Log File
+T7FA8 000:000.635   DLL Compiled: Dec 18 2025 16:46:38
+T7FA8 000:000.647   Logging started @ 2026-11-12 10:30
+T7FA8 000:000.657   Process: D:\keil5\Core\ARM\Segger\JLink.exe
+T7FA8 000:000.670 - 0.667ms 
+T7FA8 000:000.760 JLINK_SetWarnOutHandler(...)
+T7FA8 000:000.772 - 0.013ms 
+T7FA8 000:000.793 JLINK_ExecCommand("SuppressGUI = 1", ...). 
+T7FA8 000:000.807 - 0.014ms returns 0x00
+T7FA8 000:000.822 JLINK_OpenEx(...)
+T7FA8 000:019.194   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
+T7FA8 000:020.739   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
+T7FA8 000:023.901   Hardware: V7.00
+T7FA8 000:023.917   S/N: 4294967295
+T7FA8 000:023.922   OEM: SEGGER
+T7FA8 000:023.927   Feature(s): RDI,FlashDL,FlashBP,JFlash,GDB
+T7FA8 000:024.501   Bootloader: (FW returned invalid version)
+T7FA8 000:025.649   TELNET listener socket opened on port 19021
+T7FA8 000:025.737 - 24.912ms returns "O.K."
+T7FA8 000:025.796 JLINK_SetFlashProgProgressCallback(...)
+T7FA8 000:025.803 - 0.006ms 
+T7FA8 000:025.809 JLINK_GetFirmwareString(...)
+T7FA8 000:025.813 - 0.003ms 
+T7FA8 000:025.821 JLINK_GetHardwareVersion()
+T7FA8 000:025.828 - 0.008ms returns 70000
+T7FA8 000:025.839 JLINK_GetHWInfo(...)
+T7FA8 000:026.257 - 0.418ms returns 0
+T7FA8 000:026.280 JLINK_GetSN()
+T7FA8 000:026.285 - 0.004ms returns -1
+T7FA8 000:026.291 JLINK_GetOEMString(...)
+T7FA8 000:026.302 JLINK_EMU_GetCurrConnectionInfo()
+T7FA8 000:026.306 - 0.004ms returns 0
+T7FA8 000:026.312 JLINK_EMU_HasCapEx(0x00000026)
+T7FA8 000:026.318 - 0.006ms returns 0
+T7FA8 000:026.323 JLINK_GetEmuCaps()
+T7FA8 000:026.326 - 0.003ms returns 0x88EA5833
+T7FA8 000:026.331 JLINK_GetEmuCaps()
+T7FA8 000:026.335 - 0.003ms returns 0x88EA5833
+T7FA8 000:026.341 JLINK_GetHWStatus(...)
+T7FA8 000:026.763 - 0.422ms returns 0
+T7FA8 000:026.784 JLINK_EMU_HasCapEx(0x00000044)
+T7FA8 000:026.788 - 0.004ms returns 0
+T7FA8 000:026.797 JLINK_DEVICE_GetIndex(sDeviceName = STM32F407ZE)
+T7FA8 000:038.150   Ref file found at: D:\keil5\Core\ARM\Segger\JLinkDevices.ref
+T7FA8 000:038.224   REF file references invalid XML file: D:\driver\JLink_V896\JLinkDevices.xml
+T7FA8 000:038.299 - 11.502ms returns 10426
+T7FA8 000:038.311 JLINK_ExecCommand("device=STM32F407ZE", ...). 
+T7FA8 000:039.623   Device "STM32F407ZE" selected.
+T7FA8 000:057.465 - 19.147ms returns 0x00
+T7FA8 000:057.527 JLINK_EnableLog(...)
+T7FA8 000:057.539 - 0.012ms 
+T7FA8 000:057.549 JLINK_GetEmuCaps()
+T7FA8 000:057.554 - 0.004ms returns 0x88EA5833
+T7FA8 000:057.561 JLINK_TIF_GetAvailable(...)
+T7FA8 000:058.010 - 0.449ms 
+T7FA8 000:058.034 JLINK_TIF_Select(JLINKARM_TIF_SWD)
+T7FA8 000:059.226 - 1.198ms returns 0x00
+T7FA8 000:059.245 JLINK_IsConnected()
+T7FA8 000:059.249 - 0.004ms returns FALSE
+T7FA8 000:059.254 JLINK_SetSpeed(1000)
+T7FA8 000:059.621 - 0.366ms 
+T7FA8 000:059.638 JLINK_Connect()
+T7FA8 000:060.077   InitTarget() start
+T7FA8 000:060.090    J-Link Script File: Executing InitTarget()
+T7FA8 000:060.486   SWD selected. Executing JTAG -> SWD switching sequence.
+T7FA8 000:068.585   DAP initialized successfully.
+T7FA8 000:097.440   InitTarget() end - Took 37.3ms
+T7FA8 000:099.069   Found SW-DP with ID 0x2BA01477
+T7FA8 000:108.057   Old FW that does not support reading DPIDR via DAP jobs
+T7FA8 000:116.893   DPv0 detected
+T7FA8 000:116.909   CoreSight SoC-400 or earlier
+T7FA8 000:116.915   Scanning AP map to find all available APs
+T7FA8 000:122.905   AP[1]: Stopped AP scan as end of AP map has been reached
+T7FA8 000:122.919   AP[0]: AHB-AP (IDR: 0x24770011, ADDR: 0x00000000)
+T7FA8 000:122.925   Iterating through AP map to find AHB-AP to use
+T7FA8 000:132.588   AP[0]: Core found
+T7FA8 000:132.603   AP[0]: AHB-AP ROM base: 0xE00FF000
+T7FA8 000:137.417   CPUID register: 0x410FC241. Implementer code: 0x41 (ARM)
+T7FA8 000:137.432   Found Cortex-M4 r0p1, Little endian.
+T7FA8 000:138.310   -- Max. mem block: 0x00002C18
+T7FA8 000:139.227   CPU_ReadMem(4 bytes @ 0xE000EDF0)
+T7FA8 000:140.322   CPU_ReadMem(4 bytes @ 0xE0002000)
+T7FA8 000:141.437   FPUnit: 6 code (BP) slots and 2 literal slots
+T7FA8 000:141.502   CPU_ReadMem(4 bytes @ 0xE000EDFC)
+T7FA8 000:142.653   CPU_WriteMem(4 bytes @ 0xE000EDFC)
+T7FA8 000:143.792   CPU_ReadMem(4 bytes @ 0xE0001000)
+T7FA8 000:144.886   CPU_WriteMem(4 bytes @ 0xE0001000)
+T7FA8 000:146.064   CPU_ReadMem(4 bytes @ 0xE000ED88)
+T7FA8 000:147.189   CPU_WriteMem(4 bytes @ 0xE000ED88)
+T7FA8 000:148.313   CPU_ReadMem(4 bytes @ 0xE000ED88)
+T7FA8 000:149.412   CPU_WriteMem(4 bytes @ 0xE000ED88)
+T7FA8 000:150.540   CoreSight components:
+T7FA8 000:150.554   ROMTbl[0] @ E00FF000
+T7FA8 000:150.561   CPU_ReadMem(64 bytes @ 0xE00FF000)
+T7FA8 000:153.283   CPU_ReadMem(32 bytes @ 0xE000EFE0)
+T7FA8 000:155.139   [0][0]: E000E000 CID B105E00D PID 000BB00C SCS-M7
+T7FA8 000:155.154   CPU_ReadMem(32 bytes @ 0xE0001FE0)
+T7FA8 000:157.047   [0][1]: E0001000 CID B105E00D PID 003BB002 DWT
+T7FA8 000:157.060   CPU_ReadMem(32 bytes @ 0xE0002FE0)
+T7FA8 000:158.908   [0][2]: E0002000 CID B105E00D PID 002BB003 FPB
+T7FA8 000:158.922   CPU_ReadMem(32 bytes @ 0xE0000FE0)
+T7FA8 000:160.804   [0][3]: E0000000 CID B105E00D PID 003BB001 ITM
+T7FA8 000:160.817   CPU_ReadMem(32 bytes @ 0xE0040FE0)
+T7FA8 000:162.695   [0][4]: E0040000 CID B105900D PID 000BB9A1 TPIU
+T7FA8 000:162.710   CPU_ReadMem(32 bytes @ 0xE0041FE0)
+T7FA8 000:164.595   [0][5]: E0041000 CID B105900D PID 000BB925 ETM
+T7FA8 000:164.634 - 104.995ms returns 0x00
+T7FA8 000:164.692 JLINK_GetIdData(pIdData)
+T7FA8 000:165.662   pIdData->ScanLen=4
+T7FA8 000:165.675   pIdData->NumDevices=1
+T7FA8 000:165.680   pIdData->aId[0]=0x2BA01477
+T7FA8 000:165.685   pIdData->aIrRead[0]=0
+T7FA8 000:165.689   pIdData->aScanLen[0]=0
+T7FA8 000:165.694   pIdData->aScanRead[0]=0
+T7FA8 000:165.699 - 1.007ms 
+T7FA8 000:165.708 JLINK_GetMemZones(...)
+T7FA8 000:165.712 - 0.003ms returns 1
+T7FA8 000:165.718 JLINK_HasError()
+T7FA8 000:165.724 JLINK_CORE_GetFound()
+T7FA8 000:165.728 - 0.003ms returns 0xE0000FF
+T7FA8 000:165.748 JLINK_SetResetDelay(0)
+T7FA8 000:165.752 - 0.003ms 
+T7FA8 000:166.266 JLINK_Reset()
+T7FA8 000:166.296   JLINK_GetResetTypeDesc
+T7FA8 000:166.301   - 0.004ms 
+T7FA8 000:166.478   Reset type: NORMAL (https://kb.segger.com/J-Link_Reset_Strategies)
+T7FA8 000:166.486   CPU is running
+T7FA8 000:166.493   CPU_WriteMem(4 bytes @ 0xE000EDF0)
+T7FA8 000:167.618   CPU is running
+T7FA8 000:167.631   CPU_WriteMem(4 bytes @ 0xE000EDFC)
+T7FA8 000:168.817   Reset: Halt core after reset via DEMCR.VC_CORERESET.
+T7FA8 000:169.836   Reset: Reset device via AIRCR.SYSRESETREQ.
+T7FA8 000:169.850   CPU is running
+T7FA8 000:169.856   CPU_WriteMem(4 bytes @ 0xE000ED0C)
+T7FA8 000:225.350   CPU_ReadMem(4 bytes @ 0xE000EDF0)
+T7FA8 000:226.445   CPU_ReadMem(4 bytes @ 0xE000EDF0)
+T7FA8 000:235.869   CPU_WriteMem(4 bytes @ 0xE000EDFC)
+T7FA8 000:242.512   CPU_ReadMem(4 bytes @ 0xE000EDF0)
+T7FA8 000:252.011   CPU_WriteMem(4 bytes @ 0xE0002000)
+T7FA8 000:253.224   CPU_ReadMem(4 bytes @ 0xE000EDFC)
+T7FA8 000:254.315   CPU_ReadMem(4 bytes @ 0xE0001000)
+T7FA8 000:255.426 - 89.160ms 
+T7FA8 000:255.488 JLINK_Halt()
+T7FA8 000:255.500 - 0.012ms returns 0x00
+T7FA8 000:255.508 JLINK_GetDeviceFamily
+T7FA8 000:255.511 - 0.003ms returns 14
+T7FA8 000:255.516 JLINK_CORE_GetFound()
+T7FA8 000:255.519 - 0.003ms returns 0xE0000FF
+T7FA8 000:255.529 JLINK_GetDebugInfo(0x01 = Unknown)
+T7FA8 000:255.533   Value=0x00000001
+T7FA8 000:255.538 - 0.009ms returns 0
+T7FA8 000:255.544 JLINK_ReadRegs(NumRegs = 28)
+T7FA8 000:255.562   
+  R0 (0)         = 0x00                 R1 (1)         = 0x00                 R2 (2)         = 0x00                 R3 (3)         = 0x00              
+  R4 (4)         = 0x00                 R5 (5)         = 0x00                 R6 (6)         = 0x00                 R7 (7)         = 0x00              
+  R8 (8)         = 0x00                 R9 (9)         = 0x00                 R10 (10)       = 0x00                 R11 (11)       = 0x00              
+  R12 (12)       = 0x00                 R13 (SP) (13)  = 0x20020000           MSP (17)       = 0x20020000           PSP (18)       = 0x00              
+  R14 (14)       = 0xFFFFFFFF           R15 (PC) (15)  = 0x80061D8            XPSR (16)      = 0x1000000            APSR (21)      = 0x00              
+  EPSR (22)      = 0x1000000            IPSR (23)      = 0x00                 CFBP (20)      = 0x00                 CONTROL (27)   = 0x00              
+  FAULTMASK (26) = 0x00                 BASEPRI (25)   = 0x00                 PRIMASK (24)   = 0x00                 CycleCnt (65)  = 0x00              
+T7FA8 000:255.614 - 0.069ms returns 0x00
+T7FA8 000:255.625 JLINK_ReadRegs(NumRegs = 33)
+T7FA8 000:268.482   
+  FPS0 (33)  = 0x00                 FPS1 (34)  = 0x00                 FPS2 (35)  = 0x00                 FPS3 (36)  = 0x00              
+  FPS4 (37)  = 0x00                 FPS5 (38)  = 0x00                 FPS6 (39)  = 0x00                 FPS7 (40)  = 0x00              
+  FPS8 (41)  = 0x00                 FPS9 (42)  = 0x00                 FPS10 (43) = 0x00                 FPS11 (44) = 0x00              
+  FPS12 (45) = 0x00                 FPS13 (46) = 0x00                 FPS14 (47) = 0x00                 FPS15 (48) = 0x00              
+  FPS16 (49) = 0x00                 FPS17 (50) = 0x00                 FPS18 (51) = 0x00                 FPS19 (52) = 0x00              
+  FPS20 (53) = 0x00                 FPS21 (54) = 0x00                 FPS22 (55) = 0x00                 FPS23 (56) = 0x00              
+  FPS24 (57) = 0x00                 FPS25 (58) = 0x00                 FPS26 (59) = 0x00                 FPS27 (60) = 0x00              
+  FPS28 (61) = 0x00                 FPS29 (62) = 0x00                 FPS30 (63) = 0x00                 FPS31 (64) = 0x00              
+  FPSCR (32) = 0x00              
+T7FA8 000:268.503 - 12.877ms returns 0x00
+T7FA8 000:268.718 JLINK_ReadMemEx_64(0x08000000, 0x80000 Bytes, ...)
+T7FA8 000:268.735   CPU_ReadMem(524288 bytes @ 0x08000000)
+T7FA8 014:157.731    -- Updating C cache (524288 bytes @ 0x08000000)
+T7FA8 014:157.930    -- Read from C cache (524288 bytes @ 0x08000000)
+T7FA8 014:159.104   Data:  00 00 02 20 D9 61 00 08 25 66 00 08 2D 66 00 08 ...
+T7FA8 014:159.118 - 13890.398ms returns 524288 (0x80000)
+T7FA8 014:159.762 JLINK_ReadMemU32_64(0x1FFF7A10, 0x3 Items)
+T7FA8 014:159.786   CPU_ReadMem(12 bytes @ 0x1FFF7A10)
+T7FA8 014:161.072   Data:  5A 00 3A 00 07 50 53 54 47 39 35 20
+T7FA8 014:161.086 - 1.324ms returns 3 (0x3)
+T7FA8 014:161.096 JLINK_HasError()
+T7FA8 014:161.752 JLINK_IsOpen()
+T7FA8 014:161.763 - 0.011ms returns 0x01
+T7FA8 014:169.144 JLINK_Close()
+T7FA8 014:169.651   OnDisconnectTarget() start
+T7FA8 014:169.664    J-Link Script File: Executing OnDisconnectTarget()
+T7FA8 014:169.678   CPU_WriteMem(4 bytes @ 0xE0042004)
+T7FA8 014:170.848   CPU_WriteMem(4 bytes @ 0xE0042008)
+T7FA8 014:172.006   OnDisconnectTarget() end - Took 2.34ms
+T7FA8 014:172.083   CPU_ReadMem(4 bytes @ 0xE0001000)
+T7FA8 014:173.256   CPU_WriteMem(4 bytes @ 0xE0001004)
+T7FA8 014:211.206 - 42.062ms
+T7FA8 014:211.226   
+T7FA8 014:211.229   Closed

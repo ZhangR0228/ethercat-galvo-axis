@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>振镜从站固件修改指南</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.62 "Microsoft YaHei", system-ui, sans-serif; color: #172b36; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #edf3f4; }
+    main { max-width: 65rem; margin: 1.5rem auto; padding: clamp(1.1rem, 4vw, 3rem); background: #fff; border-top: 5px solid #08766b; }
+    header { border-bottom: 1px solid #c9d8dc; padding-bottom: .8rem; }
+    h1, h2, h3 { line-height: 1.26; }
+    h1 { margin: 0 0 .45em; font-size: clamp(1.72rem, 4vw, 2.45rem); }
+    h2 { margin: 1.4em 0 .45em; font-size: 1.4rem; }
+    h3 { margin: 1em 0 .38em; font-size: 1.04rem; }
+    p { margin: .42em 0; }
+    .meta, .sources { color: #4a626c; font-size: .9em; }
+    a { color: #086557; text-underline-offset: .17em; }
+    nav { display: flex; flex-wrap: wrap; gap: .3em 1rem; margin-top: .7em; }
+    code { font: .93em/1.35 Consolas, monospace; overflow-wrap: anywhere; }
+    .note { border-left: 4px solid #08766b; background: #e9f5f2; padding: .54em .8em; }
+    .wrap { overflow-x: auto; margin: .5em 0; }
+    table { border-collapse: collapse; width: 100%; font-size: .94em; }
+    thead { background: #e9f5f2; }
+    th, td { padding: .43em .56em; text-align: left; vertical-align: top; border-bottom: 1px solid #c9d8dc; }
+    thead th:first-child, tbody th { min-width: 7em; }
+    .flow { display: flex; flex-wrap: wrap; padding: 0; margin: .7em 0; gap: .42em; list-style: none; }
+    .flow li { flex: 1 1 10rem; display: flex; align-items: center; gap: .42em; margin: 0; }
+    .flow li + li::before { content: "→"; color: #08766b; font-weight: bold; }
+    .flow span { width: 100%; text-align: center; padding: .44em; border: 1px solid #c9d8dc; background: #e9f5f2; }
+    ul, ol { padding-left: 1.6em; }
+    li + li { margin-top: .28em; }
+    @media screen and (max-width: 42rem) {
+      main { margin: 0; }
+      .flow li { flex: 1 0 100%; flex-direction: column; }
+      .flow li + li::before { content: "↓"; }
+    }
+    @page { size: A4; margin: 14mm; }
+    @media print {
+      :root { font-size: 10.5pt; line-height: 1.45; print-color-adjust: exact; }
+      body { background: white; }
+      main { max-width: none; margin: 0; padding: 0; border: 0; }
+      h1 { font-size: 23pt; }
+      h2, h3 { break-after: avoid; }
+      tr, .note, .flow { break-inside: avoid; }
+      .wrap { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>振镜从站固件修改指南</h1>
+    <p>HL-EC-A · STM32F407VET6 · LAN9252 SPI3 · XY2-100</p>
+    <p class="meta">2026 年 11 月 26 日 · 无 OLED 实机版 · Keil <code>HL_IO_test1(5.12)</code></p>
+    <nav aria-label="目录"><a href="#changes">改动位置</a><a href="#commands">命令状态</a><a href="#feedback">PDO 和回传</a><a href="#verify">编译与验收</a></nav>
+  </header>
+
+  <p class="note"><strong>本版针对的四个问题。</strong> 发送完成覆盖待发目标、波形起止受软件调度影响、退出 OP 和旧命令缺少应用层关断，以及主站读不到完成序号。当前板没有装 OLED，现有固件已移除显示代码和 OLED 的 GPIO 输出配置。无 OLED 版已烧录回读，并通过 SOEM 目标周期 2 ms 的 320 点复测。 <a href="../../../agent/build/vet6-no-oled-20261126/stream/analysis.log">无 OLED 版波形复测</a></p>
+
+  <section aria-labelledby="changes">
+    <h2 id="changes">1. 改动位置</h2>
+    <div class="wrap">
+      <table>
+        <thead><tr><th scope="col">位置</th><th scope="col">内容</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">振镜发送逻辑</th><td>把正在发送的命令复制到独立结构，缓存保留一个待发位置。主循环非阻塞检查完成状态，新命令可在当前突发期间被接收。 <a href="../STM32源代码/F407VET6-SPI3/Core/Src/galvo_xy2_100.c">galvo_xy2_100.c</a></td></tr>
+          <tr><th scope="row">TIM1 / TIM5 / DMA2</th><td>TIM1 CH1 从 PA8 输出 2 MHz CLK。TIM5 以单脉冲模式通过 TRGO → TIM1 ITR0 提供计数窗口，目标是窗口关在末位后的低电平区间。DMA2 Stream 5 继续写 X/Y/SYNC，Stream 6 在每帧末位拉低 SYNC。硬件窗口结束、两路 DMA 都成功完成后，才计入发送完成。 <a href="https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf">STM32 RM0090 表 95</a></td></tr>
+          <tr><th scope="row">与 EtherCAT 状态联动</th><td><code>APPL_StartOutputHandler()</code> 允许接收使能命令。<code>APPL_StopOutputHandler()</code> 核对已完成的波形，再取消未完成和待发输出。启动时先初始化振镜模块，再初始化 EtherCAT。 <a href="../STM32源代码/F407VET6-SPI3/SSC/Src/SSC-Device.c">SSC-Device.c</a> · <a href="../STM32源代码/F407VET6-SPI3/Core/Src/main.c">main.c</a></td></tr>
+          <tr><th scope="row">完成状态</th><td>应用一次读取状态快照，将 ACK 和累计帧数用于既有 TxPDO。完成序号和有效位加入只读 CoE 字典。 <a href="../STM32源代码/F407VET6-SPI3/Core/Inc/galvo_xy2_100.h">反馈结构</a> · <a href="../STM32源代码/F407VET6-SPI3/SSC/Src/SSC-DeviceObjects.h">对象字典源码</a> · <a href="../ESI文件、EEPROM烧录/galvo.xml">ESI</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="commands">
+    <h2 id="commands">2. 命令进入与退出条件</h2>
+    <ol class="flow" aria-label="从接收目标到回报完成">
+      <li><span>OP 下收到新命令<br><strong>缓存并更新 ACK</strong></span></li>
+      <li><span>服务程序取出目标<br><strong>复制为在途命令</strong></span></li>
+      <li><span>TIM1/DMA2 发波形<br><strong>可同时接收下一点</strong></span></li>
+      <li><span>窗口结束且 DMA 完成<br><strong>登记在途序号</strong></span></li>
+    </ol>
+    <p>如果 A 在发、B 到达，B 留在待发位置。A 完成时只用 A 的副本更新软件位置和完成序号，随后再发送 B。软件位置表示最近一次完成发送的坐标码值，镜片实际位置需独立测量。</p>
+    <div class="wrap">
+      <table>
+        <thead><tr><th scope="col">触发条件</th><th scope="col">处理和恢复</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">待发位置已满</th><td>拒绝更新的命令，ACK 保持在最后接受的序号。置 <code>STALE</code> 并停止输出，清除待发。重新运行前，先发禁用命令，再发新的使能命令。</td></tr>
+          <tr><th scope="row">旧命令持续重复</th><td>序号、X、Y 和控制字完全相同的 PDO 不刷新时限。使能后连续 <strong>10 ms</strong> 无新命令，置 <code>STALE</code> 并停止输出。仍需先发禁用命令复位这一状态。</td></tr>
+          <tr><th scope="row">DMA 错误或超时</th><td>任一 DMA 报错，或发出后 <strong>4 ms</strong> 仍未满足完整完成条件，取消输出并置 <code>STALE</code>。发完的组保留为完成记录，未完整发出的组不计数。</td></tr>
+          <tr><th scope="row">禁用或退出 OP</th><td>禁用命令立即取消在途和待发目标，回报禁用命令自己的 ACK。退出 OP 同样取消输出，状态置 <code>STALE</code>。重新进入 OP 后，用新命令开始发送。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="feedback">
+    <h2 id="feedback">3. 主站如何判定收到和完成</h2>
+    <p>RxPDO <code>0x1601</code> 为 8 字节，TxPDO <code>0x1A00</code> 为 6 字节。现有 TwinCAT 与 SOEM 可按原来的 PDO 映射读写。通过 CoE 在线读取新增字段。</p>
+    <div class="wrap">
+      <table>
+        <thead><tr><th scope="col">对象</th><th scope="col">通道</th><th scope="col">含义</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>0x6000:01</code></th><td>TxPDO</td><td>状态字。bit 0 为使能，bit 1 为 STALE。</td></tr>
+          <tr><th scope="row"><code>0x6000:02</code></th><td>TxPDO</td><td><code>last_sequence</code>，最近接受并缓存的命令序号。</td></tr>
+          <tr><th scope="row"><code>0x6000:03</code></th><td>TxPDO</td><td><code>frame_counter</code>，每组成功发送加 100，16 位回绕。</td></tr>
+          <tr><th scope="row"><code>0x6000:04</code></th><td>只读 SDO</td><td><code>last_completed_sequence</code>，最近实际发完的一组命令序号。</td></tr>
+          <tr><th scope="row"><code>0x6000:05</code></th><td>只读 SDO</td><td><code>completion_valid</code>，上电为 0，首次完整发送后为 1。序号回绕到 0 时仍能区分有效完成记录。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">联调时可暂停在指定序号后读取完成记录。SDO 回传的是最近一次完成序号。连续发点的逐点验收应解码 H3 波形，比较每组末帧坐标码值和发送时间。</p>
+  </section>
+
+  <section aria-labelledby="verify">
+    <h2 id="verify">4. 固件编译与验收</h2>
+    <p>在 Keil 打开 VET6 的 <code>MDK-ARM/test1.uvprojx</code>，选择 <code>HL_IO_test1(5.12)</code> 编译。已生成 Arm Compiler 6.24 实机镜像，HEX 记录校验通过，Flash 基址为 <code>0x08000000</code>。现场已验证的上版 HEX 可用于回退。 <a href="../STM32源代码/F407VET6-SPI3/MDK-ARM/test1.uvprojx">Keil 工程</a> · <a href="../固件/最新固件/HL_EC_A_VET6_SPI3.hex">实机 HEX</a> · <a href="../../../agent/build/vet6-galvo-accept-20261126/HL_EC_A_VET6_SPI3.hex">上版 HEX</a></p>
+    <p class="meta">实机 HEX SHA-256 <code>46a7859f69a4c82d8ffe4ee5a4ad92840ecb8972125a5e39ba330496fc13b242</code></p>
+    <p>已通过 ARM 编译，以及寄存器模拟下的并发到达、溢出、禁用、退出 OP、10 ms 重复命令超时、DMA 超时与故障测试。ESI 的 8/6 字节映射与固件核对一致。 <a href="../../../agent/build/vet6-no-oled-20261126/build.log">构建日志</a> · <a href="../../../agent/build/vet6-galvo-verified-20261126/state_smoke.log">模拟测试日志</a></p>
+
+    <p>LAN9252 保留 EXTI3 丢失触发恢复。当前板不装 OLED，PB10、PB14、PD10 不再作为显示输出。</p>
+
+    <h3>烧录后的实机验收</h3>
+    <p>沿用前一次测试的单站台架接法，激光器保持物理隔离。</p>
+    <ol>
+      <li>先在输出禁用时确认 SOEM 能进 OP、PDO 映射仍为 8/6 字节，且禁用命令的 ACK 可读。</li>
+      <li>单组发点，采集 H3 的 CLK、SYNC、X、Y。确认有效帧数为 100，首个有效帧前和最后一帧后均无额外 CLK。读 <code>0x6000:04</code> 和 <code>:05</code> 核对完成序号。 <a href="振镜从站引脚与固件状态机说明.html#diagnosis">H3 测点</a></li>
+      <li>以 2 ms 连续发送小幅、可区分的点序列。对照主站记录和实际解出的末帧码值，逐点统计漏点、重复、顺序及相邻组间隔。100 个有效帧仍占约 1 ms，2 ms 的剩余裕量以实测为准。</li>
+      <li>分别测试禁用、退出 OP 和重发同一旧命令。确认没有新的突发开始，未完整发出的命令不会增加帧计数，恢复后能接收新命令。</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

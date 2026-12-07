@@ -1,0 +1,21 @@
++---------------------------------------------
+(1/1) Building context: "test1+HL_IO_test1512"
+Using AC6 V6.24.0 compiler, from: 'D:/keil5/Core/ARM/ARMCLANG/bin'
+Building CMake target 'test1+HL_IO_test1512'
+[1/13] Building C object CMakeFiles/Group_Application_User_Core.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/Core/Src/stm32f4xx_hal_msp.o
+[2/13] Building C object CMakeFiles/Group_Application_User_Core.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/Core/Src/gpio.o
+[3/13] Building C object CMakeFiles/Group_BSP.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/BSP/my_bsp_ec.o
+[4/13] Building C object CMakeFiles/Group_Application_User_Core.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/Core/Src/stm32f4xx_it.o
+[5/13] Building C object CMakeFiles/Group_Application_User_Core.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/Core/Src/tim.o
+[6/13] Building C object CMakeFiles/Group_Application_User_Core.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/Core/Src/laser_control.o
+[7/13] Building C object CMakeFiles/Group_Application_User_Core.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/Core/Src/main.o
+[8/13] Building C object CMakeFiles/Group_Application_User_Core.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/Core/Src/trajectory_laser.o
+[9/13] Building C object CMakeFiles/Group_ECAT.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/SSC/Src/el9800hw.o
+[10/13] Building C object CMakeFiles/Group_ESC.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/ESC/FSMCDriver.o
+[11/13] Building C object CMakeFiles/Group_ECAT.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/SSC/Src/ecatslv.o
+[12/13] Building C object CMakeFiles/Group_Application_User_Core.dir/E_/IFOV/slave-laser/control-test/STM32F407_Ethercat/Core/Src/oled_status.o
+[13/13] Linking C executable "E:\IFOV\slave-laser\control-test\STM32F407 Ethercat\MDK-ARM\out\test1\HL_IO_test1512\test1.axf"
+Program Size: Code=34820 RO-data=2808 RW-data=968 ZI-data=14184  
++------------------------------------------------------------
+Build summary: 1 succeeded, 0 failed - Time Elapsed: 00:00:05
++============================================================

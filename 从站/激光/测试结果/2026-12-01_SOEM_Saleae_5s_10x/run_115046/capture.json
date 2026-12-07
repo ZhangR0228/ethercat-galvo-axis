@@ -1,0 +1,18 @@
+{
+  "rate_hz": 4000000,
+  "device": "LOGIC",
+  "channels": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "start_return_ns": 1796097047495069700,
+  "probe_launch_ns": 1796097047996254000,
+  "probe_exit": 9,
+  "stop_return_ns": 1796097159033954700
+}

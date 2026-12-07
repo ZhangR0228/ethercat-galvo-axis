@@ -1,0 +1,42 @@
+﻿{
+    "release_id":  "JP4-20261117-new-sequence-timeout",
+    "client_date":  "2026-11-17",
+    "root_cause":  "Every repeated PDO previously refreshed the last-frame tick.",
+    "changes":  [
+                    "Only first/next sequence refreshes command freshness.",
+                    "Check the previous deadline before accepting a late new frame.",
+                    "Duplicates cannot change positive power or reapply an old ON request.",
+                    "Restrictive OFF is accepted even with unchanged sequence.",
+                    "Repeated reset frames cannot continually clear timeout.",
+                    "Existing PDO, JP4, power conversion, sequence fault and 10ms setting retained."
+                ],
+    "baseline_reproduction":  "failed as expected on original C implementation",
+    "actual_firmware_host_tests":  {
+                                       "passed":  19,
+                                       "total":  19,
+                                       "replay_ms":  200,
+                                       "age_at_off_in_1ms_host_simulation":  11
+                                   },
+    "jp4_gpio_256_code_regression":  "passed",
+    "arm_build":  "passed; existing legacy assembler/SSC warnings remain",
+    "hex_sha256":  "3fff74fb516f8d2874ac3fd5deaeca6322de15742e8756970efad5f473803934",
+    "hex":  "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.hex",
+    "hex_structure_check":  {
+                                "data_bytes":  38512,
+                                "start_address":  "0x8000000",
+                                "last_address":  "0x800966f",
+                                "initial_stack_pointer":  "0x20003b30",
+                                "reset_vector":  "0x800019d",
+                                "checksum_and_flash_range":  "passed"
+                            },
+    "hardware_programmed":  true,
+    "hardware_tested":  false,
+    "optical_tested":  false,
+    "limitations":  [
+                        "Expiry acts when command/service processing runs; no independent hardware watchdog added.",
+                        "EMITTING is a software state, not measured optical emission.",
+                        "Existing HMI commissioning/protection verification flags were not set true.",
+                        "No frontend control modes or TwinCAT runtime configuration changed."
+                    ],
+    "programming_record":  "从站/激光/测试结果/2026-11-17_jp4_jlink/programming.json"
+}

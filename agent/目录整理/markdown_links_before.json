@@ -1,0 +1,620 @@
+[
+  {
+    "doc": "README.md",
+    "raw": "文件目录大纲",
+    "target": "文件目录大纲",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "主站/主站开源工具/",
+    "target": "主站/主站开源工具",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "主站/galvo/README.md",
+    "target": "主站/galvo/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "主站/laser/README.md",
+    "target": "主站/laser/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "主站/XPLC516e/",
+    "target": "主站/XPLC516e",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/激光/STM32源代码/control-test/STM32F407%20Ethercat/MDK-ARM/test1.uvprojx",
+    "target": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat/MDK-ARM/test1.uvprojx",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/激光/STM32源代码/communication-test/README.md",
+    "target": "从站/激光/STM32源代码/communication-test/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/振镜/STM32源代码/F407ZET6+OLED/MDK-ARM/test1.uvprojx",
+    "target": "从站/振镜/STM32源代码/F407ZET6+OLED/MDK-ARM/test1.uvprojx",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/振镜/STM32源代码/F407ZET6+OLED/COMPENSATION_FIRMWARE.md",
+    "target": "从站/振镜/STM32源代码/F407ZET6+OLED/COMPENSATION_FIRMWARE.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/驱动器/驱动器资料/README.md",
+    "target": "从站/驱动器/驱动器资料/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/激光/固件/最新固件/JP4/README.md",
+    "target": "从站/激光/固件/最新固件/JP4/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/振镜/固件/最新固件/README.md",
+    "target": "从站/振镜/固件/最新固件/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "target": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/README.md",
+    "target": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/激光/ESI文件、EEPROM烧录/README.md",
+    "target": "从站/激光/ESI文件、EEPROM烧录/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/振镜/ESI文件、EEPROM烧录/README.md",
+    "target": "从站/振镜/ESI文件、EEPROM烧录/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/激光/电路图、资料/",
+    "target": "从站/激光/电路图、资料",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/振镜/电路图、资料/",
+    "target": "从站/振镜/电路图、资料",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/驱动器/电路图、资料/README.md",
+    "target": "从站/驱动器/电路图、资料/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/激光/twincat测试脚本/README.md",
+    "target": "从站/激光/twincat测试脚本/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/振镜/twincat测试脚本/",
+    "target": "从站/振镜/twincat测试脚本",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/驱动器/twincat测试脚本/README.md",
+    "target": "从站/驱动器/twincat测试脚本/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/激光/测试结果/",
+    "target": "从站/激光/测试结果",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/振镜/测试结果/",
+    "target": "从站/振镜/测试结果",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "从站/驱动器/测试结果/README.md",
+    "target": "从站/驱动器/测试结果/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "上位机前处理/轨迹分解算法/README.md",
+    "target": "上位机前处理/轨迹分解算法/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "上位机前处理/轨迹分解算法/轨迹分解结果/",
+    "target": "上位机前处理/轨迹分解算法/轨迹分解结果",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "多从站联合调试/commissioning-tests/README.md",
+    "target": "多从站联合调试/commissioning-tests/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "多从站联合调试/galvo+laser/README.md",
+    "target": "多从站联合调试/galvo+laser/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "多从站联合调试/实验硬件布置图/",
+    "target": "多从站联合调试/实验硬件布置图",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "多从站联合调试/硬件清单/试验台BOM.md",
+    "target": "多从站联合调试/硬件清单/试验台BOM.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "多从站联合调试/测试日志/README.md",
+    "target": "多从站联合调试/测试日志/README.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "docs/system/IFOV项目技术原理与实施总结.md",
+    "target": "docs/system/IFOV项目技术原理与实施总结.md",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "report/",
+    "target": "report",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "archive/",
+    "target": "archive",
+    "existed": false
+  },
+  {
+    "doc": "README.md",
+    "raw": "assets/",
+    "target": "assets",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "output/",
+    "target": "output",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "tools/",
+    "target": "tools",
+    "existed": true
+  },
+  {
+    "doc": "README.md",
+    "raw": "tmp/",
+    "target": "tmp",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/ESI文件、EEPROM烧录/README.md",
+    "raw": "IFOV_GalvoCompensation.xml",
+    "target": "从站/振镜/ESI文件、EEPROM烧录/IFOV_GalvoCompensation.xml",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/ESI文件、EEPROM烧录/README.md",
+    "raw": "IFOV_GalvoCompensation.sii.bin",
+    "target": "从站/振镜/ESI文件、EEPROM烧录/IFOV_GalvoCompensation.sii.bin",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/ESI文件、EEPROM烧录/README.md",
+    "raw": "../STM32源代码/F407ZET6+OLED/COMPENSATION_FIRMWARE.md",
+    "target": "从站/振镜/STM32源代码/F407ZET6+OLED/COMPENSATION_FIRMWARE.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/ESI文件、EEPROM烧录/README.md",
+    "raw": "../固件/历史固件/2026-11-01_pre_compensation/README.md",
+    "target": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/STM32源代码/F407ZET6+OLED/COMPENSATION_FIRMWARE.md",
+    "raw": "../../ESI文件、EEPROM烧录/IFOV_GalvoCompensation.xml",
+    "target": "从站/振镜/ESI文件、EEPROM烧录/IFOV_GalvoCompensation.xml",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/STM32源代码/F407ZET6+OLED/COMPENSATION_FIRMWARE.md",
+    "raw": "../../ESI文件、EEPROM烧录/IFOV_GalvoCompensation.sii.bin",
+    "target": "从站/振镜/ESI文件、EEPROM烧录/IFOV_GalvoCompensation.sii.bin",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/固件/最新固件/README.md",
+    "raw": "../../STM32源代码/F407ZET6+OLED/COMPENSATION_FIRMWARE.md",
+    "target": "从站/振镜/STM32源代码/F407ZET6+OLED/COMPENSATION_FIRMWARE.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/固件/最新固件/README.md",
+    "raw": "../../STM32源代码/F407ZET6+OLED/MDK-ARM/build_compensation.ps1",
+    "target": "从站/振镜/STM32源代码/F407ZET6+OLED/MDK-ARM/build_compensation.ps1",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/固件/最新固件/README.md",
+    "raw": "../../ESI文件、EEPROM烧录/",
+    "target": "从站/振镜/ESI文件、EEPROM烧录",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/固件/最新固件/README.md",
+    "raw": "../历史固件/2026-11-01_pre_compensation/README.md",
+    "target": "从站/振镜/固件/历史固件/2026-11-01_pre_compensation/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/电路图、资料/README.md",
+    "raw": "EtherCAT开发板原理图_LAN9252.pdf",
+    "target": "从站/振镜/电路图、资料/EtherCAT开发板原理图_LAN9252.pdf",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/电路图、资料/README.md",
+    "raw": "../../../docs/system/IFOV项目技术原理与实施总结.md#6-振镜控制板硬件与原固件",
+    "target": "docs/system/IFOV项目技术原理与实施总结.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/电路图、资料/README.md",
+    "raw": "galvo_firmware_complete_logic.pdf",
+    "target": "从站/振镜/电路图、资料/galvo_firmware_complete_logic.pdf",
+    "existed": true
+  },
+  {
+    "doc": "从站/振镜/电路图、资料/README.md",
+    "raw": "servo_following_error_to_galvo_compensation.md",
+    "target": "从站/振镜/电路图、资料/servo_following_error_to_galvo_compensation.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/ESI文件、EEPROM烧录/README.md",
+    "raw": "IFOV_TrajectoryLaser.xml",
+    "target": "从站/激光/ESI文件、EEPROM烧录/IFOV_TrajectoryLaser.xml",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/ESI文件、EEPROM烧录/README.md",
+    "raw": "IFOV_TrajectoryLaser.sii.bin",
+    "target": "从站/激光/ESI文件、EEPROM烧录/IFOV_TrajectoryLaser.sii.bin",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/ESI文件、EEPROM烧录/README.md",
+    "raw": "../STM32源代码/control-test/STM32F407%20Ethercat/README.md",
+    "target": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/ESI文件、EEPROM烧录/README.md",
+    "raw": "历史EEPROM读回/",
+    "target": "从站/激光/ESI文件、EEPROM烧录/历史EEPROM读回",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat/README.md",
+    "raw": "../../../固件/最新固件/JP4/trajectory_laser_db25_jp4.hex",
+    "target": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.hex",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat/README.md",
+    "raw": "../../../固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "target": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat/README.md",
+    "raw": "../../../固件/最新固件/JP4/",
+    "target": "从站/激光/固件/最新固件/JP4",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat/README.md",
+    "raw": "../../../固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "target": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/twincat测试脚本/README.md",
+    "raw": "../测试结果/twincat_offline_results.json",
+    "target": "从站/激光/测试结果/twincat_offline_results.json",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "raw": "../../最新固件/JP4/README.md",
+    "target": "从站/激光/固件/最新固件/JP4/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/固件/最新固件/JP4/README.md",
+    "raw": "../../../STM32源代码/control-test/STM32F407%20Ethercat/README.md",
+    "target": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/固件/最新固件/JP4/README.md",
+    "raw": "trajectory_laser_db25_jp4.hex",
+    "target": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.hex",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/固件/最新固件/JP4/README.md",
+    "raw": "trajectory_laser_db25_jp4.manifest.json",
+    "target": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.manifest.json",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/固件/最新固件/JP4/README.md",
+    "raw": "trajectory_laser_db25_jp4.build.log",
+    "target": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.build.log",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/固件/最新固件/JP4/README.md",
+    "raw": "trajectory_laser_db25_jp4.programming.json",
+    "target": "从站/激光/固件/最新固件/JP4/trajectory_laser_db25_jp4.programming.json",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/固件/最新固件/JP4/README.md",
+    "raw": "../../../测试结果/2026-11-12_jp4_jlink/",
+    "target": "从站/激光/测试结果/2026-11-12_jp4_jlink",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/固件/最新固件/JP4/README.md",
+    "raw": "../../历史固件/2026-11-12_pre_jp4/README.md",
+    "target": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "../STM32源代码/control-test/STM32F407%20Ethercat/README.md",
+    "target": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "../固件/最新固件/JP4/README.md",
+    "target": "从站/激光/固件/最新固件/JP4/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "../固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "target": "从站/激光/固件/历史固件/2026-11-12_pre_jp4/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "LAN9252%20407%20Protel%20Schematic.pdf",
+    "target": "从站/激光/电路图、资料/LAN9252 407 Protel Schematic.pdf",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "laser_jp4_wiring_diagrams.pdf",
+    "target": "从站/激光/电路图、资料/laser_jp4_wiring_diagrams.pdf",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "LAN9252+STM32F407原理图.pdf",
+    "target": "从站/激光/电路图、资料/LAN9252+STM32F407原理图.pdf",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "laser_slave_emission_guide.pdf",
+    "target": "从站/激光/电路图、资料/laser_slave_emission_guide.pdf",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "../STM32源代码/communication-test/STM32F407%20Ethercat/keil/Project.uvprojx",
+    "target": "从站/激光/STM32源代码/communication-test/STM32F407 Ethercat/keil/Project.uvprojx",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "../STM32源代码/control-test/legacy/",
+    "target": "从站/激光/STM32源代码/control-test/legacy",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "../STM32源代码/control-test/STM32F407%20Ethercat/",
+    "target": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat",
+    "existed": true
+  },
+  {
+    "doc": "从站/激光/电路图、资料/README.md",
+    "raw": "../STM32源代码/legacy/",
+    "target": "从站/激光/STM32源代码/legacy",
+    "existed": true
+  },
+  {
+    "doc": "从站/驱动器/twincat测试脚本/README.md",
+    "raw": "../../../多从站联合调试/commissioning-tests/README.md",
+    "target": "多从站联合调试/commissioning-tests/README.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/驱动器/测试结果/README.md",
+    "raw": "../../../多从站联合调试/测试日志/",
+    "target": "多从站联合调试/测试日志",
+    "existed": true
+  },
+  {
+    "doc": "从站/驱动器/电路图、资料/README.md",
+    "raw": "../驱动器资料/cl3b_ec507_v14.pdf",
+    "target": "从站/驱动器/驱动器资料/cl3b_ec507_v14.pdf",
+    "existed": true
+  },
+  {
+    "doc": "从站/驱动器/电路图、资料/README.md",
+    "raw": "../../../多从站联合调试/实验硬件布置图/试验台硬件设计与搭建方案.md#3-电气设计",
+    "target": "多从站联合调试/实验硬件布置图/试验台硬件设计与搭建方案.md",
+    "existed": true
+  },
+  {
+    "doc": "从站/驱动器/驱动器资料/README.md",
+    "raw": "cl3b_ec507_v14.pdf",
+    "target": "从站/驱动器/驱动器资料/cl3b_ec507_v14.pdf",
+    "existed": true
+  },
+  {
+    "doc": "从站/驱动器/驱动器资料/README.md",
+    "raw": "../../../docs/system/IFOV项目技术原理与实施总结.md#5-雷赛-ethercat-混合步进驱动器",
+    "target": "docs/system/IFOV项目技术原理与实施总结.md",
+    "existed": true
+  },
+  {
+    "doc": "多从站联合调试/commissioning-tests/README.md",
+    "raw": "../测试日志/README.md",
+    "target": "多从站联合调试/测试日志/README.md",
+    "existed": true
+  },
+  {
+    "doc": "多从站联合调试/commissioning-tests/README.md",
+    "raw": "Read-Host 'CL3B-EC507 的从站序号（从 1 开始）'",
+    "target": "多从站联合调试/commissioning-tests/Read-Host 'CL3B-EC507 的从站序号（从 1 开始）'",
+    "existed": false
+  },
+  {
+    "doc": "多从站联合调试/commissioning-tests/README.md",
+    "raw": "Read-Host '已标定的轴计数/mm，可带负号'",
+    "target": "多从站联合调试/commissioning-tests/Read-Host '已标定的轴计数/mm，可带负号'",
+    "existed": false
+  },
+  {
+    "doc": "多从站联合调试/commissioning-tests/README.md",
+    "raw": "Read-Host '已标定的振镜 X 码值/mm，可带负号'",
+    "target": "多从站联合调试/commissioning-tests/Read-Host '已标定的振镜 X 码值/mm，可带负号'",
+    "existed": false
+  },
+  {
+    "doc": "多从站联合调试/commissioning-tests/README.md",
+    "raw": "Read-Host '允许的轴测试幅值，mm'",
+    "target": "多从站联合调试/commissioning-tests/Read-Host '允许的轴测试幅值，mm'",
+    "existed": false
+  },
+  {
+    "doc": "多从站联合调试/commissioning-tests/README.md",
+    "raw": "Read-Host '允许的轴相对行程限幅，mm'",
+    "target": "多从站联合调试/commissioning-tests/Read-Host '允许的轴相对行程限幅，mm'",
+    "existed": false
+  },
+  {
+    "doc": "多从站联合调试/commissioning-tests/README.md",
+    "raw": "Read-Host '允许的轴规划速度上限，mm/s'",
+    "target": "多从站联合调试/commissioning-tests/Read-Host '允许的轴规划速度上限，mm/s'",
+    "existed": false
+  },
+  {
+    "doc": "多从站联合调试/commissioning-tests/README.md",
+    "raw": "Read-Host '允许的轴跟随误差，mm'",
+    "target": "多从站联合调试/commissioning-tests/Read-Host '允许的轴跟随误差，mm'",
+    "existed": false
+  },
+  {
+    "doc": "多从站联合调试/commissioning-tests/README.md",
+    "raw": "Read-Host '允许的振镜码值限幅'",
+    "target": "多从站联合调试/commissioning-tests/Read-Host '允许的振镜码值限幅'",
+    "existed": false
+  },
+  {
+    "doc": "多从站联合调试/galvo+laser/README.md",
+    "raw": "master-galvo-laser.sln",
+    "target": "多从站联合调试/galvo+laser/master-galvo-laser.sln",
+    "existed": true
+  },
+  {
+    "doc": "多从站联合调试/galvo+laser/README.md",
+    "raw": "master_galvo_laser_demo.cpp",
+    "target": "多从站联合调试/galvo+laser/master_galvo_laser_demo.cpp",
+    "existed": true
+  },
+  {
+    "doc": "多从站联合调试/galvo+laser/README.md",
+    "raw": "dual-slave-demo.sln",
+    "target": "多从站联合调试/galvo+laser/dual-slave-demo.sln",
+    "existed": true
+  },
+  {
+    "doc": "多从站联合调试/galvo+laser/README.md",
+    "raw": "galvo-laser-xy2-demo.sln",
+    "target": "多从站联合调试/galvo+laser/galvo-laser-xy2-demo.sln",
+    "existed": true
+  },
+  {
+    "doc": "多从站联合调试/galvo+laser/README.md",
+    "raw": "../../从站/激光/STM32源代码/control-test/STM32F407%20Ethercat/README.md",
+    "target": "从站/激光/STM32源代码/control-test/STM32F407 Ethercat/README.md",
+    "existed": true
+  },
+  {
+    "doc": "多从站联合调试/实验硬件布置图/试验台硬件设计与搭建方案.md",
+    "raw": "../毕业课题试验设计方案_振镜实时补偿.md",
+    "target": "多从站联合调试/毕业课题试验设计方案_振镜实时补偿.md",
+    "existed": true
+  },
+  {
+    "doc": "多从站联合调试/硬件清单/试验台BOM.md",
+    "raw": "../实验硬件布置图/试验台硬件设计与搭建方案.md#6-bom-清单",
+    "target": "多从站联合调试/实验硬件布置图/试验台硬件设计与搭建方案.md",
+    "existed": true
+  }
+]

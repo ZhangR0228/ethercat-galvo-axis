@@ -1,0 +1,9 @@
+# Temporary automation bootstrap; deliver and edit the final solution in 工程/.
+project/
+**/__pycache__/
+**/.vs/
+**/*.~u
+**/*.bak
+**/*.compileinfo
+**/_CompileInfo/
+**/*.plcproj.user

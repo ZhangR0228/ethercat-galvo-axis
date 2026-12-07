@@ -1,0 +1,50 @@
+{
+  "kind": "frontend_isolation_simulation",
+  "ads_opened": false,
+  "started_at": "2026-12-02T20:45:40.633276+08:00",
+  "saved_work_area_mm": [
+    -100.0,
+    100.0,
+    -100.0,
+    100.0
+  ],
+  "plan": {
+    "axes": {
+      "X": [
+        -100.0,
+        100.0
+      ],
+      "Y": [
+        -10.0,
+        10.0
+      ]
+    },
+    "travel_ms": 5200,
+    "dwell_ms": 100,
+    "rounds": 100,
+    "delay_ms": 100,
+    "lead_ms": 100,
+    "power_permille": 200
+  },
+  "playback_rate": 50,
+  "sample_check": {
+    "cycle_samples": 10600,
+    "on_samples_per_cycle": 5000,
+    "on_seconds_per_cycle": 5.0,
+    "gate_window_outbound_ms": [
+      100,
+      5100
+    ],
+    "return_duty_permille": 0,
+    "all_sampled_positions_inside_area": true
+  },
+  "finished_at": "2026-12-02T20:46:02.145443+08:00",
+  "successful": true,
+  "wall_seconds": 21.391,
+  "completed_rounds": 100,
+  "final_positions_mm": {
+    "X": -100.0,
+    "Y": -10.0
+  },
+  "final_power_permille": 0
+}

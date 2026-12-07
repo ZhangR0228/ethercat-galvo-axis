@@ -1,0 +1,14 @@
+{
+  "release_id": "JP4-20261117-new-sequence-timeout",
+  "hex": "trajectory_laser_db25_jp4.hex",
+  "hex_sha256": "3fff74fb516f8d2874ac3fd5deaeca6322de15742e8756970efad5f473803934",
+  "programmed_to_target": false,
+  "programming_status": "not performed for this build",
+  "electrical_and_optical_validation": false,
+  "previous_recorded_programming": {
+    "record": "从站/激光/固件/历史固件/20261117_旧命令超时修复前/trajectory_laser_db25_jp4.programming.json",
+    "hex_sha256": "2df932e0dbf915b644e4bd2d8552617b2bd4d9f3748515803afb095adce25f81",
+    "programmed_at_utc": "2026-11-12T10:42:30.212629+00:00",
+    "note": "Historical record only; no current target readback or programming was performed."
+  }
+}

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IFOV 加工界面与 TwinCAT 接口设计图</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182725;
+      --muted: #4d605d;
+      --line: #d6e0dc;
+      --canvas: #edf2ef;
+      --paper: #fff;
+      --teal: #006956;
+      --mint: #e6f4ee;
+      --blue: #24557b;
+      --mist: #eaf2f8;
+      --red: #9f332a;
+      --rose: #fbefee;
+      --gold: #795612;
+      --gold-wash: #fbf3dc;
+      font: 15px/1.55 "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    main { max-width: 1460px; padding: 0 clamp(16px, 4vw, 56px) 46px; margin: auto; }
+    header, section, figure { margin: 0; }
+    h1, h2, h3, h4, p { margin: 0; }
+    h1, h2, h3, h4 { line-height: 1.3; }
+    h1 { font-size: clamp(26px, 4vw, 46px); letter-spacing: -.035em; }
+    h2 { font-size: clamp(20px, 2.5vw, 28px); }
+    h3 { font-size: 16px; }
+    h4 { font-size: 14px; }
+    code { font: .94em/1.35 Consolas, "SFMono-Regular", monospace; overflow-wrap: anywhere; }
+    a { color: var(--teal); text-underline-offset: 3px; }
+    small, .muted { color: var(--muted); }
+    .mono, .number { font-variant-numeric: tabular-nums; }
+    .number { font-family: Consolas, "SFMono-Regular", monospace; }
+    .mast { padding: 16px 0; border-bottom: 1px solid #bbc9c2; }
+    .mast, .inline, .panel-head, .screen-head, .caption {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .mast strong { letter-spacing: .065em; }
+    .mast nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+    .intro { padding: 30px 0 24px; }
+    .intro p { margin-top: 8px; color: var(--muted); }
+    .sheet + .sheet { margin-top: 36px; }
+    .sheet-head { margin-bottom: 12px; }
+    .sheet-head p { margin-top: 5px; color: var(--muted); }
+    .preview { border: 1px solid #b6c8c0; border-radius: 12px; background: #f4f7f5; overflow: hidden; }
+    .screen-head { padding: 11px 15px; background: #172e2a; color: #fff; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand b { font: 800 20px/1 system-ui, sans-serif; letter-spacing: .11em; color: #b3f2d7; }
+    .screen-signals, .screen-actions, .tools, .steps, .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .screen-signals { font-size: 12px; }
+    .screen-signals span { padding: 3px 7px; border: 1px solid #50726a; border-radius: 4px; }
+    .screen-signals span:last-child { color: #b3f2d7; }
+    .screen-body { display: grid; grid-template-columns: 134px minmax(0, 1fr); }
+    .sidebar { background: #e6eeea; padding: 14px 9px; border-right: 1px solid var(--line); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { font-size: 13px; padding: 8px 9px; border-radius: 5px; }
+    .sidebar li + li { margin-top: 3px; }
+    .sidebar .active { background: var(--teal); color: #fff; font-weight: 700; }
+    .workspace { min-width: 0; padding: 12px; }
+    .toolbar { margin-bottom: 9px; flex-wrap: wrap; }
+    .toolbar h3 { font-size: 18px; }
+    .tag { display: inline-flex; align-items: center; gap: 4px; background: var(--mint); color: var(--teal); border-radius: 4px; padding: 2px 6px; font-weight: 650; font-size: 11px; white-space: nowrap; }
+    .tag.warn { color: var(--gold); background: var(--gold-wash); }
+    .tag.neutral { color: var(--blue); background: var(--mist); }
+    .btn { display: inline-block; flex-shrink: 0; padding: 4px 8px; border: 1px solid #c6d6cf; border-radius: 5px; color: var(--ink); background: #fff; font-size: 12px; font-weight: 600; }
+    .btn.primary { color: #fff; background: var(--teal); border-color: var(--teal); }
+    .btn.stop { color: var(--red); background: var(--rose); border-color: #e0aaa3; }
+    .under-toolbar { padding: 6px 10px; margin-bottom: 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+    .steps { gap: 5px 11px; font-size: 12px; }
+    .done { color: var(--teal); }
+    .current { font-weight: 700; color: var(--ink); }
+    .waiting { color: var(--muted); }
+    .screen-grid { display: grid; gap: 9px; grid-template-columns: minmax(0, 1fr) minmax(230px, 29%); }
+    .card { min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); padding: 11px; }
+    .panel-head { flex-wrap: wrap; }
+    .plot-card { display: flex; flex-direction: column; }
+    .plot { display: block; width: 100%; flex: 1 0 auto; min-height: 165px; max-height: 315px; margin: 7px 0; border-radius: 5px; background: #f7faf8; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 13px; font-size: 11px; color: var(--muted); }
+    .legend span::before { content: ''; display: inline-block; vertical-align: middle; width: 18px; margin-right: 5px; border-top: 2px solid var(--teal); }
+    .legend .transfer::before { border-top: 2px dashed #8a5d18; }
+    .legend .bounds::before { border-top: 2px dotted #4d6680; }
+    .pairs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 6px; margin: 8px 0 0; font-size: 12px; }
+    .pairs dt { color: var(--muted); }
+    .pairs dd { text-align: right; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+    .pairs + .pairs { border-top: 1px solid var(--line); padding-top: 7px; }
+    .progress { height: 6px; margin: 7px 0 3px; background: #e4ece8; border-radius: 99px; }
+    .telemetry { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 9px 0; }
+    .telemetry .card { padding: 7px 9px; }
+    .telemetry p { margin-top: 3px; font-size: 12px; }
+    .bottom { padding: 5px 8px; border-top: 1px solid var(--line); font-size: 11px; flex-wrap: wrap; color: var(--muted); }
+    .caption { align-items: baseline; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .caption b { color: var(--ink); }
+    .cards-3, .cards-2 { display: grid; gap: 10px; }
+    .cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .detail-row { margin-top: 10px; }
+    .detail-card { padding: 12px; border-top: 3px solid var(--teal); }
+    .detail-card dl, .detail-card .action-row, .detail-card p { margin-top: 8px; }
+    .detail-card p { color: var(--muted); font-size: 12px; }
+    .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+    .field { border: 1px solid var(--line); border-radius: 4px; padding: 4px 7px; font-size: 12px; min-width: 0; }
+    .field small { display: block; white-space: normal; }
+    .field b { font-weight: 650; }
+    .notice { padding: 7px 10px; margin-top: 9px; border-left: 3px solid #af872e; background: var(--gold-wash); color: #5c4214; font-size: 12px; }
+    .arch { display: grid; gap: 7px; }
+    .band { border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 9px 10px; }
+    .band.ui { border-left: 4px solid var(--blue); }
+    .band.plc { border-left: 4px solid var(--teal); }
+    .band .panel-head { margin-bottom: 6px; }
+    .band .card { padding: 7px 9px; }
+    .band p, .lane p { font-size: 12px; margin-top: 3px; color: var(--muted); }
+    .lane { min-width: 0; border-radius: 5px; padding: 6px 9px; background: var(--mist); color: var(--blue); }
+    .lane.file { background: var(--gold-wash); color: var(--gold); }
+    .lane h4 { margin-bottom: 2px; }
+    .lane code { display: inline; }
+    .stage-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; padding: 5px 7px; margin: 6px 0; background: var(--mint); color: var(--teal); border-radius: 4px; font-size: 12px; }
+    .device-line { text-align: center; border: 1px dashed #8ab7a8; border-radius: 5px; padding: 4px; color: var(--teal); font-size: 12px; }
+    .io code { color: #214f52; }
+    .contract-wrap { margin-top: 10px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: white; font-size: 12px; }
+    th, td { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead { background: var(--mint); }
+    .foot { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .foot p + p { margin-top: 4px; }
+    @media screen and (max-width: 1050px) {
+      .screen-body { grid-template-columns: 112px minmax(0, 1fr); }
+      .screen-grid { grid-template-columns: minmax(0, 1fr) minmax(212px, 32%); }
+    }
+    @media screen and (max-width: 800px) {
+      .screen-body { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--line); padding: 6px; }
+      .sidebar ul { display: flex; flex-wrap: wrap; gap: 3px; }
+      .sidebar li, .sidebar li + li { margin: 0; padding: 4px 7px; }
+      .cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media screen and (max-width: 600px) {
+      .mast { align-items: flex-start; flex-direction: column; }
+      .screen-grid, .cards-3, .cards-2, .telemetry { grid-template-columns: 1fr; }
+      .plot { min-height: 120px; }
+    }
+    @page { size: A4 landscape; margin: 9mm; }
+    @media print {
+      :root { font-size: 12px; line-height: 1.38; print-color-adjust: exact; }
+      main { padding: 0; max-width: none; }
+      body { background: #fff; }
+      .mast { display: none; }
+      .intro { padding: 0 0 9px; }
+      .intro h1 { font-size: 25px; }
+      .intro p { margin-top: 4px; }
+      h2 { font-size: 20px; }
+      .sheet-head { margin-bottom: 7px; }
+      .sheet + .sheet { margin: 0; break-before: page; }
+      .plot { max-height: 230px; }
+      .card, .lane, tr, .notice { break-inside: avoid; }
+      .caption, h2, h3, h4 { break-after: avoid; }
+      #twincat .arch { gap: 5px; }
+      #twincat .band { padding: 7px 9px; }
+      #twincat .caption { margin-top: 4px; }
+      #twincat .contract-wrap, #twincat .foot { margin-top: 6px; }
+      #twincat th, #twincat td { padding-block: 3px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="mast">
+    <strong>IFOV / 操作台设计</strong>
+    <nav aria-label="设计图目录"><a href="#operation">加工主界面</a><a href="#setup">调试与设置</a><a href="#twincat">TwinCAT 接口</a></nav>
+  </header>
+  <div class="intro">
+    <h1>激光加工控制台设计图</h1>
+    <p>长轴 Axis_X、XY 振镜与激光三类设备联动 · 静态原型 · 2026-11-25</p>
+  </div>
+
+  <section class="sheet" id="operation" aria-labelledby="operation-title">
+    <div class="sheet-head"><h2 id="operation-title">01　加工主界面</h2></div>
+    <figure>
+      <div class="preview">
+        <div class="screen-head">
+          <div class="brand"><b>IFOV</b><span>激光加工控制台</span></div>
+          <div class="screen-signals"><span>示例画面</span><span>ADS 已连接</span><span>PLC RUN</span><span>控制权：联动轨迹</span></div>
+        </div>
+        <div class="screen-body">
+          <aside class="sidebar" aria-label="操作台导航示意">
+            <ul><li class="active">加工运行</li><li>作业与预检</li><li>原点与幅面</li><li>Axis_X 调试</li><li>振镜调试</li><li>激光调试</li><li>报警与诊断</li><li>连接设置</li></ul>
+          </aside>
+          <div class="workspace">
+            <div class="toolbar inline">
+              <div class="inline"><h3>加工运行</h3><span class="tag">预检通过 · 待启动</span></div>
+              <div class="screen-actions"><span class="btn">装载作业</span><span class="btn">整轨预检</span><span class="btn">长轴使能</span><span class="btn">复位</span><span class="btn primary">开始加工</span><span class="btn stop">停止全部</span></div>
+            </div>
+            <div class="under-toolbar">
+              <div class="steps" aria-label="作业顺序"><span class="done">✓ 装载</span><span class="waiting">→</span><span class="done">✓ 预检</span><span class="waiting">→</span><span class="current">待启动</span><span class="waiting">→</span><span class="waiting">预定位</span><span class="waiting">→</span><span class="waiting">运行</span><span class="waiting">→</span><span class="waiting">确认关光</span><span class="waiting">→</span><span class="waiting">作业结束</span></div>
+            </div>
+            <div class="screen-grid">
+              <div class="card plot-card">
+                <div class="panel-head"><h4>工件坐标 · 轨迹预览</h4><div class="tools"><span class="btn">适配幅面</span><span class="btn">显示移位</span></div></div>
+                <svg class="plot" viewBox="0 0 700 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="plot-title plot-desc">
+                  <title id="plot-title">长条工件加工路径预览</title>
+                  <desc id="plot-desc">工件坐标 X 方向为 0 至 180 毫米，Y 方向为 -20 至 20 毫米。绿色实线为计划加工段，棕色虚线为关光移位，蓝色虚线框表示工件幅面。</desc>
+                  <defs><pattern id="grid" width="34" height="30" patternUnits="userSpaceOnUse" x="46" y="43"><path d="M34 0H0V30" fill="none" stroke="#dfe9e4" stroke-width="1"/></pattern></defs>
+                  <rect x="46" y="43" width="612" height="180" fill="url(#grid)" stroke="#59758f" stroke-dasharray="3 4"/>
+                  <path d="M46 223V38M41 133H667" fill="none" stroke="#71877e" stroke-width="1"/>
+                  <path d="M66 133H94M263 130H285M475 133H505M627 131H646" stroke="#92651b" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+                  <path d="M94 133 L147 95 Q167 80 190 98 L241 137 Q252 146 263 130 M285 130 L317 103 Q334 88 352 103 L393 145 Q421 168 452 149 L475 133 M505 133 L546 102 Q570 86 595 110 L627 131" fill="none" stroke="#007861" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="66" cy="133" r="5" fill="white" stroke="#006956" stroke-width="2"/>
+                  <g fill="#4d605d" font-family="Microsoft YaHei, system-ui, sans-serif" font-size="13">
+                    <text x="11" y="20">Y / mm</text><text x="18" y="48">20</text><text x="24" y="137">0</text><text x="10" y="225">−20</text>
+                    <text x="42" y="241">0</text><text x="241" y="241">60</text><text x="439" y="241">120</text><text x="644" y="241">180</text><text x="603" y="260">X / mm</text>
+                    <text x="67" y="156">起点</text>
+                  </g>
+                </svg>
+                <div class="legend"><span>计划加工段</span><span class="transfer">关光移位</span><span class="bounds">已应用工件幅面</span></div>
+              </div>
+              <section class="card" aria-label="作业状态示意">
+                <div class="panel-head"><h4>作业参数</h4><span class="tag neutral">工件坐标</span></div>
+                <dl class="pairs"><dt>当前作业</dt><dd><code>strip_07.ifov</code></dd><dt>周期 / 点数</dt><dd><span class="number">1 ms / 7,155</span></dd><dt>工件幅面</dt><dd><span class="number">180 × 40 mm</span></dd><dt>工作原点</dt><dd>已建立 · 左边中点</dd><dt>运行模式</dt><dd>加工</dd><dt>功率设定</dt><dd><span class="number">100 ‰</span></dd><dt>硬件允许反馈</dt><dd class="done">有效</dd></dl>
+                <dl class="pairs"><dt>当前进度</dt><dd><span class="number">0 / 7,155</span></dd><dt>当前加工段</dt><dd>—</dd></dl>
+                <div class="progress" role="img" aria-label="示例作业进度 0%"></div><small>启动前 · 软件关光已确认</small>
+              </section>
+            </div>
+            <div class="telemetry">
+              <div class="card"><div class="panel-head"><h4>长轴 Axis_X</h4><span class="tag">OP · 已使能</span></div><p>实测 <b class="number">24.000 mm</b>　<span class="muted">0.00 mm/s</span></p></div>
+              <div class="card"><div class="panel-head"><h4>XY 振镜</h4><span class="tag">OP</span></div><p>指令 X <b class="number">0.000</b> / Y <b class="number">0.000 mm</b></p></div>
+              <div class="card"><div class="panel-head"><h4>激光从站</h4><span class="tag">OP · 关光</span></div><p>出光请求 <b>关</b>　固件 EMITTING <b>否</b></p></div>
+            </div>
+            <div class="bottom inline"><span><b>报警与事件</b>　当前无活动报警　·　最后事件：作业预检通过</span><span>ADS 状态刷新约 100 ms</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="caption"><span><b>图 1</b>　左侧切换功能，中间对照工件轨迹，右侧检查作业条件，下方同时看三类设备。</span><span>按钮、坐标和状态均为示例</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="sheet" id="setup" aria-labelledby="setup-title">
+    <div class="sheet-head"><h2 id="setup-title">02　单站调试与辅助页面</h2><p>各调试页显示当前控制权。切换到加工模式前释放单站控制权。</p></div>
+    <div class="cards-3">
+      <article class="card detail-card">
+        <div class="panel-head"><h3>Axis_X 调试</h3><span class="tag neutral">模式 10</span></div>
+        <dl class="pairs"><dt>实际位置 / 速度</dt><dd>24.000 mm / 0.00 mm/s</dd><dt>驱动 / NC</dt><dd>OP · 停稳</dd></dl>
+        <div class="form"><div class="field"><small>绝对目标 / mm</small><b class="number">24.100</b></div><div class="field"><small>步距 / mm</small><b class="number">0.100</b></div><div class="field"><small>速度 / mm/s</small><b class="number">1.00</b></div></div>
+        <div class="action-row"><span class="btn">使能</span><span class="btn">复位</span><span class="btn">− 步进</span><span class="btn">＋ 步进</span><span class="btn">绝对定位</span><span class="btn stop">停止并禁用</span></div>
+      </article>
+      <article class="card detail-card">
+        <div class="panel-head"><h3>XY 振镜调试</h3><span class="tag neutral">模式 20</span></div>
+        <dl class="pairs"><dt>输出指令</dt><dd>X 0.000 / Y 0.000 mm</dd><dt>从站回执</dt><dd>ACK 42 · 帧计数 4,200</dd></dl>
+        <div class="form"><div class="field"><small>目标 X / mm</small><b class="number">0.100</b></div><div class="field"><small>目标 Y / mm</small><b class="number">0.000</b></div></div>
+        <div class="action-row"><span class="btn">写入目标</span><span class="btn">启用输出</span><span class="btn stop">禁用输出</span></div>
+        <p>ACK 表示收到目标，帧计数表示本地波形发送完成。光斑位置需另行测量。</p>
+      </article>
+      <article class="card detail-card">
+        <div class="panel-head"><h3>激光单站调试</h3><span class="tag neutral">模式 30</span></div>
+        <dl class="pairs"><dt>MO / 请求 / 从站</dt><dd>未准备 / 关 / 关光</dd><dt>窗口剩余</dt><dd>0 ms</dd></dl>
+        <div class="form"><div class="field"><small>功率设定 / ‰</small><b>待输入</b></div><div class="field"><small>测试窗口 / ms</small><b>待输入</b></div></div>
+        <div class="action-row"><span class="btn">复位</span><span class="btn">准备 MO</span><span class="btn">定时测试</span><span class="btn">应用功率</span><span class="btn stop">关光并退出 MO</span></div>
+        <p>就绪区显示 PLC 返回的未就绪原因。EMITTING 为从站状态字，光功率与实际出光由测量确认。</p>
+      </article>
+    </div>
+    <div class="cards-2 detail-row">
+      <article class="card detail-card">
+        <div class="panel-head"><h3>原点与幅面</h3><span class="tag neutral">模式 50</span></div>
+        <p>左栏选择机械或工件坐标并逐轴移动。右栏显示长轴实际值、振镜指令值、工件 X/Y 和已应用边界。</p>
+        <div class="action-row"><span class="btn">正方向示教</span><span class="btn">当前位置设原点</span><span class="btn">取对角点</span><span class="btn">应用幅面</span></div>
+        <p>先确认三个方向，再设工作原点和整块工件幅面。修改后重新做整轨预检。</p>
+      </article>
+      <article class="card detail-card">
+        <div class="panel-head"><h3>作业与预检</h3><span class="tag neutral">模式 40</span></div>
+        <p>文件栏显示周期序列 CSV、转换结果、目标机路径、总点数、加工段和首尾状态。预检栏显示结果、故障码及可取得的异常点信息。</p>
+        <div class="action-row"><span class="btn">选择周期 CSV</span><span class="btn">转换 .ifov</span><span class="btn">发送装载请求</span><span class="btn">整轨预检</span></div>
+      </article>
+      <article class="card detail-card"><h3>报警与诊断</h3><p>按时间查看事件、控制命令 ID、结果、协调器/NC/激光故障和各站 OP、ACK、帧计数。原始 WcState 与 PDO 绑定可在 XAE I/O 树核对。</p></article>
+      <article class="card detail-card"><h3>连接设置</h3><p>填写目标 AMS Net ID 与 PLC Runtime 端口（工程默认 851），显示 ADS 连通性、协议版本、心跳和控制权。断开后将设备数据标为过期。</p></article>
+    </div>
+    <p class="notice">主界面保留“停止全部”作为 PLC 停止请求。独立急停和硬件允许链由设备电路实现，界面只显示经确认的反馈。</p>
+  </section>
+
+  <section class="sheet" id="twincat" aria-labelledby="twincat-title">
+    <div class="sheet-head"><h2 id="twincat-title">03　TwinCAT 功能接口图</h2><p>前端操作和状态回读走 ADS。三个设备的周期设定值由同一个 PLC 点索引生成。</p></div>
+    <figure class="arch" aria-label="控制台经 ADS 连接 TwinCAT XAR，PLC 经 NC 和 EtherCAT 访问三个设备">
+      <div class="band ui">
+        <div class="panel-head"><h3>Windows 上位机</h3><span class="tag neutral">HMI 刷新约 100 ms</span></div>
+        <div class="cards-2">
+          <div class="card"><h4>前处理与作业文件</h4><p>SVG → 速度规划和采样 → 轨迹分解 → 周期 CSV → <code>.ifov</code></p></div>
+          <div class="card"><h4>IFOV 加工控制台</h4><p>作业、示教、单站调试、启动与停止、进度和报警</p></div>
+        </div>
+      </div>
+      <div class="cards-3">
+        <div class="lane file"><h4>↓ 文件路径</h4><p>把 <code>.ifov</code> 放在目标机可读位置。装载命令携带 <code>sJobFile</code>。</p></div>
+        <div class="lane"><h4>↓ ADS 写请求</h4><p><code>udiRequestGuard</code> + <code>stRequest</code><br>368 B，含会话、心跳、模式、命令 ID 与参数</p></div>
+        <div class="lane"><h4>↑ ADS 读状态</h4><p><code>udiStatusGuard</code> + <code>stStatus</code><br>270 B，含回执、进度、位置、设备与故障状态</p></div>
+      </div>
+      <div class="band plc">
+        <div class="panel-head"><h3>TwinCAT XAR · PLC Runtime</h3><span class="tag">工程配置周期 1 ms</span></div>
+        <p><code>GVL_IFOV_HMI</code> · v3 请求/状态邮箱 → <code>FB_IFOV_HmiGate</code> 核对快照、命令序号、会话、心跳与控制权 → <code>MAIN_IFOV_CONSOLE</code> 分派模式并回写状态</p>
+        <div class="cards-2 detail-row">
+          <div class="card"><h4>手动调试与示教　模式 10 / 20 / 30 / 50</h4><p>单轴控制、振镜目标、激光测试窗口、工件方向/原点/边界</p></div>
+          <div class="card"><h4>联动轨迹　模式 40</h4><p>装载器读文件与校验 → 整轨预检 → 协调器预定位/准备 → 播放器按周期取 <code>stCommand[k]</code></p></div>
+        </div>
+        <div class="stage-chain"><b>共同输出边界</b><span>→</span><code>MAIN_IFOV</code><span>→</span><span>轴接口、振镜过程映像、激光协议状态机</span></div>
+      </div>
+      <div class="device-line">↓ 控制量　　TwinCAT NC / EtherCAT 主站与 I/O 映射　　↑ 设备状态和诊断</div>
+      <div class="cards-3 io">
+        <article class="card"><h4>Axis_X · NC / CiA 402</h4><p><code>GVL_IFOV.Axis</code>（<code>AXIS_REF</code>）连接 NC，再由 NC 控制驱动器。回传实际位置、速度和 NC 错误。</p></article>
+        <article class="card"><h4>XY 振镜 · EtherCAT PDO</h4><p><code>qGalvo*</code> 下发 X/Y 码值、序号、使能。<code>iGalvo*</code> 返回状态、ACK、帧计数。原版 8 B 输出 / 6 B 输入。</p></article>
+        <article class="card"><h4>激光 · EtherCAT PDO</h4><p><code>qLaser*</code> 下发功率、段号、序号、标志。<code>iLaser*</code> 返回状态、ACK、帧计数。8 B 输出 / 6 B 输入。</p></article>
+      </div>
+      <figcaption class="caption"><span><b>图 2</b>　XAE 负责 ADS 路由、PLC/NC 任务、设备、PDO 与诊断输入的工程配置。XAR 负责执行。</span><span>尺寸与符号按当前 IFOV 控制台 v3 工程</span></figcaption>
+    </figure>
+    <div class="contract-wrap">
+      <table aria-label="前端动作与 PLC 接口对照">
+        <thead><tr><th scope="col">前端操作</th><th scope="col">ADS 请求字段或命令</th><th scope="col">界面等待的状态</th></tr></thead>
+        <tbody>
+          <tr><td>取得 / 释放控制权</td><td><code>uiMode</code> · 命令 1 / 2</td><td><code>udiOwnerSession</code>、<code>uiMode</code>、<code>uiResult</code></td></tr>
+          <tr><td>装载 / 预检 / 开始</td><td>模式 40 · 命令 40 / 41 / 42 · <code>sJobFile</code>、<code>uiPower</code>、<code>uiFlags</code></td><td><code>udiFlags</code> 中的作业/预检/运行状态、<code>udiPointIndex</code>、装载/预检错误</td></tr>
+          <tr><td>停止全部</td><td>命令 3</td><td>先确认命令回执，再查看轴停稳、作业退出和关光状态</td></tr>
+          <tr><td>示教、设原点、应用幅面</td><td>模式 50 · 命令 53 / 50 / 51</td><td><code>udiWorkspaceFlags</code>、<code>udiWorkspaceRevision</code>、工件 X/Y 和边界</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="foot">
+      <p>PLC 接收稳定的 guard 快照。前端写入限于请求邮箱，工程确认、硬件允许反馈及各从站 PDO 由实时侧管理。图中的当前加工段可按 <code>udiPointIndex</code> 从对应作业推算。</p>
+      <p>项目依据　<a href="README.txt">IFOV 控制台说明</a> · <a href="ifov_console/protocol.py">HMI v3 命令与结构</a> · <a href="plc/GVL/GVL_IFOV_HMI.st">ADS 符号</a> · <a href="../TwinCAT轨迹播放器/README.txt">TwinCAT 轨迹播放器说明</a></p>
+    </footer>
+  </section>
+</main>
+</body>
+</html>

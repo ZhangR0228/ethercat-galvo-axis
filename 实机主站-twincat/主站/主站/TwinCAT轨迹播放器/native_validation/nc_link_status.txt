@@ -1,0 +1,1 @@
+NC process interfaces need manual binding; see nc_axis_paths.txt.

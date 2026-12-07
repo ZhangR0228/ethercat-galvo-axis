@@ -1,0 +1,5 @@
+Slaves=1 HL-IO 5.12 Beckhoff vendor=E0000002 product=26483052 revision=00010000
+PDO map bytes=15, Rx=8, Tx=6
+READY: OP and disabled. Waiting for the capture gate (type g then Enter).
+Completed 24/24 single bursts.
+Exit: disabled_ack=1 SAFEOP=1 PREOP=1

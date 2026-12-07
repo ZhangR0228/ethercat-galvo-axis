@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-11",
+  "validation_scope": "XML packaging and ST-subset execution tests only; no TwinCAT compilation or hardware activation.",
+  "sha256": {
+    "\u4ece\u7ad9/\u6fc0\u5149/twincat\u6d4b\u8bd5\u811a\u672c/FB_LaserSingleSlaveTest.st": "88f9f4a373bc369ddb9bf93bca532143338d0b3a768213146f3ab6910ce59382",
+    "\u4ece\u7ad9/\u6fc0\u5149/twincat\u6d4b\u8bd5\u811a\u672c/MAIN_LaserSingleSlaveTest.st": "a6cee751b60cda62b90e0e07d9c2f342dcc45c572b6c71a7978426a64beb0328",
+    "\u4ece\u7ad9/\u6fc0\u5149/twincat\u6d4b\u8bd5\u811a\u672c/FB_LaserSingleSlaveTest.TcPOU": "4b1dc3b5e0a105ee1c431f32b72818ca08f1f5da9f1d17619c4d27bbb39789de",
+    "\u4ece\u7ad9/\u6fc0\u5149/twincat\u6d4b\u8bd5\u811a\u672c/MAIN_LaserSingleSlaveTest.TcPOU": "cec65b72d9d4a6c2ab1706f1056c78ea1c51a7fd95874ee6f32924538a7f5140",
+    "\u4ece\u7ad9/\u6fc0\u5149/ESI\u6587\u4ef6\u3001EEPROM\u70e7\u5f55/IFOV_TrajectoryLaser.xml": "2d8217a3ffcf481480ebe1b4b1892c12cd28d24444180417fe1b9aa7a0c25010"
+  }
+}

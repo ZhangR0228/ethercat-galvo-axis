@@ -1,0 +1,506 @@
+% !TeX program = xelatex
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=23mm,right=23mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,xcolor,listings,enumitem,fancyhdr,lastpage,tikz,etoolbox}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{navy}{HTML}{173B5B}
+\definecolor{teal}{HTML}{176B70}
+\definecolor{pale}{HTML}{F3F6F8}
+\usepackage[unicode,colorlinks=true,linkcolor=navy,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={IFOV项目TwinCAT测试代码与底层逻辑},pdfauthor={IFOV项目技术文档}}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\BeforeBeginEnvironment{tabularx}{\par\noindent}
+\setlength{\emergencystretch}{3em}
+\linespread{1.16}
+\setlist{nosep,leftmargin=2em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small IFOV / TwinCAT 测试代码与原理}
+\fancyhead[R]{\small 2026-11-07}
+\fancyfoot[C]{\small\thepage\ / \pageref*{LastPage}}
+\ctexset{section={format=\Large\bfseries\color{navy}},subsection={format=\large\bfseries\color{teal}}}
+\lstdefinelanguage{ST}{morekeywords={PROGRAM,VAR,END_VAR,AT,INT,UINT,BOOL,TRUE,FALSE,IF,THEN,ELSE,ELSIF,END_IF,CASE,OF,END_CASE,AND,NOT,OR,TON},sensitive=false,morecomment=[l]{//},morecomment=[s]{(*}{*)}}
+\lstset{language=ST,basicstyle=\ttfamily\fontsize{8.5}{11}\selectfont,keywordstyle=\bfseries\color{navy},commentstyle=\color{teal},backgroundcolor=\color{pale},frame=single,rulecolor=\color{navy!25},columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,tabsize=4,aboveskip=7pt,belowskip=7pt}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\point}[1]{\par\noindent\textbf{\color{navy}#1}\par}
+\begin{document}
+\setcounter{tocdepth}{1}
+\begin{titlepage}
+\vspace*{13mm}
+{\large\color{teal}IFOV 项目技术说明}\par\vspace{10mm}
+{\Huge\bfseries\color{navy}TwinCAT 测试代码\\[4mm]与底层逻辑}\par\vspace{8mm}
+{\Large 基于 STM32F407 + LAN9252 振镜从站}\par\vspace{4mm}
+{\large 从 PDO 通信、应用应答到 XY2-100 波形验证}\par
+\vspace{15mm}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+基线 & 当前 commissioning 振镜源码与 IDE 中的原版 ESI 模板\\
+接口 & 8 字节 RxPDO；6 字节 TxPDO；有符号 X/Y 码值\\
+实现 & TwinCAT 3 Structured Text；建议 1 ms PLC 任务\\
+交付 & 本文、LaTeX 源文件、独立 MAIN.st 示例\\
+日期 & 2026 年 11 月 7 日\\\bottomrule
+\end{tabularx}
+\vspace{12mm}
+\point{先明确测试目标}
+本项目的 TwinCAT 测试程序应周期写入位置、序号和使能位，读取从站状态、接收序号及输出帧计数，再逐级验证通信与输出。TwinCAT 负责主站和周期调度，STM32 固件负责本地插补与 XY2 波形生成。
+
+本文的主程序针对原版振镜从站。长轴、激光和轨迹分解结果的接入放在后续扩展章节，避免把不同固件版本的协议混用。
+\vfill
+\small 本文已按仓库源码核对并编译为 PDF。ST 示例尚未在目标 TwinCAT XAE 中编译，未执行硬件运动或出光测试；文中通过条件是现场验收方法。
+\end{titlepage}
+\tableofcontents
+\clearpage
+
+\section{测试代码到底要负责什么}
+\subsection{主站与从站的分工}
+已有 SOEM 主站直接管理网卡、EtherCAT 状态切换、过程数据交换与工作计数。在 TwinCAT 里，这些工作主要由 EtherCAT Master 和实时任务完成。PLC 的 ST 程序通过 I/O 过程映像读写变量，无需自己调用 SOEM，也无需在 ST 内组装以太网帧。
+
+一次测试应回答四个不同的问题：
+\begin{enumerate}
+\item 总线是否建立：Box 在线，实际状态进入 OP，周期工作计数有效。
+\item 应用是否收到数据：\code{last_sequence} 能持续跟随下发序号变化。
+\item MCU 是否完成输出任务：使能后 \code{frame_counter} 持续变化。
+\item 外设是否正确动作：示波器或逻辑分析仪验证波形，再验证振镜响应。
+\end{enumerate}
+这些证据不能互相替代。回传序号不是位置反馈，帧计数增加也不能证明物理波形已经符合振镜驱动器要求。
+
+\subsection{完整数据链路}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,box/.style={draw=navy!60,rounded corners,fill=pale,text width=125mm,align=center,minimum height=9mm,font=\small},arr/.style={-{Latex},thick,navy}]
+\node[box] (a) {TwinCAT PLC MAIN：生成 X、Y、sequence、control};
+\node[box,below=of a] (b) {I/O 链接与 EtherCAT Master：更新输出过程映像并交换报文};
+\node[box,below=of b] (c) {LAN9252：FMMU 地址映射、SM2 输出缓冲、SM3 输入缓冲};
+\node[box,below=of c] (d) {SSC：APPL\_OutputMapping → GalvoXY2\_SetTarget};
+\node[box,below=of d] (e) {GalvoXY2\_Service：插补、组帧、TIM1 + DMA2 → XY2 接口};
+\node[box,below=of e] (f) {状态、接收序号、帧计数 → APPL\_InputMapping → PLC 输入};
+\draw[arr] (a)--(b);\draw[arr] (b)--(c);\draw[arr] (c)--(d);\draw[arr] (d)--(e);\draw[arr] (e)--(f);
+\end{tikzpicture}
+\end{center}
+ESI 是主站理解设备身份、类型、PDO 与同步方式的描述；它本身不执行控制算法。EEPROM/SII、ESI 和板上固件必须对应同一接口版本。
+
+\section{按当前项目核对 PDO 协议}
+\subsection{下发与回传的字节布局}
+Rx/Tx 从从站视角命名；TwinCAT 的 Outputs/Inputs 从主站视角命名。当前 RxPDO 为 \code{0x1601}，TxPDO 为 \code{0x1A00}。
+
+\begin{tabularx}{\linewidth}{@{}llllY@{}}\toprule
+方向 & 偏移 & 对象 & 类型 & 字段与 PLC 名称\\\midrule
+输出 & 0 & 7010:01 & INT & galvo\_x\_code → nX\\
+输出 & 2 & 7010:02 & INT & galvo\_y\_code → nY\\
+输出 & 4 & 7010:03 & UINT & sequence → nSeq\\
+输出 & 6 & 7010:04 & UINT & control\_flags → nControl\\\midrule
+输入 & 0 & 6000:01 & UINT & status → nStatus\\
+输入 & 2 & 6000:02 & UINT & last\_sequence → nAck\\
+输入 & 4 & 6000:03 & UINT & frame\_counter → nFrames\\\bottomrule
+\end{tabularx}
+
+每个字段都是 16 bit，输出总长 8 字节，输入总长 6 字节。这里的偏移属于各自 PDO 数据区，不是 PLC 的绝对地址。采用逐字段链接时，\code{AT \%Q*} 与 \code{AT \%I*} 让 TwinCAT 分配地址，不能假定这些独立变量在内存里恰好按表连续排列。
+
+ESI 中 SM2 为 \code{0x1100}/8 字节，SM3 为 \code{0x1400}/6 字节。STM32 的映射函数按表顺序逐个读写 16 位字段，并使用栈中的 \code{SWAPWORD}。PLC 按 ESI 类型链接即可，不应再手工交换字节。
+
+\subsection{控制位和状态位的真实含义}
+\begin{tabularx}{\linewidth}{@{}llY@{}}\toprule
+字段 & 掩码 & 当前源码行为\\\midrule
+control\_flags & 0x0001 & 使能 XY2 目标处理；本例只写 0 或 1\\
+status & 0x0001 & 软件使能状态，非振镜到位信号\\
+status & 0x0002 & STALE；初始化置位，DMA 失败也会置位\\
+last\_sequence & 16 bit & SetTarget 接收时记录的序号\\
+frame\_counter & 16 bit & 成功完成突发后累加，本版本每次加 100\\\bottomrule
+\end{tabularx}
+
+\code{INT} 的完整范围是 $-32768\ldots32767$，首次联调只使用 $\pm100$ 码值。这是示例限幅，不能替代现场确定的机械或光学安全范围。0 码值不等于已经标定的光学中心。
+
+\point{版本差异必须在接线前解决}
+不要把 12 字节补偿版 \code{axis_comp_x/y}、最初 LED I/O 示例或激光从站字段链接到本程序。仓库中部分设计说明用 \code{uint16_t} 描述振镜坐标；当前 ESI、SSC 映射和现有联合主站实际使用 \code{INT/int16_t}，本文以这些实现为准。
+
+\section{从站底层逻辑：一条命令如何变成波形}
+\subsection{映射、接收与本地执行}
+\code{APPL_OutputMapping} 依次取出 X、Y、序号、控制位，调用 \code{GalvoXY2_SetTarget}。后者在序号、目标或控制位任一变化时更新目标，并把当前软件位置作为插补起点。它立即记录序号，因此 nAck 可能先于输出完成而变化。
+
+主循环依次运行 \code{MainLoop()}、\code{GalvoXY2_Service()} 与 OLED 任务。本地 Service 使用 \code{HAL_GetTick()} 限制同一毫秒不重复执行；使能且存在待执行插补时，构造并发送一次突发。这里不是已经验证的 DC Sync0 锁相执行。
+
+\subsection{三个时间尺度与插补公式}
+当前源码常量是 2 MHz 位时钟、20 bit 一帧、10 个插补点、每点重复 10 帧：
+\begin{align*}
+T_{bit}&=1/(2\times10^6)=0.5\ \mu s,\\
+T_{frame}&=20T_{bit}=10\ \mu s,\\
+N_{burst}&=10\times10=100\ \text{帧},\\
+T_{burst}&\approx100T_{frame}=1\ ms.
+\end{align*}
+设上次软件输出位置为 $x_0$，新目标为 $x_1$，则第 $j$ 个点为
+\[
+x_j=x_0+\operatorname{trunc}\!\left(\frac{(x_1-x_0)j}{10}\right),\qquad j=1,\ldots,10,
+\]
+Y 同理。每个插补点约占 $100\ \mu s$。它是整数位置线性插补，没有实现主站分解算法中的速度、加速度约束求解。
+
+TIM1 产生 CLK，DMA2 Stream5 把预生成的 32 位 BSRR 写入 GPIOC，更新 SYNC/X/Y。DMA 发送函数采用轮询等待完成，返回后关闭定时输出。这意味着 100 kHz 是突发内部的名义帧率；跨突发可能有间隙，不能直接声称全程无缝连续 100 kHz。阻塞发送也会占用主循环时间，应记录实际应答延迟和任务表现。
+
+\subsection{为什么静止目标也要更新序号}
+如果连续发送完全相同的目标、序号和控制位，SetTarget 不创建新任务。一次突发完成后，Service 因插补索引到终点而返回。PLC 每周期更新序号，即使 X/Y 不变，也能触发新的输出任务并验证数据仍在流动。
+
+1 ms PLC 更新并不保证板端执行每一个中间命令；若主循环或本地输出跟不上，目标可能被后续命令覆盖。nAck 前进只能证明接收处理在运行，不能证明无丢点。若需要逐点可靠执行，应增加队列、执行序号与欠载/溢出诊断。
+
+\subsection{目前必须单独核验的限制}
+\begin{enumerate}
+\item \textbf{STALE 不是可靠的时间超时保护。}帧龄仅在成功突发后累加 100；一次命令完成后不再重复发送，失联时未必累加到 500。不能把 500 帧机械换算成已实现的 5 ms 断线保护。
+\item \textbf{退出 OP 的应用处理尚不完整。}当前 \code{APPL_StopOutputHandler} 只返回成功，没有显式调用振镜禁用。PLC 停机或链路断开时，PLC 本身无法保证最后一条禁用命令送达。需要在从站补充状态联锁和真实时间看门狗。
+\item \textbf{SYNC 帧界必须实测。}当前 \code{xy2_build_frame} 在所有 20 个槽都置 SYNC 高，突发结束才拉低。连续帧内部没有显式的逐帧低电平标记，不能凭帧计数判定符合目标驱动器的 XY2 时序。
+\item \textbf{校验与码值约定必须匹配驱动器。}当前打包函数是 3 位控制域、16 位数据和 1 位校验，校验只异或数据位。控制域常量为 010；校验覆盖范围、奇偶规则、采样沿和有符号码解释都要对照实际驱动器规范核验。
+\end{enumerate}
+本次任务仅生成测试文档与 ST 示例，没有修改固件。建议先接逻辑分析仪完成波形验收，再连接真实振镜负载开展运动验证。
+
+\section{TwinCAT 工程如何搭建}
+\subsection{先建立 I/O，再启动 PLC}
+\begin{enumerate}
+\item 将原版 ESI 放入本机 TwinCAT EtherCAT 描述目录，常见为 \path{C:\TwinCAT\3.1\Config\Io\EtherCAT}；重载设备描述，处理同身份但 PDO 不同的重复 XML。
+\item 在 Config Mode 扫描实际 EtherCAT 网卡和 Box。核对身份及 PDO，不仅看设备名称。当前模板身份为 Vendor \code{0xE0000002}、Product \code{0x26483052}、Revision \code{0x00010000}；板上实际读值仍需核对。
+\item 初次选择 ESI 的 SM-Synchron，\code{AssignActivate=0x0000}。模板有 DC 选项并不等于当前应用已实现与验证 DC 输出同步。
+\item 可用 Free Run 做短时手动通信测试：输出 X=0、Y=0、control=0，再将 sequence 写为 1、2，观察输入 last\_sequence 是否跟随。
+\item 新建 Standard PLC Project，把 MAIN 加入 1 ms 任务。关联 EtherCAT Sync Task/I/O 更新，确认使用该任务的固定周期交换过程数据。
+\item 编译 PLC 后逐个链接 7 个 PDO 变量；增强版再链接该 Box 的 WcState 和 InfoData State。启用诊断项后按实际位宽声明，避免把 8/16 位状态随意链接到不匹配变量。
+\item Activate Configuration，进入 Run，PLC Login/下载/Start。初始 bEnable 为 FALSE；使用增强程序时，确认诊断链接后才把 bDiagLinked 写为 TRUE。
+\end{enumerate}
+\code{Current State=OP} 才是实际运行状态；\code{Requested State=OP} 只是请求。根据 Beckhoff 状态机说明，SAFEOP→OP 前需要有效输出数据，不能把停留 SAFEOP 简化为 PLC 语法问题\,[1]。
+
+\subsection{为什么用 AT 地址声明}
+\code{AT \%Q*} 声明输出过程映像变量，\code{AT \%I*} 声明输入过程映像变量，星号由系统分配地址\,[2]。声明变量不会自动知道它属于哪个从站；仍需 Change Link 绑定到对应 PDO。
+
+任务内可按“读取本周期可用输入、检查状态、计算命令、写输出”组织代码。实际发帧相位和延迟受 I/O 调度配置影响，输入应答通常对应先前输出；不要在同一 PLC 扫描里强求 nAck=nSeq。
+
+\section{第一步：最小 ST 测试程序}
+此版本只验证 PDO 与本地输出通路，必须先人工确认 OP 和 WcState，初测保持激光禁止。不要把它直接当作完整联动运行程序。
+\subsection{MAIN 声明区}
+\begin{minipage}{\linewidth}
+\begin{lstlisting}
+PROGRAM MAIN
+VAR
+    nX       AT %Q* : INT;
+    nY       AT %Q* : INT;
+    nSeq     AT %Q* : UINT;
+    nControl AT %Q* : UINT;
+    nStatus  AT %I* : UINT;
+    nAck     AT %I* : UINT;
+    nFrames  AT %I* : UINT;
+    bEnable : BOOL := FALSE;
+    nXSet   : INT := 0;
+    nYSet   : INT := 0;
+END_VAR
+\end{lstlisting}
+\end{minipage}
+\subsection{MAIN 实现区}
+\begin{lstlisting}
+IF nSeq = UINT#65535 THEN
+    nSeq := UINT#0;
+ELSE
+    nSeq := nSeq + UINT#1;
+END_IF;
+
+IF bEnable THEN
+    nX := LIMIT(INT#-100, nXSet, INT#100);
+    nY := LIMIT(INT#-100, nYSet, INT#100);
+    nControl := UINT#1;
+ELSE
+    nX := INT#0;
+    nY := INT#0;
+    nControl := UINT#0;
+END_IF;
+\end{lstlisting}
+在线只改 bEnable、nXSet、nYSet。不要同时强制 nX、nY、nControl，否则会覆盖程序计算结果。使能 FALSE 时虽然 X/Y 写为 0，但本地不发送使能位置帧，\textbf{因此这不是“先运动回零”的指令}。需要回到零码值时，先在使能状态发送零目标并核实响应，再禁用。
+
+\section{第二步：增加诊断、故障锁存与三角波}
+独立文件 \code{twincat_test_code_and_principles_MAIN.st} 包含本节完整内容。TwinCAT 中把 \code{PROGRAM MAIN} 至 \code{END_VAR} 放入声明区，其后的语句放入实现区。最小版与增强版二选一，不能同时创建两个 MAIN。
+
+增强版引入 \code{Tc2_Standard} 中的 TON 定时器\,[4]。WcState=0 表示对应周期通信有效\,[3]；示例额外要求诊断 State 为原始 EtherCAT AL 状态 8，即 OP。若链接项不是这种原始状态编码，需先改成匹配的判断逻辑。
+
+\clearpage
+\subsection{完整声明区}
+\begin{lstlisting}
+PROGRAM MAIN
+VAR
+    // Link these seven variables to the original galvo PDOs.
+    nX       AT %Q* : INT;
+    nY       AT %Q* : INT;
+    nSeq     AT %Q* : UINT;
+    nControl AT %Q* : UINT;
+    nStatus  AT %I* : UINT;
+    nAck     AT %I* : UINT;
+    nFrames  AT %I* : UINT;
+
+    // Link to this slave's diagnostics; confirm actual bit sizes.
+    bWcInvalid AT %I* : BOOL;
+    nEcState   AT %I* : UINT;
+    bDiagLinked : BOOL := FALSE;
+
+    // Online controls; do not RETAIN these variables.
+    bEnable : BOOL := FALSE;
+    bReset  : BOOL := FALSE;
+    nMode   : UINT := 0; // 0=center, 1=manual, 2=triangle X
+    nXSet   : INT := 0;
+    nYSet   : INT := 0;
+    bFault  : BOOL := FALSE;
+    nFault  : UINT := 0;
+
+    bBusOK, bAckChanged, bFrameChanged : BOOL;
+    bReady, bDrive, bDrivePrev : BOOL;
+    bResetPrev : BOOL;
+    nAckPrev, nFramesPrev : UINT;
+    nTri : INT := 0;
+    nDir : INT := 1;
+    nDivider : UINT := 0;
+    fbAckTimeout : TON;
+    fbQualify    : TON;
+    fbFrameTimeout : TON;
+END_VAR
+\end{lstlisting}
+\clearpage
+\subsection{诊断与故障判断}
+\begin{lstlisting}
+// Add Tc2_Standard. Call MAIN from a 1 ms PLC task.
+bBusOK := bDiagLinked AND NOT bWcInvalid
+          AND (nEcState = UINT#8);
+bAckChanged := nAck <> nAckPrev;
+bFrameChanged := nFrames <> nFramesPrev;
+
+// Every TON instance is called exactly once on every PLC cycle.
+fbAckTimeout(IN := bBusOK AND NOT bAckChanged,
+             PT := T#100MS);
+fbQualify(IN := bBusOK AND NOT fbAckTimeout.Q,
+          PT := T#200MS);
+bReady := fbQualify.Q AND NOT fbAckTimeout.Q;
+fbFrameTimeout(IN := bDrivePrev AND NOT bFrameChanged,
+               PT := T#250MS);
+
+// A rising reset request only clears faults while disabled.
+IF bReset AND NOT bResetPrev AND NOT bEnable AND bBusOK THEN
+    bFault := FALSE;
+    nFault := UINT#0;
+END_IF;
+
+IF bEnable AND NOT bFault THEN
+    IF NOT bBusOK THEN
+        bFault := TRUE;
+        nFault := UINT#1; // Link / WcState / OP invalid
+    ELSIF NOT bReady THEN
+        bFault := TRUE;
+        nFault := UINT#2; // Ack timeout or not qualified yet
+    ELSIF nMode > UINT#2 THEN
+        bFault := TRUE;
+        nFault := UINT#3; // Unsupported mode
+    ELSIF fbFrameTimeout.Q THEN
+        bFault := TRUE;
+        nFault := UINT#4; // No completed XY2 burst observed
+    ELSIF bDrivePrev AND
+          ((UINT_TO_WORD(nStatus) AND WORD#16#0002)
+            <> WORD#0) THEN
+        bFault := TRUE;
+        nFault := UINT#5; // Local STALE / DMA error indication
+    END_IF;
+END_IF;
+\end{lstlisting}
+\clearpage
+\subsection{命令生成与序号推进}
+\begin{lstlisting}
+bDrive := bEnable AND bReady AND bBusOK AND NOT bFault;
+IF bDrive THEN
+    CASE nMode OF
+        0:
+            nX := INT#0;
+            nY := INT#0;
+        1:
+            nX := LIMIT(INT#-100, nXSet, INT#100);
+            nY := LIMIT(INT#-100, nYSet, INT#100);
+        2:
+            // One code step per 10 cycles: period about 4 s.
+            IF nDivider >= UINT#9 THEN
+                nDivider := UINT#0;
+                nTri := nTri + nDir;
+                IF nTri >= INT#100 THEN
+                    nDir := INT#-1;
+                ELSIF nTri <= INT#-100 THEN
+                    nDir := INT#1;
+                END_IF;
+            ELSE
+                nDivider := nDivider + UINT#1;
+            END_IF;
+            nX := nTri;
+            nY := INT#0;
+    END_CASE;
+    nControl := UINT#1;
+ELSE
+    nControl := UINT#0;
+    nX := INT#0;
+    nY := INT#0;
+    nTri := INT#0;
+    nDir := INT#1;
+    nDivider := UINT#0;
+END_IF;
+
+// New sequence even when disabled: verifies the application path.
+IF nSeq = UINT#65535 THEN
+    nSeq := UINT#0;
+ELSE
+    nSeq := nSeq + UINT#1;
+END_IF;
+nAckPrev := nAck;
+nFramesPrev := nFrames;
+bDrivePrev := bDrive;
+bResetPrev := bReset;
+\end{lstlisting}
+
+\subsection{如何理解这份增强程序}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+变量/故障码 & 使用方式\\\midrule
+bDiagLinked & 确认两个诊断变量已正确链接后，在线设 TRUE；默认 FALSE 阻止使能\\
+bReady & 总线有效、序号持续变化，且稳定至少 200 ms；不是振镜到位\\
+nMode=0 & 零码值输出；用于波形初测\\
+nMode=1 & 手动 X/Y，限幅到 $\pm100$\\
+nMode=2 & X 三角波，每 10 个 1 ms 周期变化 1 码，约 4 s 一周\\
+nFault=1 & 诊断未就绪、WcState 无效或未处于 OP\\
+nFault=2 & 序号未在 100 ms 内变化，或使能时尚未完成通信资格确认\\
+nFault=3 & 模式不在 0、1、2 范围内\\
+nFault=4 & 使能后 250 ms 内未观察到输出帧计数变化\\
+nFault=5 & 已下发使能后观察到本地 STALE 位\\\bottomrule
+\end{tabularx}
+
+任一故障锁存后，输出 control=0。恢复需要先 bEnable=FALSE，排除问题，再对 bReset 做 FALSE→TRUE 脉冲。程序不会在通信自动恢复后自行重启运动。在线切换模式时建议先禁用，避免切换目标造成跳变。
+
+100 ms 和 250 ms 是便于初次调试观察的示例阈值，参考仓库 commissioning-tests 现有诊断思路；它们不是根据加工误差预算确定的生产保护时间。序号只检查是否前进，没有核对每一个发出的序号；这属于链路存活检测。需要精确测延迟或丢点时，应增加发送历史与执行确认。
+
+每次成功突发通常加 100，16 位计数会回绕。示例使用“不等于上次采样”判断变化，避免用单调递增比较。初始未使能时帧计数不变是正常的。TON 每周期各调用一次，状态保持变量与输出变量均不应配置 RETAIN。
+
+\section{现场测试顺序与验收记录}
+\begin{tabularx}{\linewidth}{@{}p{10mm}p{42mm}Y@{}}\toprule
+步骤 & 操作 & 通过条件及记录\\\midrule
+T0 & bEnable=FALSE & 实际 OP；WcState=0；nAck 持续变化；增强版 bReady=TRUE\\
+T1 & mode=0，再使能 & nStatus bit0=1；nFrames 在 250 ms 内变化；保留波形截图\\
+T2 & mode=1，Y=0；X=50、0、-50、0 & X 通道码字变化正确；Y 不变；位置响应需单独验证\\
+T3 & X=0；Y=50、0、-50、0 & 验证 Y 通道，排除 X/Y 链接或接线互换\\
+T4 & mode=2 & nX 缓慢三角变化；应答和帧计数持续变化；无故障锁存\\
+T5 & 使能时设 X/Y=0，再禁用 & 零目标先执行；之后 control=0，后续突发停止；记录真实动作\\
+T6 & 仅电气空载下验证异常 & 检查失联、退出 OP、PLC 停止及本地异常时的真实行为；不能用软件状态代替物理结果\\\bottomrule
+\end{tabularx}
+
+\subsection{示波器与逻辑分析仪观察什么}
+当前源码引脚为 CLK=PA8、SYNC=PC6、X=PC7、Y=PC9；连接器经过收发器后的引脚定义须按原理图核实。逻辑分析仪采样率建议至少 20 MHz，并保证电平、参考地和探头连接匹配实际接口。
+
+先检查约 2 MHz CLK、约 1 ms 突发与突发间隙，再检查每帧 20 位的数据、位序、SYNC 帧边界、采样沿、奇偶规则和 X/Y 符号码。尤其要验证前述 SYNC 实现；如果接收器无法识别逐帧边界，应先修复从站波形实现。
+
+建议 Scope 以 PLC 周期记录 nSeq、nAck、nFrames、nStatus、nControl、nX/Y、bReady、bFault、nFault、WcState、State。XAE 在线窗口刷新较慢，不能据屏幕上两个序号偶尔不相等判定错误。
+
+\subsection{序号和帧计数怎样计算}
+16 位序号在 1 ms 周期约 $65.536\ s$ 回绕一次。诊断时可使用模差：
+\[
+\Delta s=(s_k-s_{k-1}+65536)\bmod65536.
+\]
+若要估算 nSeq 与 nAck 的滞后，应保留周期输出历史，在确认滞后小于半个模空间且状态有效的前提下分析；不能把一个无时间对应关系的在线截图直接换算延迟。
+
+frame\_counter 在理想每毫秒完成 100 帧时约 $0.65536\ s$ 回绕一次。其增长速率可用于检查吞吐，但当前执行调度并不保证每个 PLC 命令都完整输出。状态位、帧数与外部波形应共同记录。
+
+\subsection{常见故障定位}
+\begin{tabularx}{\linewidth}{@{}p{42mm}Y@{}}\toprule
+现象 & 优先检查\\\midrule
+没有扫描到 Box & 实际网口、EtherCAT IN 接线、供电和 Link\\
+Unknown Box & 实际身份与 ESI 匹配、描述加载、重复 XML\\
+停在 PREOP & SM/PDO 长度、Startup 写入、固定映射、同步方式与 AL 状态码\\
+停在 SAFEOP & 有效输出数据、任务关联、看门狗及状态切换错误原文\\
+OP 且 WcState=0，nAck 不动 & PLC 是否运行、sequence 是否链接、应用映射与 STM32 主循环\\
+nAck 动，nFrames 不动 & control 是否为 1、本地 Service、TIM/DMA 和 status；未使能时正常\\
+nFrames 动，振镜不响应 & SYNC/CLK/数据时序、差分接口与电平、控制域和码值约定\\
+负值异常或幅值错误 & INT/UINT 类型、字段方向、偏移、标定；PLC 不额外交换字节\\\bottomrule
+\end{tabularx}
+
+\section{如何接入轨迹分解、长轴与激光}
+\subsection{从 CSV 到周期命令}
+\code{上位机前处理/轨迹分解算法} 的分解关系是
+\[
+x_{target}[k]=x_{axis}[k]+x_{galvo}[k],\qquad
+y_{target}[k]=y_{galvo}[k].
+\]
+复杂轨迹 CSV 相邻 t 值为 0.001 s，当前数据应以 1 ms 时基播放。CSV 中 galvo\_x/y 为 mm，而原版 PDO 是码值，必须经过标定：
+\[
+c_x[k]=\operatorname{round}(c_{0x}+K_xx_{galvo}[k]),\quad
+c_y[k]=\operatorname{round}(c_{0y}+K_yy_{galvo}[k]).
+\]
+标定系数与零点需要实测，允许通过系数符号统一运动方向。转换前检查视场和码值范围，超限应停止或重规划；静默限幅会破坏“长轴+振镜=目标”的轨迹关系。
+
+实时任务中按已装载数组的索引取样；文件读取、CSV 解析和大批量日志写盘在非实时准备阶段完成。每周期同时计算长轴、振镜、激光命令，然后推进一次公共索引。若实际任务周期变化，应重新采样轨迹，不能原样改变播放速度。
+
+CSV 的 error\_x/y 是分解的数学重构误差，接近零不代表实机加工误差接近零。动态跟随、时延、振镜畸变、长轴反馈和出光延迟都还需要测量。
+
+\subsection{长轴：需要独立驱动接口}
+本项目原版振镜协议是自定义 PDO，不具有 CiA402 控制字。\code{nControl=1} 仅代表振镜使能，不能拿来使能长轴。
+
+若按项目现有 commissioning-tests 思路使用 CSP，需要对照真实驱动器 ESI 和手册配置 \code{0x6040/6041} 控制/状态、\code{0x6060/6061} 模式、\code{0x607A} 目标位置、\code{0x6064} 实际位置，并核对是否支持相应 PDO 映射。TwinCAT 可选择 NC 轴配合运动库，或另写经验证的 CiA402 状态机；必须明确轴控制权，避免 NC 与 PLC 直接 PDO 同时控制。
+
+先将长轴目标初始化为已读实际位置，完成模式、状态转换、行程与跟随误差检查，再逐步运行轨迹。长轴 DC 与振镜本地主循环的输出时序应分别验证。相同 EtherCAT 周期不能自动保证两个执行器的物理动作同时发生。
+
+\subsection{激光：只能使用匹配的轨迹段固件}
+现有联合主站 \code{master_galvo_laser_demo.cpp} 使用激光 8 字节下发：Duty、Segment、Sequence、ControlFlags；其回传同样为 Status、LastSequence、FrameCounter。激光固件存在基础 gate 版和轨迹段版，使用前需确认实装版本。
+
+轨迹段版协议约定如下：
+\begin{tabularx}{\linewidth}{@{}llY@{}}\toprule
+字段 & 数值/掩码 & 用途\\\midrule
+Duty & 0..1000 & 千分比占空比，不直接等于实测光功率\\
+Segment & 非零 & 当前轨迹段标识\\
+Flags bit0..2 & 0/1/2 & RAPID/MARK/DWELL\\
+Flags bit8 & 0x0100 & 出光请求\\
+Flags bit9 & 0x0200 & 任务运行\\
+Flags bit15 & 0x8000 & 无出光请求时的故障复位\\\bottomrule
+\end{tabularx}
+
+典型 MARK 请求组合为 \code{0x0301}，RAPID 保持运行但不请求出光为 \code{0x0200}。这些是协议解释，主程序并未下发激光输出。激光与振镜应共用周期序号；激光端对序号差、有效段、OP 和命令超时进行独立检查。
+
+已核对当前 \code{STM32F407 Ethercat} 下的 \code{trajectory_laser.c/h}：16 位模差大于 1 才锁存序号故障，差值 0 的重复帧也接受并刷新最近命令时间；超时判断为距离最后接受命令大于 10 ms。因此“序号冻结但重复 PDO 仍被调用接收”的情形，不能仅依赖这个时间看门狗检测，需额外监督序号前进。
+
+仓库联合 README 中“目录尚无源代码”的文字已与当前文件不一致：实际已存在联合主站源文件。因此移植以代码、实装固件及 ESI 为准，不能只复述设计文档。正式接入前还需核对激光对象索引与身份，不能按相同字节长度推断相同语义。
+
+\point{联动输出的必要条件}
+主站的出光许可应由轨迹 laser\_on、长轴和振镜状态、总线有效、标定视场与故障联锁共同决定。相同序号只能建立命令关联；若要求精确到某个振镜执行点出光，需增加执行时间戳、队列或明确硬件触发机制。先验证 TTL 电气输出，再依据现场硬件联锁开展实际出光。
+
+\section{源码依据、资料与复现方法}
+\subsection{本地源码定位}
+下列路径均相对项目根目录 \path{E:\IFOV}。振镜基目录记为 G：
+
+\path{从站/振镜/STM32源代码/galvo-control-system/commissioning/slave/}
+
+\code{lan9252-stm32f407vet6}，随后为空格、全角左括号、\code{successdemo}、全角右括号及目录分隔符。
+
+\begin{tabularx}{\linewidth}{@{}p{39mm}Y@{}}\toprule
+核对内容 & 文件或函数\\\midrule
+设备与 PDO & G/ESI模板.xml；RxPdo、TxPdo、Sm、Dc\\
+过程数据映射 & G/HL\_IO\_test1(5.12)/SSC/Src/SSC-Device.c；APPL\_OutputMapping、APPL\_InputMapping\\
+状态切换 & 同上；APPL\_StartOutputHandler、APPL\_StopOutputHandler\\
+本地输出 & G/HL\_IO\_test1(5.12)/Core/Src/galvo\_xy2\_100.c\\
+控制状态位 & 对应 Core/Inc/galvo\_xy2\_100.h\\
+主循环 & 对应 Core/Src/main.c\\
+现有联动协议 & 多从站联合调试/galvo+laser/master\_galvo\_laser\_demo.cpp\\
+激光执行与联锁 & 从站/激光/STM32源代码/control-test/STM32F407 Ethercat/Core/Src/trajectory\_laser.c 及对应头文件\\
+测试与诊断思路 & 多从站联合调试/commissioning-tests/README.md\\
+轨迹结果 & traj\_seperate/README.md 及分解结果\_复杂轨迹下的 samples.csv\\\bottomrule
+\end{tabularx}
+
+\subsection{Beckhoff 官方参考资料}
+本文通用 TwinCAT 行为按下列官方资料核验；板端实现结论来自本地源码。在线资料访问日期为 2026-11-07。
+\begin{enumerate}[label={[\arabic*]}]
+\item EtherCAT State Machine：状态切换及有效输出要求。\\
+\url{https://infosys.beckhoff.com/content/1033/el2535/1036980875.html}
+\item Declaring variables / Allocated variables：AT 声明和自动地址分配。\\
+\url{https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2526557579.html}\\
+\url{https://infosys.beckhoff.com/content/1033/tc3_plc_intro/12081664011.html}
+\item WcState：过程数据通信有效性诊断。\\
+\url{https://infosys.beckhoff.com/content/1033/b110_ethercat_optioninterface/1984417163.html}
+\item TON：Tc2\_Standard 通电延时定时器。\\
+\url{https://infosys.beckhoff.com/content/1033/tcplclib_tc2_standard/74406539.html}
+\item Default settings and information：SyncTask 与周期 EtherCAT 更新。\\
+\url{https://infosys.beckhoff.com/content/1033/ethercatsystem/2477875083.html}
+\end{enumerate}
+
+\subsection{编译与验证边界}
+\begin{lstlisting}[language={}]
+xelatex -interaction=nonstopmode -halt-on-error \
+  twincat_test_code_and_principles.tex
+xelatex -interaction=nonstopmode -halt-on-error \
+  twincat_test_code_and_principles.tex
+\end{lstlisting}
+以上为终端中的命令示意，实际应在同一行执行；Windows PowerShell 不使用反斜杠续行。本文的 LaTeX 编译成功与 PDF 排版检查，不等于 ST 已通过 TwinCAT 编译，更不等于 EtherCAT、XY2 或机械精度验收。ST 的位宽链接、目标运行时与现场行为须按前述步骤验证。
+\end{document}

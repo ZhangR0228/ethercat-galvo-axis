@@ -1,0 +1,9 @@
+{
+  "critical_binary_and_TwinCAT_files_checked": 69,
+  "historical_critical_files_verified_in_git": 13,
+  "critical_hashes_unchanged": true,
+  "outline_bytes_unchanged": true,
+  "top_level_layout_matches": true,
+  "single_slave_project_dependencies_valid": true,
+  "archive_bytes": 513296605
+}

@@ -1,0 +1,6 @@
+connect
+h
+loadfile E:\IFOV\agent\build\laser_jlink_20261117\firmware.hex
+verifybin E:\IFOV\agent\build\laser_jlink_20261117\expected.bin, 0x08000000
+savebin E:\IFOV\agent\build\laser_jlink_20261117\post_flash.bin, 0x08000000, 0x80000
+exit

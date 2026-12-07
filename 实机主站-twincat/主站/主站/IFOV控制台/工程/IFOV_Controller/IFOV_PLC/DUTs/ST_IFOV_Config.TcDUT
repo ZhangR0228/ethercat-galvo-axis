@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><DUT Name="ST_IFOV_Config" Id="{2C202540-257C-55C9-A32C-7B2F8809F607}"><Declaration><![CDATA[TYPE ST_IFOV_Config :
+STRUCT
+    xMappingVerified : BOOL := FALSE;
+    xNcScalingVerified : BOOL := FALSE;
+    xGalvoCalibrationVerified : BOOL := FALSE;
+    lrAxisBase : LREAL := 0.0;
+    lrAxisMin : LREAL := 0.0;
+    lrAxisMax : LREAL := 0.0;
+    lrAxisVmax : LREAL := 110.0;
+    lrAxisAmax : LREAL := 1800.0;
+    lrFollowingMax : LREAL := 0.0;
+    lrGalvoScaleX : LREAL := 0.0; // calibrated codes/mm, signed
+    lrGalvoScaleY : LREAL := 0.0;
+    lrGalvoZeroX : LREAL := 0.0;  // calibrated code at local zero
+    lrGalvoZeroY : LREAL := 0.0;
+    lrGalvoLimit : LREAL := 0.0;  // explicit <=32767; no automatic clipping
+    lrPositioningV : LREAL := 0.0;
+    lrPositioningA : LREAL := 0.0;
+    lrStopDeceleration : LREAL := 0.0;
+END_STRUCT
+END_TYPE
+]]></Declaration></DUT></TcPlcObject>

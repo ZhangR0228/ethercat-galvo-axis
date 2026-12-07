@@ -1,0 +1,22 @@
+﻿Actual firmware host GPIO regression; no hardware or optical validation.
+PASS boot_defaults
+PASS open_adjust_close
+PASS advancing_stream_200ms
+  freeze=9ms first_off=20ms age=11ms replay_duration=200ms EMITTING=0
+PASS duplicate_old_mark_200ms
+PASS no_frames_timeout
+PASS late_next_sequence_cannot_hide_timeout
+PASS timeout_stays_off_on_new_mark
+PASS same_sequence_cannot_change_power
+PASS same_sequence_stop_prevents_old_mark_replay
+PASS repeated_prepare_keeps_mo_lead
+PASS sequence_jump_stays_off
+PASS reset_requires_new_off_command
+PASS repeated_reset_cannot_refresh_timeout
+PASS reset_with_emission_request_cannot_clear_fault
+PASS sequence_wrap
+PASS tick_wrap
+PASS irq_state_preserved
+PASS zero_power_and_rapid_do_not_emit
+PASS leaving_op_forces_off
+RESULT 19/19 passed

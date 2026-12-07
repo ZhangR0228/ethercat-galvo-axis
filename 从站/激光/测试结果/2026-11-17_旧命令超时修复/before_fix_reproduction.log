@@ -1,0 +1,3 @@
+﻿Actual firmware host GPIO regression; no hardware or optical validation.
+FAIL duplicate_old_mark_200ms: replayed MARK must time out at age 11ms
+RESULT 0/1 passed

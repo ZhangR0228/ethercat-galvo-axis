@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IFOV 原点与工件幅面操作指南</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#203344;font:16px/1.8 'Microsoft YaHei','Segoe UI',sans-serif}main{max-width:1100px;margin:auto;padding:36px 24px 70px}h1{font-size:30px;line-height:1.4}h2{font-size:22px;margin-top:0}.meta{color:#647b89;font-size:14px}.card{background:white;padding:24px 28px;margin:20px 0;border:1px solid #dae3eb;border-radius:10px}.lead{font-size:19px}.note{background:#fff4dc;border-left:4px solid #bb8728;padding:14px 18px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;border-bottom:1px solid #dce5eb;padding:12px}th{background:#f0f5f8}li{margin:10px 0}a{color:#086e86}code{font-family:Consolas,monospace;background:#edf4f6;padding:2px 5px}.formula{background:#e7f3f1;padding:16px 20px;border-radius:6px}svg{display:block;width:100%;height:auto}small{color:#647b89}.step{color:#087d83;font-weight:bold}@media(max-width:700px){main{padding:20px 12px}.card{padding:18px}table{font-size:13px}}
+</style></head><body><main>
+<p class="meta">IFOV 设备控制台 1.2.0 · 2026-11-19 · 配套 PLC 接口 v3</p>
+<h1>把你选定的位置设为原点，<br>在前端定义整块工件幅面</h1>
+<p class="lead">进入控制台的“原点与幅面”页面即可操作。原点由 PLC 记录，手动定位和轨迹回放共用同一套坐标。</p>
+<p><a href="发布/IFOV设备控制台.exe">软件入口</a> · <a href="验收报告.html">验收结果</a> · <a href="开始使用.txt">完整启动步骤</a> · <a href="README.txt">接口与工程说明</a></p>
+<div class="note">当前默认演示模式不连接硬件。真实操作需先完成 TwinCAT 运行时、PDO、NC 和设备标定，并下载此版本配套 PLC。振镜的毫米比例、坐标方向和 XY2 中心码需实机确认。</div>
+<section class="card"><h2>原点记录了什么</h2>
+<svg viewBox="0 0 1000 290" role="img" aria-label="联合坐标关系：长轴相对位移与振镜相对位移合成为工件位置">
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#658595"/></marker></defs>
+<rect x="15" y="30" width="280" height="104" rx="9" fill="#eaf1f8"/><text x="35" y="66" font-size="20" fill="#203344">长轴 Axis_X</text><text x="35" y="100" font-size="18" fill="#435f70">当前位置 − 设原点时的位置</text>
+<rect x="15" y="160" width="280" height="104" rx="9" fill="#e5f2ef"/><text x="35" y="196" font-size="20" fill="#203344">振镜 X / Y</text><text x="35" y="230" font-size="18" fill="#435f70">当前指令 − 设原点时的指令</text>
+<path d="M305 82 H365 V144 H410 M305 212 H365 V144" stroke="#658595" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="425" y="85" width="260" height="120" rx="9" fill="#176f7d"/><text x="450" y="127" font-size="22" fill="white">工件坐标</text><text x="450" y="164" font-size="18" fill="white">X = 长轴分量 + 振镜 X</text><text x="450" y="190" font-size="18" fill="white">Y = 振镜 Y</text>
+<path d="M695 145 H742" stroke="#658595" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="760" y="45" width="220" height="205" rx="8" fill="#f7fafb" stroke="#176f7d" stroke-width="2"/><text x="780" y="80" font-size="20" fill="#203344">整块工件幅面</text><rect x="785" y="105" width="170" height="95" fill="none" stroke="#176f7d" stroke-width="2"/><path d="M779 152 H791 M785 146 V158" stroke="#b73838" stroke-width="2"/><circle cx="858" cy="139" r="5" fill="#176f7d"/><text x="795" y="225" font-size="16" fill="#435f70">检查目标与轨迹点</text>
+</svg>
+<div class="formula">工件 X = sA ×（长轴实际位置 − 长轴原点）+ sX ×（振镜 X 指令 − 振镜 X 原点）<br>工件 Y = sY ×（振镜 Y 指令 − 振镜 Y 原点）<br><small>sA、sX、sY 是人工确认的三个方向系数，各为 +1 或 −1。</small></div>
+<p>例如两个 X 方向系数均为 +1，设原点时长轴为 120 mm、振镜 X 为 3 mm；后来长轴为 130 mm、振镜 X 为 8 mm，工件 X 就是 <strong>15 mm</strong>。本版采用平行 X 轴模型。</p>
+<p>设原点本身不会移动设备，不更改机械零点、NC 当前位置或振镜标定零偏。它只记录你已经对准的基准。振镜部分记录的是实际输出到过程映像的量化指令，不能代替光斑位置测量。</p></section>
+<section class="card"><h2>正方向示教怎么做</h2><ol>
+<li>先在工件上约定 +X 和 +Y 的物理方向。选择“长轴 Axis_X”“振镜 X”或“振镜 Y”，输入小步长；长轴需已使能，振镜需先写入并启用目标。</li>
+<li>点击“按标定 + 方向小步试走”。软件只请求一次正向小步移动，不请求出光。使用已对准的指示光或其他位置测量方法，观察光斑相对工件的位移。</li>
+<li>等待设备停止或指令稳定后，点击“观察结果：工件正方向”或“观察结果：工件负方向”。它只记录 +1/-1 草稿。长轴移动工件时，光斑相对工件的方向可能与台面移动方向相反。</li>
+<li>三个方向都确认后，点击“确认并应用三个方向”。已知的方向也可直接选 +1/-1 并确认。PLC 接受后清除旧原点和幅面，要求重新设原点、应用幅面并预检轨迹。</li>
+</ol><p>“工作分量坐标”下的正向移动会按该方向关系换算。轨迹的长轴位置、速度和加速度也同时换算；单改位置符号会造成不一致，因此三者使用同一个方向系数。</p>
+<div class="note">软件没有光斑测量反馈，正负结论来自你的实际观察。此功能处理正负翻转，不处理 X/Y 交换、安装旋转或光学畸变；无法观察光斑时不能自动判向。</div></section>
+<section class="card"><h2>第一次操作</h2><ol>
+<li><span class="step">连接并取得控制权。</span>打开“原点与幅面”。真实设备须已完成工程标定；可先用默认演示模式熟悉操作。</li>
+<li><span class="step">移动到基准。</span>选“机械标定坐标”，使能长轴后定位或步进。振镜填写 X/Y，先“写入振镜目标”，再“启用振镜”。本页不接受出光命令；长轴和振镜逐个移动。</li>
+<li><span class="step">设立工作原点。</span>先确认三个方向，再确认实际基准已经对准。轴停稳、振镜输出指令稳定至少 50 ms 且通信回执合格后，点击“当前位置设为工作原点”。软件切换为“工作分量坐标”，当前位置显示为 (0,0)。50 ms 是命令稳定等待，不是实测光斑到位确认。</li>
+<li><span class="step">确定幅面。</span>输入整块工件宽高及原点位置，预览后点击“应用工件幅面”。蓝框是 PLC 已应用范围，灰色虚框是前端草稿。</li>
+<li><span class="step">进入轨迹。</span>停止并释放本页控制权，再去轨迹页装载和整轨预检。CSV 分量相对本次原点，不需要向从站另发“工件零点”指令。</li>
+</ol></section>
+<section class="card"><h2>幅面怎么填写</h2><table><thead><tr><th>原点位置</th><th>宽 200 mm、高 20 mm 的边界</th><th>适用情况</th></tr></thead><tbody>
+<tr><td>左边中点</td><td>X：0～200；Y：−10～10</td><td>与目前规划软件默认的图形坐标一致</td></tr>
+<tr><td>左下角</td><td>X：0～200；Y：0～20</td><td>以工件角点对准</td></tr>
+<tr><td>中心</td><td>X：−100～100；Y：−10～10</td><td>以工件中心对准</td></tr>
+<tr><td>自定义边界</td><td>直接填写 X/Y 最小、最大值</td><td>不对称范围；边界须包含工作原点</td></tr></tbody></table>
+<p>“取当前点为对角点”把当前推算工件位置与 (0,0) 作为矩形的两个对角，先填入草稿；确认后还需点击“应用工件幅面”。X/Y 任一跨度为 0 时，不能形成矩形。</p>
+<p>这里的宽度可以大于振镜单个视场，因为长轴扩大了 X 向可达范围。但每个设备仍受自己的行程、标定码和速度限制。填写宽高不会扩大真实硬件行程，也不会自动缩放已有 CSV。</p></section>
+<section class="card"><h2>哪些操作会被拒绝</h2><table><thead><tr><th>情况</th><th>处理</th></tr></thead><tbody>
+<tr><td>长轴运动中、轨迹忙或尚未关光</td><td>拒绝修改原点或幅面</td></tr>
+<tr><td>振镜未启用、目标未稳定或设备未就绪</td><td>拒绝采集原点</td></tr>
+<tr><td>新幅面不包含原点、当前位置或超出组合可达包络</td><td>拒绝应用，保留上一有效幅面</td></tr>
+<tr><td>长轴＋振镜合成后的目标越界</td><td>拒绝该定位目标；即使两个分量单独看来未越界也要检查合成值</td></tr>
+<tr><td>原点或幅面改变</td><td>旧轨迹预检失效，重新预检后才能加工</td></tr>
+</tbody></table><p>软件检查的是手动定位目标和轨迹周期点；不能保证实际光斑跟随误差或替代机械硬限位。首次现场验证应保持激光禁止出光，先确认方向、距离和停止行为。</p></section>
+<section class="card"><h2>保存、加载和重新上电</h2><p>“保存配置”将幅面、方向和原点参考记录及连接目标写入 JSON。“加载幅面”只填入幅面与方向草稿；不会恢复旧原点、自动应用参数或移动设备。PLC 中的工作原点和方向确认不做掉电保留。</p>
+<p>PLC 重启、轴或振镜通信资格丢失、振镜标定参数改变后，需要重新建立原点。NC 坐标重新设置、机械基准改变或重新安装设备后，也应清除原点并重新示教。</p>
+<p><strong>工件原点、机械回零、振镜几何校正是三个独立步骤。</strong>本功能完成工件坐标登记；设备比例、方向及光学畸变仍需标定。</p></section>
+<p class="meta">源码：ifov_console/workspace.py · PLC：FB_IFOV_Workspace、F_IFOV_WorkPointInside、MAIN_IFOV_CONSOLE。前端通过 ADS 请求邮箱操作，PLC 负责原点采集、范围校验和实时输出。</p>
+</main></body></html>

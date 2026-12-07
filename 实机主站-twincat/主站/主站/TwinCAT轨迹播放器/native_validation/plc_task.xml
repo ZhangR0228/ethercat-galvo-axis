@@ -1,0 +1,1 @@
+﻿<TreeItem><ItemName>PlcTask</ItemName><PathName>TIPC^IFOV_PLC^IFOV_PLC Project^PlcTask</PathName><ItemType>621</ItemType><ItemId>5</ItemId><ItemSubType>0</ItemSubType><ItemSubTypeName>TREEITEMTYPE_PLCTASK</ItemSubTypeName><ChildCount>1</ChildCount><PlcTaskDef><LinkedTask>TIRT^PlcTask</LinkedTask></PlcTaskDef><VSProperties /></TreeItem>

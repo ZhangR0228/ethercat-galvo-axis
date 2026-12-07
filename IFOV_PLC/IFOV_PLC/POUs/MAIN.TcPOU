@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="MAIN" Id="{19b5314a-3828-4879-a286-419d7688e562}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+    // One runtime, two mutually exclusive producers. Inputs are never permissions.
+    udiUnifiedMagic : UDINT := UDINT#16#49464F56;
+    uiUnifiedVersion : UINT := UINT#1;
+    udiUnifiedRequestGuard, udiUnifiedRequestSession, udiUnifiedRequestId : UDINT;
+    uiUnifiedRequestedMode : UINT;
+    xUnifiedRequestIsolationConfirmed : BOOL;
+    udiUnifiedHeartbeatSession, udiUnifiedHeartbeat : UDINT;
+    udiUnifiedOwnerSession, udiUnifiedAckSession, udiUnifiedAckId : UDINT;
+    udiUnifiedLastOrderedId, udiUnifiedEpoch : UDINT;
+    uiUnifiedActualMode, uiUnifiedError : UINT;
+    xUnifiedSwitching, xUnifiedIsolationConfirmed : BOOL;
+    udiProductionRequestEpoch, udiProductionRequestSession, udiProductionRequestId : UDINT;
+    // Internal handshake with MAIN_IFOV_CONSOLE. Not writable by the client.
+    xUnifiedAllowReal, xUnifiedRealStopped : BOOL;
+    udiUnifiedGuardCopy, udiUnifiedSeenGuard, udiModeSession, udiModeId : UDINT;
+    udiModePendingSession, udiModePendingId, udiUnifiedPreviousHeartbeat : UDINT;
+    uiModeRequested, uiModePending, uiModePendingError, uiUnifiedZeroCycles : UINT;
+    uiUnifiedPreviousFrame : UINT;
+    xModeConfirmed, xModePendingConfirmed, xModeSnapshot, xModeAccept : BOOL;
+    xUnifiedLeaseFresh, xUnifiedStopConfirmed : BOOL;
+    ulUnifiedHeartbeatAt, ulUnifiedSwitchAt, ulModeDelta : ULINT;
+    // The old marker deliberately rejects old production/isolated clients.
+    udiIsolatedBenchMagic : UDINT := UDINT#16#49534F31;
+    uiIsolatedBenchVersion : UINT := UINT#6;
+    uiIsolatedBenchCycles : UINT := UINT#6000;
+    uiSignalCommand, uiSignalPointCount : UINT;
+    uiSignalPower : UINT := UINT#100;
+    uiActivePower : UINT;
+    aSignalGate, aSignalSegment : ARRAY[1..1000] OF UINT;
+    udiSignalHeartbeat, udiSignalRequestId, udiSignalSession, udiSignalEpoch : UDINT;
+    udiActiveSignalSession, udiActiveSignalEpoch : UDINT;
+    xSignalCancel : BOOL;
+    udiSignalAcceptedId, udiSignalCompletedId : UDINT;
+    uiSignalState, uiSignalError : UINT;
+    nBench : UINT;
+    aStatus, aAck, aFrames, aSeq, aFlags, aDuty, aSegment : ARRAY[1..6000] OF UINT;
+    aEc, aMaster, aWc : ARRAY[1..6000] OF UINT;
+    aTime : ARRAY[1..6000] OF ULINT;
+    udiSeenRequest, udiLastOrderedId, udiPreviousHeartbeat : UDINT;
+    ulLoadedAt, ulStartedAt, ulHeartbeatAt, ulNow, ulPrevious, ulGateStartedAt, ulRequestDelta : ULINT;
+    xConditionsOk, xRequestValid : BOOL;
+    uiActiveCount, uiActiveCommand, uiPoint, uiIndex : UINT;
+    aActiveGate, aActiveSegment : ARRAY[1..1000] OF UINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Unified mode arbitration. No mode request starts motion or laser output.
+udiUnifiedMagic := UDINT#16#49464F56;
+uiUnifiedVersion := UINT#1;
+udiIsolatedBenchMagic := UDINT#16#49534F31;
+uiIsolatedBenchVersion := UINT#6;
+uiIsolatedBenchCycles := UINT#6000;
+ulNow := F_GetActualDcTime64();
+IF ulLoadedAt = ULINT#0 THEN ulLoadedAt := ulNow; END_IF;
+
+// Heartbeat is independent of the guarded mode request and belongs to its owner.
+IF (udiUnifiedOwnerSession <> UDINT#0)
+    AND (udiUnifiedHeartbeatSession = udiUnifiedOwnerSession)
+    AND (udiUnifiedHeartbeat <> udiUnifiedPreviousHeartbeat) THEN
+    udiUnifiedPreviousHeartbeat := udiUnifiedHeartbeat;
+    ulUnifiedHeartbeatAt := ulNow;
+END_IF;
+
+udiUnifiedGuardCopy := udiUnifiedRequestGuard;
+udiModeSession := udiUnifiedRequestSession;
+udiModeId := udiUnifiedRequestId;
+uiModeRequested := uiUnifiedRequestedMode;
+xModeConfirmed := xUnifiedRequestIsolationConfirmed;
+xModeSnapshot := (udiUnifiedGuardCopy <> UDINT#0)
+    AND ((udiUnifiedGuardCopy MOD UDINT#2) = UDINT#0)
+    AND (udiUnifiedGuardCopy = udiUnifiedRequestGuard)
+    AND (udiUnifiedGuardCopy <> udiUnifiedSeenGuard);
+IF xModeSnapshot THEN
+    udiUnifiedSeenGuard := udiUnifiedGuardCopy;
+    xModeAccept := FALSE;
+    ulModeDelta := (UDINT_TO_ULINT(udiModeId) + ULINT#4294967296
+        - UDINT_TO_ULINT(udiUnifiedLastOrderedId)) MOD ULINT#4294967296;
+    IF (udiModeSession = UDINT#0) OR (uiModeRequested > UINT#2) THEN
+        uiUnifiedError := UINT#1;
+    ELSIF (udiUnifiedOwnerSession <> UDINT#0) AND (udiModeSession <> udiUnifiedOwnerSession) THEN
+        uiUnifiedError := UINT#2;
+    ELSIF (udiModeId = UDINT#0) OR (ulModeDelta = ULINT#0) OR (ulModeDelta >= ULINT#2147483648) THEN
+        uiUnifiedError := UINT#4;
+    ELSE
+        // Authenticated forward requests are consumed even when rejected.
+        udiUnifiedLastOrderedId := udiModeId;
+        IF xUnifiedSwitching AND (uiModeRequested <> UINT#0) THEN
+            uiUnifiedError := UINT#3;
+        ELSIF (uiModeRequested = UINT#2) AND NOT xModeConfirmed THEN
+            uiUnifiedError := UINT#5;
+        ELSE
+            xModeAccept := TRUE;
+        END_IF;
+    END_IF;
+    IF xModeAccept THEN
+        IF udiUnifiedOwnerSession = UDINT#0 THEN
+            udiUnifiedOwnerSession := udiModeSession;
+            udiUnifiedPreviousHeartbeat := udiUnifiedHeartbeat;
+            ulUnifiedHeartbeatAt := ulNow;
+        END_IF;
+        IF NOT xUnifiedSwitching THEN ulUnifiedSwitchAt := ulNow; END_IF;
+        uiUnifiedActualMode := UINT#0;
+        xUnifiedSwitching := TRUE;
+        xUnifiedIsolationConfirmed := FALSE;
+        uiModePending := uiModeRequested;
+        xModePendingConfirmed := xModeConfirmed;
+        udiModePendingSession := udiModeSession;
+        udiModePendingId := udiModeId;
+        uiModePendingError := UINT#0;
+        uiUnifiedError := UINT#0;
+        uiUnifiedZeroCycles := UINT#0;
+        IF udiUnifiedEpoch = UDINT#4294967295 THEN udiUnifiedEpoch := UDINT#1;
+        ELSE udiUnifiedEpoch := udiUnifiedEpoch + UDINT#1; END_IF;
+    ELSE
+        udiUnifiedAckSession := udiModeSession;
+        udiUnifiedAckId := udiModeId;
+    END_IF;
+END_IF;
+
+xUnifiedLeaseFresh := (udiUnifiedOwnerSession <> UDINT#0)
+    AND ((ulPrevious = ULINT#0) OR (ulNow > ulPrevious))
+    AND (ulNow >= ulUnifiedHeartbeatAt)
+    AND ((ulNow - ulUnifiedHeartbeatAt) <= ULINT#250000000);
+IF (udiUnifiedOwnerSession <> UDINT#0) AND NOT xUnifiedLeaseFresh
+    AND ((uiUnifiedActualMode <> UINT#0) OR (xUnifiedSwitching AND (uiModePending <> UINT#0))) THEN
+    IF NOT xUnifiedSwitching THEN
+        ulUnifiedSwitchAt := ulNow;
+        udiModePendingSession := udiUnifiedOwnerSession;
+    END_IF;
+    uiUnifiedActualMode := UINT#0;
+    xUnifiedSwitching := TRUE;
+    xUnifiedIsolationConfirmed := FALSE;
+    uiModePending := UINT#0;
+    uiModePendingError := UINT#6;
+    uiUnifiedError := UINT#6;
+    uiUnifiedZeroCycles := UINT#0;
+    IF udiUnifiedEpoch = UDINT#4294967295 THEN udiUnifiedEpoch := UDINT#1;
+    ELSE udiUnifiedEpoch := udiUnifiedEpoch + UDINT#1; END_IF;
+END_IF;
+
+// Keep the core and its axis stop state machine cycling in every mode.
+// Its forced gate suppresses production requests outside acknowledged real mode.
+xUnifiedAllowReal := (uiUnifiedActualMode = UINT#1) AND NOT xUnifiedSwitching AND xUnifiedLeaseFresh;
+MAIN_IFOV_CONSOLE();
+xUnifiedRealStopped := MAIN_IFOV_CONSOLE.xUnifiedRealStopped;
+IF NOT xUnifiedAllowReal THEN
+    GVL_IFOV.qLaserDuty := UINT#0;
+    GVL_IFOV.qLaserFlags := UINT#0;
+    GVL_IFOV.qLaserSegment := UINT#0;
+    GVL_IFOV.qGalvoFlags := UINT#0;
+END_IF;
+
+// Off-state feedback must be live for three scans before a switch is acknowledged.
+// Outputs have already been clamped, even if communication is unavailable.
+IF xUnifiedSwitching THEN
+    xUnifiedStopConfirmed := xUnifiedRealStopped
+        AND (uiSignalState <> UINT#1)
+        AND (GVL_IFOV.qLaserDuty = UINT#0) AND (GVL_IFOV.qLaserFlags = UINT#0)
+        AND (GVL_IFOV.qLaserSegment = UINT#0) AND (GVL_IFOV.qGalvoFlags = UINT#0)
+        AND (GVL_IFOV.wMasterDevState = WORD#0)
+        AND (GVL_IFOV.uiLaserEcState = UINT#8) AND NOT GVL_IFOV.xLaserWcInvalid
+        AND ((GVL_IFOV.iLaserStatus AND UINT#3) = UINT#3)
+        AND ((GVL_IFOV.iLaserStatus AND UINT#16#0010) = UINT#0)
+        AND (GVL_IFOV.iLaserFrames <> uiUnifiedPreviousFrame);
+    IF xUnifiedStopConfirmed THEN uiUnifiedZeroCycles := uiUnifiedZeroCycles + UINT#1;
+    ELSE uiUnifiedZeroCycles := UINT#0; END_IF;
+    IF uiUnifiedZeroCycles >= UINT#3 THEN
+        uiUnifiedActualMode := uiModePending;
+        xUnifiedIsolationConfirmed := (uiModePending = UINT#2) AND xModePendingConfirmed;
+        uiUnifiedError := uiModePendingError;
+        IF uiModePending = UINT#0 THEN udiUnifiedOwnerSession := UDINT#0; END_IF;
+        xUnifiedSwitching := FALSE;
+        udiUnifiedAckSession := udiModePendingSession;
+        udiUnifiedAckId := udiModePendingId;
+    ELSIF (ulNow < ulUnifiedSwitchAt) OR ((ulNow - ulUnifiedSwitchAt) >= ULINT#2000000000) THEN
+        uiUnifiedActualMode := UINT#0;
+        xUnifiedIsolationConfirmed := FALSE;
+        udiUnifiedOwnerSession := UDINT#0;
+        xUnifiedSwitching := FALSE;
+        uiUnifiedError := UINT#7;
+        udiUnifiedAckSession := udiModePendingSession;
+        udiUnifiedAckId := udiModePendingId;
+    END_IF;
+END_IF;
+uiUnifiedPreviousFrame := GVL_IFOV.iLaserFrames;
+
+// A mode transition cancels a running capture and fences every old signal request.
+// Permission, commissioning and hardware input values are never changed here.
+IF (uiUnifiedActualMode <> UINT#2) OR xUnifiedSwitching THEN
+    IF uiSignalState = UINT#1 THEN
+        uiSignalState := UINT#3; uiSignalError := UINT#2;
+        udiSignalCompletedId := udiSignalAcceptedId;
+    END_IF;
+    IF udiSignalRequestId <> udiSeenRequest THEN
+        udiSeenRequest := udiSignalRequestId;
+        ulRequestDelta := (UDINT_TO_ULINT(udiSignalRequestId) + ULINT#4294967296
+            - UDINT_TO_ULINT(udiLastOrderedId)) MOD ULINT#4294967296;
+        IF (udiSignalRequestId <> UDINT#0) AND (ulRequestDelta > ULINT#0)
+            AND (ulRequestDelta < ULINT#2147483648) THEN udiLastOrderedId := udiSignalRequestId; END_IF;
+    END_IF;
+    udiPreviousHeartbeat := udiSignalHeartbeat;
+    ulHeartbeatAt := ULINT#0;
+END_IF;
+
+IF (udiSignalSession = udiUnifiedOwnerSession) AND (udiSignalEpoch = udiUnifiedEpoch)
+    AND (udiSignalHeartbeat <> udiPreviousHeartbeat) THEN
+    udiPreviousHeartbeat := udiSignalHeartbeat;
+    ulHeartbeatAt := ulNow;
+END_IF;
+xConditionsOk := (uiUnifiedActualMode = UINT#2) AND NOT xUnifiedSwitching
+    AND xUnifiedIsolationConfirmed AND xUnifiedLeaseFresh
+    AND (GVL_IFOV.wMasterDevState = WORD#0)
+    AND (GVL_IFOV.uiLaserEcState = UINT#8) AND NOT GVL_IFOV.xLaserWcInvalid
+    AND NOT GVL_IFOV.xAxisEnable AND NOT GVL_IFOV.xNcPowered
+    AND NOT GVL_IFOV.xMotionPermit AND NOT GVL_IFOV.xLaserPermit
+    AND NOT GVL_IFOV.xEffectiveLaserPermit
+    AND xUnifiedRealStopped
+    AND (GVL_IFOV_HMI.stStatus.udiOwnerSession = UDINT#0)
+    AND (GVL_IFOV_HMI.stStatus.uiMode = UINT#0);
+
+// A changed request ID is consumed once, including a rejected request.
+IF (uiUnifiedActualMode = UINT#2) AND NOT xUnifiedSwitching
+    AND (udiSignalRequestId <> udiSeenRequest) THEN
+    udiSeenRequest := udiSignalRequestId;
+    ulRequestDelta := (UDINT_TO_ULINT(udiSignalRequestId) + ULINT#4294967296
+        - UDINT_TO_ULINT(udiLastOrderedId)) MOD ULINT#4294967296;
+    IF (udiSignalSession <> udiUnifiedOwnerSession) OR (udiSignalEpoch <> udiUnifiedEpoch)
+        OR (udiSignalSession = UDINT#0) THEN
+        // A foreign/previous-epoch mailbox cannot start or modify an active test.
+        IF uiSignalState <> UINT#1 THEN
+            uiSignalState := UINT#4; uiSignalError := UINT#13;
+        END_IF;
+    ELSIF (udiSignalRequestId = UDINT#0) OR (ulRequestDelta = ULINT#0)
+        OR (ulRequestDelta >= ULINT#2147483648) THEN
+        uiSignalState := UINT#4; uiSignalError := UINT#12;
+        udiSignalCompletedId := udiSignalAcceptedId;
+    ELSIF uiSignalState = UINT#1 THEN
+        udiLastOrderedId := udiSignalRequestId;
+        uiSignalState := UINT#4; uiSignalError := UINT#8;
+        udiSignalCompletedId := udiSignalAcceptedId;
+    ELSE
+        udiLastOrderedId := udiSignalRequestId;
+        xRequestValid := (udiSignalRequestId <> UDINT#0)
+            AND NOT xSignalCancel AND xConditionsOk
+            AND (ulHeartbeatAt > ULINT#0) AND (ulNow >= ulHeartbeatAt)
+            AND ((ulNow - ulHeartbeatAt) <= ULINT#250000000);
+        udiActiveSignalSession := udiSignalSession;
+        udiActiveSignalEpoch := udiSignalEpoch;
+        uiActiveCommand := uiSignalCommand;
+        // Latch power once with this request; later input edits affect only the next run.
+        uiActivePower := uiSignalPower;
+        IF (uiActivePower < UINT#2) OR (uiActivePower > UINT#1000) THEN
+            xRequestValid := FALSE;
+        END_IF;
+        IF uiActiveCommand = UINT#1 THEN
+            // Pulse is generated directly; trajectory arrays remain bounded to 1000 points.
+            uiActiveCount := UINT#5000;
+        ELSIF uiActiveCommand = UINT#2 THEN
+            uiActiveCount := uiSignalPointCount;
+            IF (uiActiveCount < UINT#2) OR (uiActiveCount > UINT#1000) THEN
+                xRequestValid := FALSE;
+            ELSE
+                FOR uiIndex := UINT#1 TO uiActiveCount DO
+                    aActiveGate[uiIndex] := aSignalGate[uiIndex];
+                    aActiveSegment[uiIndex] := aSignalSegment[uiIndex];
+                    IF (aActiveGate[uiIndex] > UINT#1)
+                        OR ((aActiveGate[uiIndex] = UINT#1) AND (aActiveSegment[uiIndex] = UINT#0))
+                        OR ((aActiveGate[uiIndex] = UINT#0) AND (aActiveSegment[uiIndex] <> UINT#0)) THEN
+                        xRequestValid := FALSE;
+                    END_IF;
+                END_FOR;
+                IF (aActiveGate[1] <> UINT#0) OR (aActiveGate[uiActiveCount] <> UINT#0) THEN
+                    xRequestValid := FALSE;
+                END_IF;
+            END_IF;
+        ELSE
+            xRequestValid := FALSE;
+        END_IF;
+        udiSignalAcceptedId := udiSignalRequestId;
+        nBench := UINT#0;
+        uiSignalError := UINT#0;
+        IF xRequestValid THEN
+            ulStartedAt := ulNow;
+            ulGateStartedAt := ULINT#0;
+            uiSignalState := UINT#1;
+        ELSE
+            uiSignalState := UINT#4; uiSignalError := UINT#1;
+            udiSignalCompletedId := udiSignalAcceptedId;
+        END_IF;
+    END_IF;
+END_IF;
+
+IF uiSignalState = UINT#1 THEN
+    IF xSignalCancel THEN
+        uiSignalState := UINT#3; uiSignalError := UINT#2;
+    ELSIF NOT xConditionsOk OR (udiActiveSignalSession <> udiUnifiedOwnerSession)
+        OR (udiActiveSignalEpoch <> udiUnifiedEpoch) THEN
+        uiSignalState := UINT#4; uiSignalError := UINT#3;
+    ELSIF (ulNow < ulHeartbeatAt) OR ((ulNow - ulHeartbeatAt) > ULINT#250000000) THEN
+        uiSignalState := UINT#4; uiSignalError := UINT#4;
+    ELSIF (ulNow < ulStartedAt) OR ((ulNow - ulStartedAt) > ULINT#6000000000) THEN
+        uiSignalState := UINT#4; uiSignalError := UINT#5;
+    ELSIF (ulPrevious > ULINT#0) AND ((ulNow <= ulPrevious)
+        OR ((ulNow - ulPrevious) < ULINT#500000) OR ((ulNow - ulPrevious) > ULINT#1500000)) THEN
+        uiSignalState := UINT#4; uiSignalError := UINT#6;
+    ELSIF (nBench > UINT#150) AND ((GVL_IFOV.iLaserStatus AND UINT#16#0300) <> UINT#0) THEN
+        uiSignalState := UINT#4; uiSignalError := UINT#7;
+    END_IF;
+    IF uiSignalState <> UINT#1 THEN udiSignalCompletedId := udiSignalAcceptedId; END_IF;
+END_IF;
+IF uiSignalState = UINT#1 THEN
+    nBench := nBench + UINT#1;
+    // The production sequence producer continues monotonically; only signal fields change.
+    IF nBench <= UINT#100 THEN
+        GVL_IFOV.qLaserFlags := UINT#16#8000;
+    ELSIF (nBench > UINT#150) AND (nBench <= UINT#200) THEN
+        GVL_IFOV.qLaserFlags := UINT#16#0200;
+        IF (nBench = UINT#200) AND ((GVL_IFOV.iLaserStatus AND UINT#16#031F) <> UINT#7) THEN
+            uiSignalState := UINT#4; uiSignalError := UINT#10;
+        END_IF;
+    ELSIF (nBench > UINT#200) AND (nBench <= (UINT#200 + uiActiveCount)) THEN
+        uiPoint := nBench - UINT#200;
+        IF uiPoint = UINT#1 THEN ulGateStartedAt := ulNow; END_IF;
+        GVL_IFOV.qLaserFlags := UINT#16#0200;
+        IF uiActiveCommand = UINT#1 THEN
+            GVL_IFOV.qLaserDuty := uiActivePower;
+            GVL_IFOV.qLaserSegment := UINT#1;
+            GVL_IFOV.qLaserFlags := UINT#16#0301;
+        ELSIF aActiveGate[uiPoint] = UINT#1 THEN
+            GVL_IFOV.qLaserDuty := uiActivePower;
+            GVL_IFOV.qLaserSegment := aActiveSegment[uiPoint];
+            GVL_IFOV.qLaserFlags := UINT#16#0301;
+        END_IF;
+        IF (uiActiveCommand = UINT#1) AND ((ulNow < ulGateStartedAt)
+            OR ((ulNow - ulGateStartedAt) >= ULINT#5000000000)) THEN
+            uiSignalState := UINT#4; uiSignalError := UINT#11;
+        END_IF;
+    END_IF;
+    IF nBench >= (UINT#300 + uiActiveCount) THEN uiSignalState := UINT#2; END_IF;
+    IF uiSignalState <> UINT#1 THEN
+        GVL_IFOV.qLaserDuty := UINT#0; GVL_IFOV.qLaserFlags := UINT#0; GVL_IFOV.qLaserSegment := UINT#0;
+        udiSignalCompletedId := udiSignalAcceptedId;
+    END_IF;
+    aTime[nBench] := ulNow;
+    aStatus[nBench] := GVL_IFOV.iLaserStatus;
+    aAck[nBench] := GVL_IFOV.iLaserAck;
+    aFrames[nBench] := GVL_IFOV.iLaserFrames;
+    aEc[nBench] := GVL_IFOV.uiLaserEcState;
+    aMaster[nBench] := WORD_TO_UINT(GVL_IFOV.wMasterDevState);
+    aWc[nBench] := BOOL_TO_UINT(GVL_IFOV.xLaserWcInvalid);
+    aSeq[nBench] := GVL_IFOV.qLaserSequence;
+    aFlags[nBench] := GVL_IFOV.qLaserFlags;
+    aDuty[nBench] := GVL_IFOV.qLaserDuty;
+    aSegment[nBench] := GVL_IFOV.qLaserSegment;
+END_IF;
+ulPrevious := ulNow;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

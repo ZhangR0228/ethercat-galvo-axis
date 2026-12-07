@@ -1,0 +1,7 @@
+__pycache__/
+工程/**/.vs/
+工程/**/_CompileInfo/
+*.compileinfo
+*.~u
+*.bak
+*.plcproj.user

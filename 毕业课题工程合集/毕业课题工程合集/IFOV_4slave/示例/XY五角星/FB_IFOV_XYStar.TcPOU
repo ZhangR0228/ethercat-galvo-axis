@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FB_IFOV_XYStar" Id="{05522D46-450D-45F1-A50A-816006EE9351}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_IFOV_XYStar
+VAR_INPUT
+    xStart, xAbort, xAxesAtRest : BOOL;
+    lrActualX, lrActualY : LREAL;          // 当前机床坐标，mm。启动时锁存为第一个顶点。
+    lrRadius : LREAL := 10.0;             // 五角星外接圆半径，mm。
+    lrPathVmax : LREAL := 5.0;            // 合成轨迹速度上限，mm/s。
+    lrPathAmax : LREAL := 20.0;           // 合成轨迹加速度上限，mm/s²。
+    stAxisX, stAxisY : ST_IFOV_Config;   // IFOV 当前有效的双轴参数。
+END_VAR
+VAR_OUTPUT
+    xBusy, xDone, xPointValid : BOOL;
+    uiError : UINT;
+    lrX, lrY : LREAL;                     // mm
+    lrVx, lrVy : LREAL;                   // mm/s
+    lrAx, lrAy : LREAL;                   // mm/s²
+END_VAR
+VAR CONSTANT
+    lrCycleSeconds : LREAL := 0.001;     // 在 1 ms PLC 任务中每周期调用一次。
+    lrPi : LREAL := 3.141592653589793;
+    lrMaxEdgeSeconds : LREAL := 4000000.0; // 令周期计数保持在 UDINT 范围内。
+END_VAR
+VAR
+    xPreviousStart, xStartEdge : BOOL;
+    aX, aY : ARRAY[0..5] OF LREAL;
+    iPoint, iEdge : INT;
+    udiEdgeScans, udiScanInEdge : UDINT;
+    lrAngle, lrEdge, lrVScale, lrAScale, lrEdgeSeconds : LREAL;
+    lrU, lrOneMinusU, lrS, lrSdot, lrSddot, lrDx, lrDy : LREAL;
+END_VAR
+]]></Declaration>
+    <Implementation><ST><![CDATA[xStartEdge := xStart AND NOT xPreviousStart;
+xPreviousStart := xStart;
+xPointValid := FALSE;
+
+IF xAbort THEN
+    // 撤销点流。运动执行层同时走自己的受控停止流程。
+    xBusy := FALSE;
+    xDone := FALSE;
+    uiError := UINT#0;
+    RETURN;
+END_IF;
+
+IF xStartEdge AND NOT xBusy THEN
+    xDone := FALSE;
+    uiError := UINT#0;
+    IF NOT F_IFOV_AxisConfigOk(stCfg := stAxisX) OR NOT F_IFOV_AxisConfigOk(stCfg := stAxisY)
+        OR NOT F_IFOV_HmiNumberOk(lrActualX) OR NOT F_IFOV_HmiNumberOk(lrActualY)
+        OR NOT F_IFOV_HmiNumberOk(lrRadius) OR NOT F_IFOV_HmiNumberOk(lrPathVmax)
+        OR NOT F_IFOV_HmiNumberOk(lrPathAmax) THEN
+        uiError := UINT#1; // 数值或双轴运动配置无效。
+        RETURN;
+    END_IF;
+    IF NOT xAxesAtRest OR (lrRadius <= LREAL#0.0) OR (lrPathVmax <= LREAL#0.0) OR (lrPathAmax <= LREAL#0.0)
+        OR (lrPathVmax > MIN(stAxisX.lrAxisVmax, stAxisY.lrAxisVmax))
+        OR (lrPathAmax > MIN(stAxisX.lrAxisAmax, stAxisY.lrAxisAmax)) THEN
+        uiError := UINT#2; // 启动时两轴需停稳，且轨迹动态参数须在轴上限内。
+        RETURN;
+    END_IF;
+
+    // 从顶端出发，按圆周顶点 0 → 2 → 4 → 1 → 3 → 0 连线。
+    aX[0] := lrActualX;
+    aY[0] := lrActualY;
+    FOR iPoint := 1 TO 4 DO
+        lrAngle := lrPi * (LREAL#0.5 + LREAL#0.8 * INT_TO_LREAL(iPoint));
+        aX[iPoint] := lrActualX + lrRadius * COS(lrAngle);
+        aY[iPoint] := lrActualY + lrRadius * (SIN(lrAngle) - LREAL#1.0);
+    END_FOR;
+    aX[5] := aX[0];
+    aY[5] := aY[0];
+
+    FOR iPoint := 0 TO 4 DO
+        IF (aX[iPoint] < stAxisX.lrAxisMin) OR (aX[iPoint] > stAxisX.lrAxisMax)
+            OR (aY[iPoint] < stAxisY.lrAxisMin) OR (aY[iPoint] > stAxisY.lrAxisMax) THEN
+            uiError := UINT#3; // 顶点超出有效机床行程。
+            RETURN;
+        END_IF;
+    END_FOR;
+
+    // s(u) = 10u³ - 15u⁴ + 6u⁵，峰值 s' = 1.875，峰值 |s''| = 10 / √3。
+    lrEdge := LREAL#2.0 * lrRadius * SIN(LREAL#0.4 * lrPi);
+    lrVScale := LREAL#1.875 * lrEdge;
+    lrAScale := (LREAL#10.0 / SQRT(LREAL#3.0)) * lrEdge;
+    IF (lrEdge <= LREAL#0.0) OR (lrVScale > lrPathVmax * lrMaxEdgeSeconds)
+        OR (lrAScale > lrPathAmax * lrMaxEdgeSeconds * lrMaxEdgeSeconds) THEN
+        uiError := UINT#4; // 单边周期数不可表示。
+        RETURN;
+    END_IF;
+    lrEdgeSeconds := MAX(lrVScale / lrPathVmax, SQRT(lrAScale / lrPathAmax));
+    // 转换有舍入。在转换前额外加一周期，保证实际时长不会低于计算值。
+    udiEdgeScans := LREAL_TO_UDINT(lrEdgeSeconds / lrCycleSeconds + LREAL#1.0);
+    lrEdgeSeconds := UDINT_TO_LREAL(udiEdgeScans) * lrCycleSeconds;
+    iEdge := 0;
+    udiScanInEdge := UDINT#0;
+    lrX := aX[0]; lrY := aY[0];
+    lrVx := LREAL#0.0; lrVy := LREAL#0.0;
+    lrAx := LREAL#0.0; lrAy := LREAL#0.0;
+    xBusy := TRUE;
+    xPointValid := TRUE;
+    RETURN;
+END_IF;
+
+IF NOT xBusy THEN RETURN; END_IF;
+udiScanInEdge := udiScanInEdge + UDINT#1;
+xPointValid := TRUE;
+IF udiScanInEdge = udiEdgeScans THEN
+    // 直接输出精确的顶点，且每个顶点的速度和加速度都为零。
+    iEdge := iEdge + 1;
+    lrX := aX[iEdge]; lrY := aY[iEdge];
+    lrVx := LREAL#0.0; lrVy := LREAL#0.0;
+    lrAx := LREAL#0.0; lrAy := LREAL#0.0;
+    udiScanInEdge := UDINT#0;
+    IF iEdge = 5 THEN
+        xBusy := FALSE;
+        xDone := TRUE;
+    END_IF;
+    RETURN;
+END_IF;
+
+lrU := UDINT_TO_LREAL(udiScanInEdge) / UDINT_TO_LREAL(udiEdgeScans);
+lrOneMinusU := LREAL#1.0 - lrU;
+lrS := lrU * lrU * lrU * (LREAL#10.0 + lrU * (LREAL#-15.0 + LREAL#6.0 * lrU));
+lrSdot := LREAL#30.0 * lrU * lrU * lrOneMinusU * lrOneMinusU / lrEdgeSeconds;
+lrSddot := LREAL#60.0 * lrU * lrOneMinusU * (LREAL#1.0 - LREAL#2.0 * lrU) / (lrEdgeSeconds * lrEdgeSeconds);
+lrDx := aX[iEdge + 1] - aX[iEdge];
+lrDy := aY[iEdge + 1] - aY[iEdge];
+lrX := aX[iEdge] + lrDx * lrS;
+lrY := aY[iEdge] + lrDy * lrS;
+lrVx := lrDx * lrSdot;
+lrVy := lrDy * lrSdot;
+lrAx := lrDx * lrSddot;
+lrAy := lrDy * lrSddot;
+]]></ST></Implementation>
+  </POU>
+</TcPlcObject>

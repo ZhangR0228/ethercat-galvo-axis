@@ -1,0 +1,12 @@
+{
+  "backup_verified": true,
+  "uid_words": [
+    "003A005A",
+    "54535007",
+    "20353947"
+  ],
+  "device_id": "0x10076413",
+  "flash_bytes": 524288,
+  "pre_flash_sha256": "1839713d0c6356b3dbbdff81001de0770f1cfdafd31c21842cb18eede310ce08",
+  "programmed": false
+}

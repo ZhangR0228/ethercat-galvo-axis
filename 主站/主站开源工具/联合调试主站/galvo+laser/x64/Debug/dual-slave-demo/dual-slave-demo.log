@@ -1,0 +1,6 @@
+﻿  master_galvo_laser_demo.cpp
+E:\IFOV\master\tools\SOEM-master\SOEM-master\include\soem\ec_type.h(474,7): warning C4201: 使用了非标准扩展: 无名称的结构/联合
+  (编译源文件“master_galvo_laser_demo.cpp”)
+  
+LINK : warning LNK4098: 默认库“MSVCRT”与其他库的使用冲突；请使用 /NODEFAULTLIB:library
+  dual-slave-demo.vcxproj -> E:\IFOV\master\galvo+laser\x64\Debug\dual-slave-demo.exe

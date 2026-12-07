@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0"><GVL Name="BoardIO" Id="{CAA7EB00-FD29-482A-A3C1-22BC27C1F482}"><Declaration><![CDATA[VAR_GLOBAL
+    wMasterDevState AT %I* : WORD;
+    xLaserWcInvalid AT %I* : BOOL;
+    uiLaserEcState AT %I* : UINT;
+    iLaserStatus AT %I* : UINT;
+    iLaserAck AT %I* : UINT;
+    iLaserFrames AT %I* : UINT;
+    qLaserDuty AT %Q* : UINT;
+    qLaserSegment AT %Q* : UINT;
+    qLaserSequence AT %Q* : UINT;
+    qLaserFlags AT %Q* : UINT;
+END_VAR
+]]></Declaration></GVL></TcPlcObject>

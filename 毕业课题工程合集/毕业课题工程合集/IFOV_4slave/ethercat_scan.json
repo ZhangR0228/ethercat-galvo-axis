@@ -1,0 +1,49 @@
+{
+  "target": "192.168.2.111.1.1",
+  "ethercat_master": "192.168.2.111.2.1",
+  "date": "2026-11-25",
+  "scan_mode": "TwinCAT Config / XAE ScanBoxes",
+  "activation_performed": false,
+  "slaves": [
+    {
+      "order": 1,
+      "box_id": 1,
+      "project_name": "Laser",
+      "scanned_name": "Box 1 (IFOV-Trajectory-Laser)",
+      "vendor": "#x000fdfff",
+      "product": "#x4c415352",
+      "revision": "#x00020000",
+      "port_a": "#x00ffffff"
+    },
+    {
+      "order": 2,
+      "box_id": 2,
+      "project_name": "Drive_EC522",
+      "scanned_name": "Drive 2 (DM3B-EC522)",
+      "vendor": "#x00004321",
+      "product": "#x00009100",
+      "revision": "#x00000001",
+      "port_a": "#x01000001"
+    },
+    {
+      "order": 3,
+      "box_id": 3,
+      "project_name": "Drive_CL3B_EC507",
+      "scanned_name": "Drive 3 (CL3B-EC507)",
+      "vendor": "#x00004321",
+      "product": "#x00000800",
+      "revision": "#x00000001",
+      "port_a": "#x01000002"
+    },
+    {
+      "order": 4,
+      "box_id": 4,
+      "project_name": "Galvo",
+      "scanned_name": "Box 4 (SSC-Device)",
+      "vendor": "#xe0000002",
+      "product": "#x26483052",
+      "revision": "#x00010000",
+      "port_a": "#x01000003"
+    }
+  ]
+}

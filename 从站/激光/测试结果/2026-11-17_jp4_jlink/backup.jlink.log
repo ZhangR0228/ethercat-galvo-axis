@@ -1,0 +1,203 @@
+TAECC 000:000.411   SEGGER J-Link V8.96 Log File
+TAECC 000:000.515   DLL Compiled: Dec 18 2025 16:51:21
+TAECC 000:000.526   Logging started @ 2026-11-17 11:48
+TAECC 000:000.536   Process: D:\driver\JLink_V896\JLink.exe
+TAECC 000:000.549 - 0.545ms 
+TAECC 000:005.193 JLINK_SetWarnOutHandler(...)
+TAECC 000:005.220 - 0.027ms 
+TAECC 000:005.242 JLINK_ExecCommand("SuppressGUI = 1", ...). 
+TAECC 000:005.259 - 0.017ms returns 0x00
+TAECC 000:005.271 JLINK_OpenEx(...)
+TAECC 000:013.498   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
+TAECC 000:014.870   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
+TAECC 000:017.859   Hardware: V7.00
+TAECC 000:017.873   S/N: 4294967295
+TAECC 000:017.878   OEM: SEGGER
+TAECC 000:017.882   Feature(s): RDI,FlashDL,FlashBP,JFlash,GDB
+TAECC 000:018.401   Bootloader: (FW returned invalid version)
+TAECC 000:019.586   TELNET listener socket opened on port 19021
+TAECC 000:019.689 - 14.413ms returns "O.K."
+TAECC 000:019.756 JLINK_SetFlashProgProgressCallback(...)
+TAECC 000:019.761 - 0.005ms 
+TAECC 000:019.774 JLINK_GetFirmwareString(...)
+TAECC 000:019.778 - 0.005ms 
+TAECC 000:019.788 JLINK_GetHardwareVersion()
+TAECC 000:019.793 - 0.004ms returns 70000
+TAECC 000:019.804 JLINK_GetHWInfo(...)
+TAECC 000:020.222 - 0.418ms returns 0
+TAECC 000:020.240 JLINK_GetSN()
+TAECC 000:020.245 - 0.007ms returns -1
+TAECC 000:020.251 JLINK_GetOEMString(...)
+TAECC 000:020.260 JLINK_EMU_GetCurrConnectionInfo()
+TAECC 000:020.263 - 0.003ms returns 0
+TAECC 000:020.268 JLINK_EMU_HasCapEx(0x00000026)
+TAECC 000:020.273 - 0.004ms returns 0
+TAECC 000:020.278 JLINK_GetEmuCaps()
+TAECC 000:020.282 - 0.004ms returns 0x88EA5833
+TAECC 000:020.287 JLINK_GetEmuCaps()
+TAECC 000:020.290 - 0.003ms returns 0x88EA5833
+TAECC 000:020.294 JLINK_GetHWStatus(...)
+TAECC 000:020.712 - 0.418ms returns 0
+TAECC 000:020.732 JLINK_EMU_HasCapEx(0x00000044)
+TAECC 000:020.736 - 0.004ms returns 0
+TAECC 000:020.749 JLINK_DEVICE_GetIndex(sDeviceName = STM32F407ZE)
+TAECC 000:030.238 - 9.489ms returns 10426
+TAECC 000:030.254 JLINK_ExecCommand("device=STM32F407ZE", ...). 
+TAECC 000:030.898   Device "STM32F407ZE" selected.
+TAECC 000:049.417 - 19.157ms returns 0x00
+TAECC 000:049.473 JLINK_EnableLog(...)
+TAECC 000:049.485 - 0.012ms 
+TAECC 000:049.494 JLINK_GetEmuCaps()
+TAECC 000:049.498 - 0.004ms returns 0x88EA5833
+TAECC 000:049.504 JLINK_TIF_GetAvailable(...)
+TAECC 000:049.950 - 0.446ms 
+TAECC 000:049.965 JLINK_TIF_Select(JLINKARM_TIF_SWD)
+TAECC 000:051.111 - 1.145ms returns 0x00
+TAECC 000:051.129 JLINK_IsConnected()
+TAECC 000:051.133 - 0.003ms returns FALSE
+TAECC 000:051.137 JLINK_SetSpeed(1000)
+TAECC 000:051.458 - 0.320ms 
+TAECC 000:051.475 JLINK_Connect()
+TAECC 000:051.911   InitTarget() start
+TAECC 000:051.926    J-Link Script File: Executing InitTarget()
+TAECC 000:052.371   SWD selected. Executing JTAG -> SWD switching sequence.
+TAECC 000:060.552   DAP initialized successfully.
+TAECC 000:088.877   InitTarget() end - Took 36.9ms
+TAECC 000:090.438   Found SW-DP with ID 0x2BA01477
+TAECC 000:099.252   Old FW that does not support reading DPIDR via DAP jobs
+TAECC 000:108.024   DPv0 detected
+TAECC 000:108.038   CoreSight SoC-400 or earlier
+TAECC 000:108.044   Scanning AP map to find all available APs
+TAECC 000:113.776   AP[1]: Stopped AP scan as end of AP map has been reached
+TAECC 000:113.792   AP[0]: AHB-AP (IDR: 0x24770011, ADDR: 0x00000000)
+TAECC 000:113.797   Iterating through AP map to find AHB-AP to use
+TAECC 000:123.475   AP[0]: Core found
+TAECC 000:123.489   AP[0]: AHB-AP ROM base: 0xE00FF000
+TAECC 000:128.244   CPUID register: 0x410FC241. Implementer code: 0x41 (ARM)
+TAECC 000:128.259   Found Cortex-M4 r0p1, Little endian.
+TAECC 000:129.043   -- Max. mem block: 0x00002C18
+TAECC 000:129.958   CPU_ReadMem(4 bytes @ 0xE000EDF0)
+TAECC 000:131.056   CPU_ReadMem(4 bytes @ 0xE0002000)
+TAECC 000:132.144   FPUnit: 6 code (BP) slots and 2 literal slots
+TAECC 000:132.159   CPU_ReadMem(4 bytes @ 0xE000EDFC)
+TAECC 000:133.324   CPU_WriteMem(4 bytes @ 0xE000EDFC)
+TAECC 000:134.547   CPU_ReadMem(4 bytes @ 0xE0001000)
+TAECC 000:135.701   CPU_WriteMem(4 bytes @ 0xE0001000)
+TAECC 000:136.859   CPU_ReadMem(4 bytes @ 0xE000ED88)
+TAECC 000:137.975   CPU_WriteMem(4 bytes @ 0xE000ED88)
+TAECC 000:139.130   CPU_ReadMem(4 bytes @ 0xE000ED88)
+TAECC 000:140.224   CPU_WriteMem(4 bytes @ 0xE000ED88)
+TAECC 000:141.372   CoreSight components:
+TAECC 000:141.385   ROMTbl[0] @ E00FF000
+TAECC 000:141.392   CPU_ReadMem(64 bytes @ 0xE00FF000)
+TAECC 000:144.083   CPU_ReadMem(32 bytes @ 0xE000EFE0)
+TAECC 000:145.928   [0][0]: E000E000 CID B105E00D PID 000BB00C SCS-M7
+TAECC 000:145.942   CPU_ReadMem(32 bytes @ 0xE0001FE0)
+TAECC 000:147.758   [0][1]: E0001000 CID B105E00D PID 003BB002 DWT
+TAECC 000:147.771   CPU_ReadMem(32 bytes @ 0xE0002FE0)
+TAECC 000:149.605   [0][2]: E0002000 CID B105E00D PID 002BB003 FPB
+TAECC 000:149.618   CPU_ReadMem(32 bytes @ 0xE0000FE0)
+TAECC 000:151.455   [0][3]: E0000000 CID B105E00D PID 003BB001 ITM
+TAECC 000:151.468   CPU_ReadMem(32 bytes @ 0xE0040FE0)
+TAECC 000:153.290   [0][4]: E0040000 CID B105900D PID 000BB9A1 TPIU
+TAECC 000:153.304   CPU_ReadMem(32 bytes @ 0xE0041FE0)
+TAECC 000:155.157   [0][5]: E0041000 CID B105900D PID 000BB925 ETM
+TAECC 000:155.196 - 103.720ms returns 0x00
+TAECC 000:155.248 JLINK_GetIdData(pIdData)
+TAECC 000:156.224   pIdData->ScanLen=4
+TAECC 000:156.235   pIdData->NumDevices=1
+TAECC 000:156.240   pIdData->aId[0]=0x2BA01477
+TAECC 000:156.245   pIdData->aIrRead[0]=0
+TAECC 000:156.249   pIdData->aScanLen[0]=0
+TAECC 000:156.254   pIdData->aScanRead[0]=0
+TAECC 000:156.259 - 1.010ms 
+TAECC 000:156.266 JLINK_GetMemZones(...)
+TAECC 000:156.270 - 0.003ms returns 1
+TAECC 000:156.275 JLINK_HasError()
+TAECC 000:156.280 JLINK_CORE_GetFound()
+TAECC 000:156.283 - 0.003ms returns 0xE0000FF
+TAECC 000:156.303 JLINK_SetResetDelay(0)
+TAECC 000:156.307 - 0.003ms 
+TAECC 000:156.312 JLINK_Reset()
+TAECC 000:156.341   JLINK_GetResetTypeDesc
+TAECC 000:156.344   - 0.003ms 
+TAECC 000:156.351   Reset type: NORMAL (https://kb.segger.com/J-Link_Reset_Strategies)
+TAECC 000:156.358   CPU is running
+TAECC 000:156.364   CPU_WriteMem(4 bytes @ 0xE000EDF0)
+TAECC 000:157.551   CPU is running
+TAECC 000:157.566   CPU_WriteMem(4 bytes @ 0xE000EDFC)
+TAECC 000:158.706   Reset: Halt core after reset via DEMCR.VC_CORERESET.
+TAECC 000:159.651   Reset: Reset device via AIRCR.SYSRESETREQ.
+TAECC 000:159.665   CPU is running
+TAECC 000:159.672   CPU_WriteMem(4 bytes @ 0xE000ED0C)
+TAECC 000:215.209   CPU_ReadMem(4 bytes @ 0xE000EDF0)
+TAECC 000:216.351   CPU_ReadMem(4 bytes @ 0xE000EDF0)
+TAECC 000:225.781   CPU_WriteMem(4 bytes @ 0xE000EDFC)
+TAECC 000:231.981   CPU_ReadMem(4 bytes @ 0xE000EDF0)
+TAECC 000:241.357   CPU_WriteMem(4 bytes @ 0xE0002000)
+TAECC 000:242.557   CPU_ReadMem(4 bytes @ 0xE000EDFC)
+TAECC 000:243.687   CPU_ReadMem(4 bytes @ 0xE0001000)
+TAECC 000:244.796 - 88.483ms 
+TAECC 000:244.855 JLINK_Halt()
+TAECC 000:244.868 - 0.013ms returns 0x00
+TAECC 000:244.875 JLINK_GetDeviceFamily
+TAECC 000:244.878 - 0.003ms returns 14
+TAECC 000:244.882 JLINK_CORE_GetFound()
+TAECC 000:244.885 - 0.003ms returns 0xE0000FF
+TAECC 000:244.897 JLINK_GetDebugInfo(0x01 = Unknown)
+TAECC 000:244.900   Value=0x00000001
+TAECC 000:244.905 - 0.008ms returns 0
+TAECC 000:244.910 JLINK_ReadRegs(NumRegs = 28)
+TAECC 000:244.938   
+  R0 (0)         = 0x00                 R1 (1)         = 0x00                 R2 (2)         = 0x00                 R3 (3)         = 0x00              
+  R4 (4)         = 0x00                 R5 (5)         = 0x00                 R6 (6)         = 0x00                 R7 (7)         = 0x00              
+  R8 (8)         = 0x00                 R9 (9)         = 0x00                 R10 (10)       = 0x00                 R11 (11)       = 0x00              
+  R12 (12)       = 0x00                 R13 (SP) (13)  = 0x20003B30           MSP (17)       = 0x20003B30           PSP (18)       = 0x00              
+  R14 (14)       = 0xFFFFFFFF           R15 (PC) (15)  = 0x800019C            XPSR (16)      = 0x1000000            APSR (21)      = 0x00              
+  EPSR (22)      = 0x1000000            IPSR (23)      = 0x00                 CFBP (20)      = 0x00                 CONTROL (27)   = 0x00              
+  FAULTMASK (26) = 0x00                 BASEPRI (25)   = 0x00                 PRIMASK (24)   = 0x00                 CycleCnt (65)  = 0x00              
+TAECC 000:244.985 - 0.074ms returns 0x00
+TAECC 000:244.995 JLINK_ReadRegs(NumRegs = 33)
+TAECC 000:257.774   
+  FPS0 (33)  = 0x00                 FPS1 (34)  = 0x00                 FPS2 (35)  = 0x00                 FPS3 (36)  = 0x00              
+  FPS4 (37)  = 0x00                 FPS5 (38)  = 0x00                 FPS6 (39)  = 0x00                 FPS7 (40)  = 0x00              
+  FPS8 (41)  = 0x00                 FPS9 (42)  = 0x00                 FPS10 (43) = 0x00                 FPS11 (44) = 0x00              
+  FPS12 (45) = 0x00                 FPS13 (46) = 0x00                 FPS14 (47) = 0x00                 FPS15 (48) = 0x00              
+  FPS16 (49) = 0x00                 FPS17 (50) = 0x00                 FPS18 (51) = 0x00                 FPS19 (52) = 0x00              
+  FPS20 (53) = 0x00                 FPS21 (54) = 0x00                 FPS22 (55) = 0x00                 FPS23 (56) = 0x00              
+  FPS24 (57) = 0x00                 FPS25 (58) = 0x00                 FPS26 (59) = 0x00                 FPS27 (60) = 0x00              
+  FPS28 (61) = 0x00                 FPS29 (62) = 0x00                 FPS30 (63) = 0x00                 FPS31 (64) = 0x00              
+  FPSCR (32) = 0x00              
+TAECC 000:257.789 - 12.794ms returns 0x00
+TAECC 000:258.008 JLINK_ReadMemEx_64(0x08000000, 0x80000 Bytes, ...)
+TAECC 000:258.026   CPU_ReadMem(524288 bytes @ 0x08000000)
+TAECC 014:147.072    -- Updating C cache (524288 bytes @ 0x08000000)
+TAECC 014:147.206    -- Read from C cache (524288 bytes @ 0x08000000)
+TAECC 014:148.613   Data:  30 3B 00 20 9D 01 00 08 C1 42 00 08 85 2D 00 08 ...
+TAECC 014:148.619 - 13890.611ms returns 524288 (0x80000)
+TAECC 014:149.830 JLINK_ReadMemEx_64(0x1FFF7A10, 0xC Bytes, ...)
+TAECC 014:149.866   CPU_ReadMem(12 bytes @ 0x1FFF7A10)
+TAECC 014:151.160   Data:  5A 00 3A 00 07 50 53 54 47 39 35 20
+TAECC 014:151.174 - 1.343ms returns 12 (0xC)
+TAECC 014:151.917 JLINK_ReadMemEx_64(0xE0042000, 0x4 Bytes, ...)
+TAECC 014:151.936   CPU_ReadMem(4 bytes @ 0xE0042000)
+TAECC 014:153.062   Data:  13 64 07 10
+TAECC 014:153.075   Debug reg: DBGMCU_IDCODE
+TAECC 014:153.082 - 1.164ms returns 4 (0x4)
+TAECC 014:153.290 JLINK_ReadMemEx_64(0x1FFF7A22, 0x2 Bytes, ...)
+TAECC 014:153.304   CPU_ReadMem(2 bytes @ 0x1FFF7A22)
+TAECC 014:154.410   Data:  00 02
+TAECC 014:154.424 - 1.133ms returns 2 (0x2)
+TAECC 014:154.542 JLINK_IsOpen()
+TAECC 014:154.547 - 0.005ms returns 0x01
+TAECC 014:156.723 JLINK_Close()
+TAECC 014:157.214   OnDisconnectTarget() start
+TAECC 014:157.229    J-Link Script File: Executing OnDisconnectTarget()
+TAECC 014:157.243   CPU_WriteMem(4 bytes @ 0xE0042004)
+TAECC 014:158.435   CPU_WriteMem(4 bytes @ 0xE0042008)
+TAECC 014:159.560   OnDisconnectTarget() end - Took 2.32ms
+TAECC 014:159.579   CPU_ReadMem(4 bytes @ 0xE0001000)
+TAECC 014:160.656   CPU_WriteMem(4 bytes @ 0xE0001004)
+TAECC 014:195.634 - 38.909ms
+TAECC 014:195.658   
+TAECC 014:195.661   Closed

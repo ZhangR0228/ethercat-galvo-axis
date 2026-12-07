@@ -1,0 +1,154 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TcSmProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4024.79">
+	<Project ProjectGUID="{FE5B7A5E-6553-4861-81FC-B5E44FA90EF7}" Target64Bit="true" ShowHideConfigurations="#x6">
+		<System>
+			<Tasks>
+				<Task Id="3" Priority="3" CycleTime="10000" AmsPort="350" AdtTasks="true">
+					<Name>PlcTask</Name>
+				</Task>
+			</Tasks>
+		</System>
+		<Plc>
+			<Project GUID="{DC751DBE-0658-46B8-B0B3-EEFE3CA0860E}" Name="BoardPLC" PrjFilePath="BoardPLC\BoardPLC.plcproj" TmcFilePath="BoardPLC\BoardPLC.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="BoardPLC\BoardPLC.tmc">
+					<Name>BoardPLC Instance</Name>
+					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
+					<Vars VarGrpType="1">
+						<Name>PlcTask Inputs</Name>
+						<Var>
+							<Name>BoardIO.wMasterDevState</Name>
+							<Comment> Map exact types to actual EtherCAT diagnostics and an independent permit.</Comment>
+							<Type>WORD</Type>
+						</Var>
+						<Var>
+							<Name>BoardIO.xLaserWcInvalid</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>BoardIO.uiLaserEcState</Name>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>BoardIO.iLaserStatus</Name>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>BoardIO.iLaserAck</Name>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>BoardIO.iLaserFrames</Name>
+							<Type>UINT</Type>
+						</Var>
+					</Vars>
+					<Vars VarGrpType="2" AreaNo="1">
+						<Name>PlcTask Outputs</Name>
+						<Var>
+							<Name>BoardIO.qLaserDuty</Name>
+							<Comment> Laser 8-byte Rx / 6-byte Tx.</Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>BoardIO.qLaserSegment</Name>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>BoardIO.qLaserSequence</Name>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>BoardIO.qLaserFlags</Name>
+							<Type>UINT</Type>
+						</Var>
+					</Vars>
+					<Contexts>
+						<Context>
+							<Id>0</Id>
+							<Name>PlcTask</Name>
+							<ManualConfig>
+								<OTCID>#x02010030</OTCID>
+							</ManualConfig>
+							<Priority>3</Priority>
+							<CycleTime>1000000</CycleTime>
+						</Context>
+					</Contexts>
+					<TaskPouOids>
+						<TaskPouOid Prio="3" OTCID="#x08502001" />
+					</TaskPouOids>
+				</Instance>
+			</Project>
+		</Plc>
+		<Io>
+			<Device Id="1" DevType="111" DevFlags="#x0003" AmsPort="28673" AmsNetId="192.168.2.111.2.1" RemoteName="EtherCAT_IFOV" InfoImageId="3">
+				<Name>EtherCAT_IFOV</Name>
+				<AddressInfo>
+					<Pnp>
+						<DeviceDesc>? 5 (TwinCAT-Intel PCI Ethernet Adapter (Gigab</DeviceDesc>
+						<DeviceName>\DEVICE\{F915DEAD-3325-49F8-B639-E093E8A2BBD7}</DeviceName>
+						<DeviceData>b42e99635086</DeviceData>
+					</Pnp>
+				</AddressInfo>
+				<Image Id="2" AddrType="9" ImageType="3">
+					<Name>Image</Name>
+				</Image>
+				<Box Id="1" BoxType="9099" BoxFlags="#x00000020">
+					<Name>Laser</Name>
+					<ImageId>65</ImageId>
+					<EtherCAT SlaveType="2" PdiType="#x0e89" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="35" VendorId="#x000fdfff" ProductCode="#x4c415352" RevisionNo="#x00020000" InfoDataAddr="true" PortPhys="17" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="IFOV Trajectory Laser Slave" Desc="IFOV-Trajectory-Laser" PortABoxInfo="#x00ffffff">
+						<SyncMan>001080002600010001000000240080008000001026010000</SyncMan>
+						<SyncMan>801080002200010002000000240080008000801022010000</SyncMan>
+						<SyncMan>001108006400010003000000000000000800001164010000</SyncMan>
+						<SyncMan>001406002000010004000000000000000600001420010000</SyncMan>
+						<Fmmu>0000000000000000001100020100000001000000000000000000000000000000</Fmmu>
+						<Fmmu>0000000000000000001400010100000002000000000000000000000000000000</Fmmu>
+						<Fmmu>00000000000000000d0800010100000003000000000000000000000000000000</Fmmu>
+						<Pdo Name="Laser trajectory status" Index="#x1a00" Flags="#x0011" SyncMan="3">
+							<Entry Name="status" Index="#x6000" Sub="#x01">
+								<Type>UINT</Type>
+							</Entry>
+							<Entry Name="last_sequence" Index="#x6000" Sub="#x02">
+								<Type>UINT</Type>
+							</Entry>
+							<Entry Name="frame_counter" Index="#x6000" Sub="#x03">
+								<Type>UINT</Type>
+							</Entry>
+						</Pdo>
+						<Pdo Name="Laser trajectory command" Index="#x1601" InOut="1" Flags="#x0011" SyncMan="2">
+							<Entry Name="duty_permille" Index="#x7010" Sub="#x01">
+								<Type>UINT</Type>
+							</Entry>
+							<Entry Name="segment_id" Index="#x7010" Sub="#x02">
+								<Type>UINT</Type>
+							</Entry>
+							<Entry Name="sequence" Index="#x7010" Sub="#x03">
+								<Type>UINT</Type>
+							</Entry>
+							<Entry Name="control_flags" Index="#x7010" Sub="#x04">
+								<Type>UINT</Type>
+							</Entry>
+						</Pdo>
+					</EtherCAT>
+				</Box>
+				<EtherCAT DcSyncMode="3" />
+			</Device>
+		</Io>
+	</Project>
+	<Mappings>
+		<OwnerA Name="TIPC^BoardPLC^BoardPLC Instance">
+			<OwnerB Name="TIID^EtherCAT_IFOV">
+				<Link VarA="PlcTask Inputs^BoardIO.wMasterDevState" VarB="Inputs^DevState" />
+			</OwnerB>
+			<OwnerB Name="TIID^EtherCAT_IFOV^Laser">
+				<Link VarA="PlcTask Inputs^BoardIO.iLaserAck" VarB="Laser trajectory status^last_sequence" />
+				<Link VarA="PlcTask Inputs^BoardIO.iLaserFrames" VarB="Laser trajectory status^frame_counter" />
+				<Link VarA="PlcTask Inputs^BoardIO.iLaserStatus" VarB="Laser trajectory status^status" />
+				<Link VarA="PlcTask Inputs^BoardIO.uiLaserEcState" VarB="InfoData^State" />
+				<Link VarA="PlcTask Inputs^BoardIO.xLaserWcInvalid" VarB="WcState^WcState" />
+				<Link VarA="PlcTask Outputs^BoardIO.qLaserDuty" VarB="Laser trajectory command^duty_permille" />
+				<Link VarA="PlcTask Outputs^BoardIO.qLaserFlags" VarB="Laser trajectory command^control_flags" />
+				<Link VarA="PlcTask Outputs^BoardIO.qLaserSegment" VarB="Laser trajectory command^segment_id" />
+				<Link VarA="PlcTask Outputs^BoardIO.qLaserSequence" VarB="Laser trajectory command^sequence" />
+			</OwnerB>
+			</OwnerA>
+	</Mappings>
+</TcSmProject>

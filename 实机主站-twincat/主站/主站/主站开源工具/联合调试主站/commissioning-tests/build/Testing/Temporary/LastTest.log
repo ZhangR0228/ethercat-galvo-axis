@@ -1,0 +1,429 @@
+Start testing: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+----------------------------------------------------------
+1/18 Testing: core_invariants
+1/18 Test: core_invariants
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/core_tests.exe"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"core_invariants" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+PASS 24037 invariant checks
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"core_invariants" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"core_invariants" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/18 Testing: dry_galvo_x
+2/18 Test: dry_galvo_x
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/galvo_test.exe" "--dry-run" "--pattern" "x" "--period-s" "1" "--cycles" "2"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"dry_galvo_x" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\galvo_1794540286643993_31828.csv
+Dry-run complete: trajectory/limits only, no EtherCAT frames sent.
+Saved 2001 samples. World estimate uses commanded galvo position, not optical feedback.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"dry_galvo_x" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"dry_galvo_x" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/18 Testing: dry_galvo_y
+3/18 Test: dry_galvo_y
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/galvo_test.exe" "--dry-run" "--pattern" "y" "--period-s" "1" "--cycles" "2"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"dry_galvo_y" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\galvo_1794540286664563_8348.csv
+Dry-run complete: trajectory/limits only, no EtherCAT frames sent.
+Saved 2001 samples. World estimate uses commanded galvo position, not optical feedback.
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"dry_galvo_y" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"dry_galvo_y" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/18 Testing: dry_galvo_circle
+4/18 Test: dry_galvo_circle
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/galvo_test.exe" "--dry-run" "--pattern" "circle" "--period-s" "1" "--cycles" "2"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"dry_galvo_circle" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\galvo_1794540286685058_23352.csv
+Dry-run complete: trajectory/limits only, no EtherCAT frames sent.
+Saved 2001 samples. World estimate uses commanded galvo position, not optical feedback.
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"dry_galvo_circle" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"dry_galvo_circle" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/18 Testing: dry_joint_split
+5/18 Test: dry_joint_split
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/galvo_axis_test.exe" "--dry-run" "--coupling" "split" "--axis-counts-per-mm" "2000" "--galvo-codes-per-mm" "1000"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"dry_joint_split" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540286752695_13336.csv
+Dry-run complete: trajectory/limits only, no EtherCAT frames sent.
+Saved 8001 samples. World estimate uses commanded galvo position, not optical feedback.
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"dry_joint_split" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"dry_joint_split" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/18 Testing: dry_joint_hold
+6/18 Test: dry_joint_hold
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/galvo_axis_test.exe" "--dry-run" "--coupling" "hold-world" "--axis-counts-per-mm" "-2000" "--galvo-codes-per-mm" "-1000"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"dry_joint_hold" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540286802183_10772.csv
+Dry-run complete: trajectory/limits only, no EtherCAT frames sent.
+Saved 8001 samples. World estimate uses commanded galvo position, not optical feedback.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"dry_joint_hold" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"dry_joint_hold" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/18 Testing: refuse_uncalibrated
+7/18 Test: refuse_uncalibrated
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/galvo_axis_test.exe" "--dry-run"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"refuse_uncalibrated" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+ERROR: Supply calibrated --axis-counts-per-mm (signed, nonzero)
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"refuse_uncalibrated" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"refuse_uncalibrated" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/18 Testing: refuse_unbounded_run
+8/18 Test: refuse_unbounded_run
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/galvo_axis_test.exe" "--run" "--ifname" "NOT_AN_ADAPTER" "--axis-slave" "2"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"refuse_unbounded_run" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+ERROR: Supply calibrated --axis-counts-per-mm (signed, nonzero)
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"refuse_unbounded_run" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"refuse_unbounded_run" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/18 Testing: fake_galvo_ok
+9/18 Test: fake_galvo_ok
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "galvo_ok"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_galvo_ok" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\galvo_1794540286921522_26988.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+  Galvo Rx 64 bits: 0x7010:1/16@0 0x7010:2/16@16 0x7010:3/16@32 0x7010:4/16@48
+  Galvo Tx 48 bits: 0x6000:1/16@0 0x6000:2/16@16 0x6000:3/16@32
+OP; expected WKC=3; galvo=1; axis=0; origin=0
+Hardware test completed; outputs disabled and SAFEOP requested.
+Saved 211 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario galvo_ok
+<end of output>
+Test time =   2.62 sec
+----------------------------------------------------------
+Test Passed.
+"fake_galvo_ok" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_galvo_ok" time elapsed: 00:00:02
+----------------------------------------------------------
+
+10/18 Testing: fake_joint_ok
+10/18 Test: fake_joint_ok
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "joint_ok"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_joint_ok" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540289497215_37288.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+[2] fake CL3B vendor=0x1234 product=0x507 revision=0x1 state=0x2 AL=0x0
+  Galvo Rx 64 bits: 0x7010:1/16@0 0x7010:2/16@16 0x7010:3/16@32 0x7010:4/16@48
+  Galvo Tx 48 bits: 0x6000:1/16@0 0x6000:2/16@16 0x6000:3/16@32
+  Axis Rx 64 bits: 0x607A:0/32@0 0x6040:0/16@32 0x6060:0/8@48 0x0:0/8@56
+  Axis Tx 96 bits: 0x6064:0/32@0 0x6041:0/16@32 0x6061:0/8@48 0x0:0/8@56 0x606C:0/32@64
+Axis initial position=123456 counts; 6092:01=10000 counts/rev; 605A=2; 6085=100000 counts/s^2
+OP; expected WKC=6; galvo=1; axis=2; origin=123456
+Hardware test completed; outputs disabled and SAFEOP requested.
+Saved 214 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario joint_ok
+<end of output>
+Test time =   2.59 sec
+----------------------------------------------------------
+Test Passed.
+"fake_joint_ok" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_joint_ok" time elapsed: 00:00:02
+----------------------------------------------------------
+
+11/18 Testing: fake_wkc_loss
+11/18 Test: fake_wkc_loss
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "wkc_loss"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_wkc_loss" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540292089190_19636.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+[2] fake CL3B vendor=0x1234 product=0x507 revision=0x1 state=0x2 AL=0x0
+  Galvo Rx 64 bits: 0x7010:1/16@0 0x7010:2/16@16 0x7010:3/16@32 0x7010:4/16@48
+  Galvo Tx 48 bits: 0x6000:1/16@0 0x6000:2/16@16 0x6000:3/16@32
+  Axis Rx 64 bits: 0x607A:0/32@0 0x6040:0/16@32 0x6060:0/8@48 0x0:0/8@56
+  Axis Tx 96 bits: 0x6064:0/32@0 0x6041:0/16@32 0x6061:0/8@48 0x0:0/8@56 0x606C:0/32@64
+Axis initial position=123456 counts; 6092:01=10000 counts/rev; 605A=2; 6085=100000 counts/s^2
+OP; expected WKC=6; galvo=1; axis=2; origin=123456
+Requesting axis quick-stop (6040=2); galvo disabled.
+slave 1 state=0x8 AL=0x0 mock AL status
+slave 2 state=0x8 AL=0x0 mock AL status
+ERROR: Process-data WKC mismatch: 0 expected 6
+Saved 108 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario wkc_loss
+<end of output>
+Test time =   1.72 sec
+----------------------------------------------------------
+Test Passed.
+"fake_wkc_loss" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_wkc_loss" time elapsed: 00:00:01
+----------------------------------------------------------
+
+12/18 Testing: fake_mode_loss
+12/18 Test: fake_mode_loss
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "mode_loss"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_mode_loss" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540293809041_36356.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+[2] fake CL3B vendor=0x1234 product=0x507 revision=0x1 state=0x2 AL=0x0
+  Galvo Rx 64 bits: 0x7010:1/16@0 0x7010:2/16@16 0x7010:3/16@32 0x7010:4/16@48
+  Galvo Tx 48 bits: 0x6000:1/16@0 0x6000:2/16@16 0x6000:3/16@32
+  Axis Rx 64 bits: 0x607A:0/32@0 0x6040:0/16@32 0x6060:0/8@48 0x0:0/8@56
+  Axis Tx 96 bits: 0x6064:0/32@0 0x6041:0/16@32 0x6061:0/8@48 0x0:0/8@56 0x606C:0/32@64
+Axis initial position=123456 counts; 6092:01=10000 counts/rev; 605A=2; 6085=100000 counts/s^2
+OP; expected WKC=6; galvo=1; axis=2; origin=123456
+Requesting axis quick-stop (6040=2); galvo disabled.
+slave 1 state=0x8 AL=0x0 mock AL status
+slave 2 state=0x8 AL=0x0 mock AL status
+ERROR: Axis left Operation Enabled/CSP
+Saved 108 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario mode_loss
+<end of output>
+Test time =   1.72 sec
+----------------------------------------------------------
+Test Passed.
+"fake_mode_loss" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_mode_loss" time elapsed: 00:00:01
+----------------------------------------------------------
+
+13/18 Testing: fake_following_error
+13/18 Test: fake_following_error
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "following_error"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_following_error" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540295534303_12784.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+[2] fake CL3B vendor=0x1234 product=0x507 revision=0x1 state=0x2 AL=0x0
+  Galvo Rx 64 bits: 0x7010:1/16@0 0x7010:2/16@16 0x7010:3/16@32 0x7010:4/16@48
+  Galvo Tx 48 bits: 0x6000:1/16@0 0x6000:2/16@16 0x6000:3/16@32
+  Axis Rx 64 bits: 0x607A:0/32@0 0x6040:0/16@32 0x6060:0/8@48 0x0:0/8@56
+  Axis Tx 96 bits: 0x6064:0/32@0 0x6041:0/16@32 0x6061:0/8@48 0x0:0/8@56 0x606C:0/32@64
+Axis initial position=123456 counts; 6092:01=10000 counts/rev; 605A=2; 6085=100000 counts/s^2
+OP; expected WKC=6; galvo=1; axis=2; origin=123456
+Requesting axis quick-stop (6040=2); galvo disabled.
+slave 1 state=0x8 AL=0x0 mock AL status
+slave 2 state=0x8 AL=0x0 mock AL status
+ERROR: Axis relative travel limit exceeded
+Saved 108 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario following_error
+<end of output>
+Test time =   1.71 sec
+----------------------------------------------------------
+Test Passed.
+"fake_following_error" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_following_error" time elapsed: 00:00:01
+----------------------------------------------------------
+
+14/18 Testing: fake_axis_fault
+14/18 Test: fake_axis_fault
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "axis_fault"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_axis_fault" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540297245136_12432.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+[2] fake CL3B vendor=0x1234 product=0x507 revision=0x1 state=0x2 AL=0x0
+  Galvo Rx 64 bits: 0x7010:1/16@0 0x7010:2/16@16 0x7010:3/16@32 0x7010:4/16@48
+  Galvo Tx 48 bits: 0x6000:1/16@0 0x6000:2/16@16 0x6000:3/16@32
+  Axis Rx 64 bits: 0x607A:0/32@0 0x6040:0/16@32 0x6060:0/8@48 0x0:0/8@56
+  Axis Tx 96 bits: 0x6064:0/32@0 0x6041:0/16@32 0x6061:0/8@48 0x0:0/8@56 0x606C:0/32@64
+Axis initial position=123456 counts; 6092:01=10000 counts/rev; 605A=2; 6085=100000 counts/s^2
+OP; expected WKC=6; galvo=1; axis=2; origin=123456
+Requesting axis quick-stop (6040=2); galvo disabled.
+slave 1 state=0x8 AL=0x0 mock AL status
+slave 2 state=0x8 AL=0x0 mock AL status
+ERROR: Axis fault reported
+Saved 108 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario axis_fault
+<end of output>
+Test time =   1.73 sec
+----------------------------------------------------------
+Test Passed.
+"fake_axis_fault" end time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_axis_fault" time elapsed: 00:00:01
+----------------------------------------------------------
+
+15/18 Testing: fake_dc_loss
+15/18 Test: fake_dc_loss
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "dc_loss"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_dc_loss" start time: Nov 13 11:24 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540298973269_36396.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+[2] fake CL3B vendor=0x1234 product=0x507 revision=0x1 state=0x2 AL=0x0
+  Galvo Rx 64 bits: 0x7010:1/16@0 0x7010:2/16@16 0x7010:3/16@32 0x7010:4/16@48
+  Galvo Tx 48 bits: 0x6000:1/16@0 0x6000:2/16@16 0x6000:3/16@32
+  Axis Rx 64 bits: 0x607A:0/32@0 0x6040:0/16@32 0x6060:0/8@48 0x0:0/8@56
+  Axis Tx 96 bits: 0x6064:0/32@0 0x6041:0/16@32 0x6061:0/8@48 0x0:0/8@56 0x606C:0/32@64
+Axis initial position=123456 counts; 6092:01=10000 counts/rev; 605A=2; 6085=100000 counts/s^2
+OP; expected WKC=6; galvo=1; axis=2; origin=123456
+Requesting axis quick-stop (6040=2); galvo disabled.
+slave 1 state=0x8 AL=0x0 mock AL status
+slave 2 state=0x8 AL=0x0 mock AL status
+ERROR: DC reference time stopped or moved backwards
+Saved 109 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario dc_loss
+<end of output>
+Test time =   1.75 sec
+----------------------------------------------------------
+Test Passed.
+"fake_dc_loss" end time: Nov 13 11:25 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_dc_loss" time elapsed: 00:00:01
+----------------------------------------------------------
+
+16/18 Testing: fake_bad_mapping
+16/18 Test: fake_bad_mapping
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "bad_mapping"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_bad_mapping" start time: Nov 13 11:25 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540300721204_35396.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+[2] fake CL3B vendor=0x1234 product=0x507 revision=0x1 state=0x2 AL=0x0
+  Galvo Rx 64 bits: 0x7010:1/16@0 0x7010:2/16@16 0x7010:3/16@32 0x7010:4/16@48
+  Galvo Tx 48 bits: 0x6000:1/16@0 0x6000:2/16@16 0x6000:3/16@32
+  Axis Rx 64 bits: 0x607A:0/32@0 0x6040:0/16@32 0x6060:0/8@48 0x0:0/8@56
+  Axis Tx 96 bits: 0x6064:0/32@0 0x6041:0/16@32 0x603F:0/8@48 0x0:0/8@56 0x606C:0/32@64
+slave 1 state=0x2 AL=0x0 mock AL status
+slave 2 state=0x2 AL=0x0 mock AL status
+ERROR: Missing PDO entry 0x6061:0
+Saved 0 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario bad_mapping
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"fake_bad_mapping" end time: Nov 13 11:25 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_bad_mapping" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/18 Testing: fake_wrong_identity
+17/18 Test: fake_wrong_identity
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "wrong_identity"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_wrong_identity" start time: Nov 13 11:25 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540300729725_31120.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+[2] fake CL3B vendor=0x1234 product=0xDEAD revision=0x1 state=0x2 AL=0x0
+slave 1 state=0x2 AL=0x0 mock AL status
+slave 2 state=0x2 AL=0x0 mock AL status
+ERROR: Axis identity mismatch
+Saved 0 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario wrong_identity
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"fake_wrong_identity" end time: Nov 13 11:25 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_wrong_identity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/18 Testing: fake_op_failure
+18/18 Test: fake_op_failure
+Command: "E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build/Release/fake_network_tests.exe" "op_failure"
+Directory: E:/IFOV/å¤šä»ç«™è”åˆè°ƒè¯•/commissioning-tests/build
+"fake_op_failure" start time: Nov 13 11:25 ÖĞ¹ú±ê×¼Ê±¼ä
+Output:
+----------------------------------------------------------
+CSV: E:\IFOV\¶à´ÓÕ¾ÁªºÏµ÷ÊÔ\commissioning-tests\build\logs\joint_1794540300737852_20520.csv
+SOEM requests INIT/PREOP. Stop other masters on this test bus first.
+[1] fake original galvo vendor=0xE0000002 product=0x26483052 revision=0x10000 state=0x2 AL=0x0
+[2] fake CL3B vendor=0x1234 product=0x507 revision=0x1 state=0x2 AL=0x0
+  Galvo Rx 64 bits: 0x7010:1/16@0 0x7010:2/16@16 0x7010:3/16@32 0x7010:4/16@48
+  Galvo Tx 48 bits: 0x6000:1/16@0 0x6000:2/16@16 0x6000:3/16@32
+  Axis Rx 64 bits: 0x607A:0/32@0 0x6040:0/16@32 0x6060:0/8@48 0x0:0/8@56
+  Axis Tx 96 bits: 0x6064:0/32@0 0x6041:0/16@32 0x6061:0/8@48 0x0:0/8@56 0x606C:0/32@64
+Axis initial position=123456 counts; 6092:01=10000 counts/rev; 605A=2; 6085=100000 counts/s^2
+slave 1 state=0x4 AL=0x0 mock AL status
+slave 2 state=0x8 AL=0x0 mock AL status
+ERROR: OP transition failed; see per-slave AL status
+Saved 0 samples. World estimate uses commanded galvo position, not optical feedback.
+PASS fake network scenario op_failure
+<end of output>
+Test time =   3.53 sec
+----------------------------------------------------------
+Test Passed.
+"fake_op_failure" end time: Nov 13 11:25 ÖĞ¹ú±ê×¼Ê±¼ä
+"fake_op_failure" time elapsed: 00:00:03
+----------------------------------------------------------
+
+End testing: Nov 13 11:25 ÖĞ¹ú±ê×¼Ê±¼ä

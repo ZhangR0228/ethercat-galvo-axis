@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "software_version": "1.0.1",
+  "release_date": "2026-11-14",
+  "file": "IFOV轨迹规划工作台.exe",
+  "bytes": 41657447,
+  "sha256": "a38ca135fdb0b1fba27a92d0b23912d5fc6d5c4d56201e3beedb311547f994ac",
+  "platform": "Windows x64",
+  "onefile": true,
+  "console": false,
+  "python_required": false,
+  "versions": {
+    "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "pyinstaller": "6.22.3",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.0"
+  },
+  "source_hashes": {
+    "上位机前处理\\轨迹规划软件\\ifov_planner\\__init__.py": "18c7f23c5fd15e833e96afbbaa6615d0f68ad78f458cee32d6c64d2052c16e38",
+    "上位机前处理\\轨迹规划软件\\ifov_planner\\diagnostics.py": "006660e4729dba9fdae602bfab74e26240fabd379d70322e31672a946ba3aabd",
+    "上位机前处理\\轨迹规划软件\\ifov_planner\\geometry.py": "9b48ea787b0e84f185e113d5299ef38a6abf7ebcf11df5323a6baf95910f5868",
+    "上位机前处理\\轨迹规划软件\\ifov_planner\\gui.py": "493ff05005ad60cfdf9a41e4ebdadfca8031778a13a0c2e5387c8024654355c8",
+    "上位机前处理\\轨迹规划软件\\ifov_planner\\pipeline.py": "04dcbf4f9627c2f4d345a482a414fb3c715a50e5a6d40d9779fa930187be813d",
+    "上位机前处理\\轨迹规划软件\\ifov_planner\\planning.py": "442ba45d2148bbc2f5bc22ee668937b85166814a85e414c25f31b8749d5c4a03",
+    "上位机前处理\\轨迹规划软件\\ifov_planner\\runtime.py": "86014e49fdd622e6a01ed974f8a94570c3d5b49e9b44f4dbaf607516deef7fe7",
+    "上位机前处理\\轨迹规划软件\\tests\\test_planner.py": "144ab289287b144bf0b09c862ca4dfd96e0c584bd4f14270de203d4b77bed250",
+    "上位机前处理\\轨迹规划软件\\trajectory_studio.py": "65085c3728d1ac583b8c12249ab5166a39dfb465f35811003bdaa0bbd58910e5",
+    "上位机前处理\\轨迹分解算法\\源代码\\position_velocity_joint_mpc_split_demo.py": "070d63685b9f9be6bc76170bcde4b34af321973888088236f02c9795a9d76609",
+    "上位机前处理\\输入轨迹SVG图\\07_纯线_折角圆弧测试.svg": "d078f019a313084d67becd76b8cea77c2bb58999353e41a931ab92806f63f578",
+    "上位机前处理\\轨迹分解算法\\源代码\\position_velocity_joint_mpc_input.nc": "285d75dea9665d6edb134a9d5d3a31b2092ebed5f7ec384d671f84a4ec5221c0",
+    "上位机前处理\\轨迹规划软件\\assets\\app.ico": "81af60e012fa4fe227ef89f2a010fc802dcd1d0be08f93d91af6d81ecd6df2e9"
+  },
+  "validation_status": "passed",
+  "validation_file": "打包验证.json"
+}

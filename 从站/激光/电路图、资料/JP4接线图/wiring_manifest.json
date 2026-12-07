@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-12",
+  "board": "LAN9252 407 Protel Schematic.pdf / JP4 HEADER 8X2",
+  "firmware_hex": "trajectory_laser_db25_jp4.hex",
+  "firmware_sha256": "2df932e0dbf915b644e4bd2d8552617b2bd4d9f3748515803afb095adce25f81",
+  "firmware_programmed_and_readback_verified": true,
+  "actual_laser_model": "JPT YDFLP-E-20-M7-S-R",
+  "laser_manual": "JPT J-SI-0036, YDFLP-E-20/30-M7-S-R, Version 1.4",
+  "laser_ground_pins": "DB25 pins 10 through 15 are internally common; this harness uses pin 10.",
+  "dynamic_outputs": 12,
+  "db25_22": "Held low externally on the laser side, not a GPIO output.",
+  "validation": "12 rows checked against the header fingerprint in the programmed firmware manifest; 4 landscape PDF pages visually reviewed. No electrical or optical measurement.",
+  "sources": [
+    "E:\\IFOV\\从站\\激光\\STM32源代码\\control-test\\STM32F407 Ethercat\\Core\\Inc\\laser_board_jp4.h",
+    "E:/STM32/resources/LAN9252 407 Protel Schematic.pdf",
+    "https://www.assmann-wsw.com/uploads/datasheets/ASS_7208_CA.pdf",
+    "https://chpukomplekt.ru/f/jpt_ydflp-e-2030-m7-s-r_user_manual_v14.pdf"
+  ],
+  "diagram_files": [
+    {
+      "file": "01_full_wiring.png",
+      "sha256": "67d91fdd1b0952b2ce109b3251f9c7583afd482354b5a5eac8096a15477273dc"
+    },
+    {
+      "file": "01_full_wiring.svg",
+      "sha256": "c27e6f99da297a2e88c5fbb5cd3932a9be90459dabb0e33751bf4249073b80f6"
+    },
+    {
+      "file": "02_jp4_header.png",
+      "sha256": "95f7f4e20b2bc79a99492b05be24f80fc6994ce8f63aabd2a9c3a45e064099bf"
+    },
+    {
+      "file": "02_jp4_header.svg",
+      "sha256": "e89be479acba588679773adc7096e42644b1e5b4198122058e6d57bf48c930ac"
+    },
+    {
+      "file": "03_db25_faces.png",
+      "sha256": "5ef08f96059466ea782bbfd4f473d26e38a2d76d72a2ea75eef92f1ea443a515"
+    },
+    {
+      "file": "03_db25_faces.svg",
+      "sha256": "52c088a2888679e76835853ed576e15c83f52efa941fa2b3d9c14bd48cdf1cbe"
+    },
+    {
+      "file": "04_level_shift_and_ground.png",
+      "sha256": "72722498b753ca7b19289f58f1984ed5951c63a73d03fea78bed982e360f1615"
+    },
+    {
+      "file": "04_level_shift_and_ground.svg",
+      "sha256": "70b3e7bbf4a5904c57d1fa2f4633e77961a8d595da0a41c8545e82ee213facd7"
+    },
+    {
+      "file": "jp4_pinout.csv",
+      "sha256": "5b780933ccea47bd8470425a35a953c5683e4345a74d5be75261f4f5ed77f86f"
+    },
+    {
+      "file": "signal_wiring.csv",
+      "sha256": "0e8b64a165544229ed21b8697cf2ad3e3df8742ac6ef6136cc286295f1ca2b19"
+    }
+  ],
+  "pdf_sha256": "a0cdbab119a1db2ff33833b0625057097ac7b05dbeaaecdb2519f0bbbfded0be",
+  "tex_sha256": "992def6529656d64f76479a917308499ace3c24c739bbd240b87193d13d69a92"
+}

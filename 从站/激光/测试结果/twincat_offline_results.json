@@ -1,0 +1,139 @@
+{
+  "scope": "Execute actual ST subset with simulated firmware; NOT TwinCAT compilation or hardware verification.",
+  "passed": 33,
+  "total": 33,
+  "tests": [
+    {
+      "test": "test_blank_lost_confirmation_does_not_resume_mark",
+      "passed": true
+    },
+    {
+      "test": "test_blank_response_timeout",
+      "passed": true
+    },
+    {
+      "test": "test_clock_reversal_and_duplicate_timestamp",
+      "passed": true
+    },
+    {
+      "test": "test_done_does_not_auto_start_again_with_start_held",
+      "passed": true
+    },
+    {
+      "test": "test_emitting_drop_is_not_counted_as_success",
+      "passed": true
+    },
+    {
+      "test": "test_firmware_fault_causes_immediate_off",
+      "passed": true
+    },
+    {
+      "test": "test_frozen_ack_is_detected_despite_live_counter",
+      "passed": true
+    },
+    {
+      "test": "test_frozen_counter_is_detected_despite_live_ack",
+      "passed": true
+    },
+    {
+      "test": "test_imports_match_source_and_esi",
+      "passed": true
+    },
+    {
+      "test": "test_invalid_parameters_never_emit",
+      "passed": true
+    },
+    {
+      "test": "test_link_loss_no_automatic_restart",
+      "passed": true
+    },
+    {
+      "test": "test_mark_response_timeout",
+      "passed": true
+    },
+    {
+      "test": "test_normal_sequence_and_handshakes",
+      "passed": true
+    },
+    {
+      "test": "test_one_scan_start_on_recovery_cannot_override_fault",
+      "passed": true
+    },
+    {
+      "test": "test_permission_loss_latches_fault",
+      "passed": true
+    },
+    {
+      "test": "test_prepare_never_confirmed_does_not_advance_to_mark",
+      "passed": true
+    },
+    {
+      "test": "test_prepare_response_timeout",
+      "passed": true
+    },
+    {
+      "test": "test_reset_assert_still_obeys_bad_io_diagnostics",
+      "passed": true
+    },
+    {
+      "test": "test_reset_without_permission_has_no_run_or_request",
+      "passed": true
+    },
+    {
+      "test": "test_running_parameter_edits_do_not_change_snapshot",
+      "passed": true
+    },
+    {
+      "test": "test_short_mark_must_still_observe_emitting",
+      "passed": true
+    },
+    {
+      "test": "test_start_cannot_bypass_manual_reset",
+      "passed": true
+    },
+    {
+      "test": "test_start_held_during_reset_is_rejected",
+      "passed": true
+    },
+    {
+      "test": "test_stop_immediate_then_acknowledged",
+      "passed": true
+    },
+    {
+      "test": "test_stop_overrides_simultaneous_start",
+      "passed": true
+    },
+    {
+      "test": "test_stop_timeout_never_reports_done",
+      "passed": true
+    },
+    {
+      "test": "test_stopping_requires_new_command_ack_not_old_zero_status",
+      "passed": true
+    },
+    {
+      "test": "test_task_gap_trips_before_another_mark",
+      "passed": true
+    },
+    {
+      "test": "test_three_cycle_feedback_latency_is_allowed",
+      "passed": true
+    },
+    {
+      "test": "test_uint_sequence_and_counter_wrap",
+      "passed": true
+    },
+    {
+      "test": "test_unchanging_old_zero_feedback_cannot_complete_reset",
+      "passed": true
+    },
+    {
+      "test": "test_unexpected_pa_in_idle_and_prepare",
+      "passed": true
+    },
+    {
+      "test": "test_unknown_state_is_rejected",
+      "passed": true
+    }
+  ]
+}
